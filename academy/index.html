@@ -15,7 +15,7 @@ label{font-weight:600;font-size:14px}label input{margin-top:7px;font-size:16px;f
 </style>
 <header><button class="plain logo" onclick="home()"><b class=brandmark aria-hidden=true></b>aplica</button><button class=plain onclick="login(true)" id=nav>Ingresar</button></header><main id=app></main><footer><span>© Aplica Academy · <span id=mode></span></span><button class=plain onclick="prices()">Planes y referidos</button></footer>
 <script>
-const demo=location.protocol==='file:',$=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const demo=document.documentElement.hasAttribute("data-backend")===false,$=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const tracks=[
 ['Marketing y contenidos','brief de campaña con tres anuncios y un plan de medición','Analista de marketing · Content strategist',/marketing|contenido|growth|publicidad|ugc/i],
 ['Finanzas y datos','informe de variaciones con cifras verificadas','Analista financiero · Analista de datos',/finanz|contab|actuar|econom|riesgo|power bi/i],
@@ -86,7 +86,7 @@ page('<span class=tag>Tu certificación recomendada</span><h2>'+courses[t]+'</h2
 }
 async function copyPrompt(b){try{await navigator.clipboard.writeText(promptText());b.textContent='Copiada ✓';track('copy')}catch{let r=document.createRange();r.selectNodeContents($('promptText'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Texto seleccionado · usá Copiar'}}
 async function readCV(el){let id=++readId,f=el.files[0];if(!f)return;try{if(f.size>4194304)throw Error();let s='';if(/pdf$/i.test(f.name)){let pdf=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';let doc=await pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;for(let i=1;i<=Math.min(doc.numPages,8);i++)s+=(await(await doc.getPage(i)).getTextContent()).items.map(x=>x.str).join(' ')}else s=await f.text();if(!s.trim())throw Error();if(id!==readId||!el.isConnected)return;detect(s);$('msg').textContent=''}catch{if(id!==readId||!el.isConnected)return;$('msg').textContent='No pudimos leer el archivo. Probá con TXT o escribí tu carrera.'}}
-async function api(action,data={}){let r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function api(action,data={}){let r=await fetch('/api/'+action,{signal:AbortSignal.timeout(12000),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}
 window.onunhandledrejection=e=>{if($('msg'))$('msg').textContent=e.reason.message}
 let payload,config={local:false,invited:false,checkout:false},pending=false,clock,watch
 function login(old){
@@ -165,6 +165,11 @@ function exam(){page('<h2>Evaluación final</h2><small>Necesitás 5 de 5. Podés
 async function finish(f){let a=[...new FormData(f).values()].join('');if(demo){if(a!=='0110'+(t%2))return $('msg').textContent='Revisá tus respuestas.';user.cert='DEMO · SIN VALIDEZ';user.date=new Date().toLocaleDateString('es-AR')}else user=await api('exam',{answers:a});credential(user)}
 function credential(u){page(cert(u.name,u.cert,u.date,u.t)+'<p>Certificación propia de Aplica por aprobar la evaluación de fundamentos.</p>'+(demo?'': '<a href="/?cert='+u.cert+'">Verificar credencial</a>')+button('Imprimir o guardar PDF','print()')+button('Volver','dashboard()','plain'))}
 async function start(){
+ try{await openApp()}catch{
+ page('<h2>No pudimos abrir Aplica</h2><p>Revisá tu conexión y volvé a intentarlo.</p>'+button('Reintentar','start()'))
+ }
+}
+async function openApp(){
  if(demo)return home()
  page('<p>Abriendo Aplica…</p>')
  const params=new URLSearchParams(location.search),id=params.get('cert')
