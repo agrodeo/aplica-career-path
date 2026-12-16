@@ -4,10 +4,10 @@ import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 const env=process.env,base=env.ORIGIN||'http://localhost:3000',db=new DatabaseSync(env.DB_PATH||'academy.sqlite'),html=readFileSync('index.html','utf8')
 if(env.NODE_ENV==='production'&&(!env.ORIGIN||!env.ORIGIN.startsWith('https://')||!env.RESEND_KEY||!env.FROM))throw Error('Configurar ORIGIN HTTPS, RESEND_KEY y FROM antes de publicar.')
-const start=html.indexOf('const practice='),tail=html.indexOf('function credential(')
+const start=html.indexOf('function sequence('),tail=html.indexOf('function credential(')
 const client=html.slice(0,start)+'async function loadCourse(){if(typeof study==="undefined"){let s=document.createElement("script");s.textContent=(await api("course")).source;document.body.append(s)}}'+html.slice(tail)
 const course=html.slice(start,tail).replace(/if\(demo\)\{if\(a!==.*?else user=/,'user=')
-db.exec(`CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,ref TEXT,t INTEGER,level INTEGER,goal INTEGER,time INTEGER,done INTEGER DEFAULT 0,cert TEXT UNIQUE,date TEXT,customer TEXT);
+db.exec(`CREATE TABLE IF NOT EXISTS projects(member TEXT PRIMARY KEY, draft TEXT);CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,ref TEXT,t INTEGER,level INTEGER,goal INTEGER,time INTEGER,done INTEGER DEFAULT 0,cert TEXT UNIQUE,date TEXT,customer TEXT);
 CREATE TABLE IF NOT EXISTS preferences(member TEXT PRIMARY KEY,barrier INTEGER,role INTEGER,known INTEGER);CREATE TABLE IF NOT EXISTS route(member TEXT PRIMARY KEY,task INTEGER,answer INTEGER);CREATE TABLE IF NOT EXISTS funnel(day TEXT,event TEXT,n INTEGER,PRIMARY KEY(day,event));CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,hash TEXT,created INTEGER,tries INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,id TEXT,until INTEGER);`)
 const q=s=>db.prepare(s),token=()=>randomBytes(24).toString('hex'),hash=s=>createHash('sha256').update(s).digest('hex')
@@ -18,7 +18,7 @@ async function access(u){
 let count=q('SELECT count(*) AS n FROM members WHERE ref=?').get(u.id).n
 let paid=false
 if(u.customer&&count<5){let r=await stripe('subscriptions?customer='+u.customer+'&status=active');paid=r.data.some(s=>s.items.data.some(i=>i.price.currency==='usd'&&i.price.recurring.interval_count===1&&({month:3300,year:24900})[i.price.recurring.interval]===i.price.unit_amount&&i.price.product===env.STRIPE_PRODUCT))}
-return {...u,...q('SELECT barrier,role,known FROM preferences WHERE member=?').get(u.id),...q('SELECT task,answer FROM route WHERE member=?').get(u.id),id:undefined,ref:undefined,email:undefined,inviteUrl:base+'/i/'+slug(u.id),customer:!!u.customer,count,access:paid||count>=5}}
+return {...u,...q('SELECT draft FROM projects WHERE member=?').get(u.id),...q('SELECT barrier,role,known FROM preferences WHERE member=?').get(u.id),...q('SELECT task,answer FROM route WHERE member=?').get(u.id),id:undefined,ref:undefined,email:undefined,inviteUrl:base+'/i/'+slug(u.id),customer:!!u.customer,count,access:paid||count>=5}}
 const local=env.LOCAL_MAIL==='1'&&env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base)
 if(env.LOCAL_MAIL==='1'&&!local)throw Error('LOCAL_MAIL requiere localhost y modo de desarrollo.')
 if(new URL(base).origin!==base||(!base.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(base)))throw Error('ORIGIN debe ser HTTPS, sin ruta.')
@@ -78,7 +78,7 @@ res.setHeader('Content-Type','application/json')
 const out=x=>res.end(JSON.stringify(x))
 try{
 requireThat(req.url.startsWith('/api/')&&req.method==='POST'&&req.headers.origin===base&&req.headers['content-type']==='application/json')
-req.setEncoding('utf8');let raw='';for await(let b of req){raw+=b;requireThat(raw.length<4096)}
+req.setEncoding('utf8');let raw='';for await(let b of req){raw+=b;requireThat(raw.length<16000)}
 let d=JSON.parse(raw),a=req.url.slice(5),now=Date.now(),email=String(d.email||'').trim().toLowerCase(),key=hash((req.headers.cookie||'').match(/(?:^|; )academy=([a-f0-9]+)/)?.[1]||'')
 let u=q('SELECT m.* FROM members m JOIN sessions s ON m.id=s.id WHERE s.hash=? AND s.until>?').get(key,now)
 if(a==='event'){
@@ -146,6 +146,7 @@ requireThat(!state.access&&['month','year'].includes(d.plan)&&env.STRIPE_PRODUCT
 if(!u.customer){u.customer=(await stripe('customers',{email:u.email})).id;q('UPDATE members SET customer=? WHERE id=?').run(u.customer,u.id)}
 const p='line_items[0][price_data]';let r=await stripe('checkout/sessions',{customer:u.customer,mode:'subscription',success_url:base,cancel_url:base,'line_items[0][quantity]':1,[p+'[currency]']:'usd',[p+'[product]']:env.STRIPE_PRODUCT,[p+'[recurring][interval]']:d.plan,[p+'[unit_amount]']:d.plan==='month'?3300:24900});return out({url:r.url})}
 requireThat(state.access,'Acceso bloqueado.')
+if(a==='draft'){requireThat(typeof d.draft==='string'&&d.draft.length<=2200);q('INSERT OR REPLACE INTO projects VALUES(?,?)').run(u.id,d.draft);return out({})}
 if(a==='course')return out({source:course})
 if(a==='done'){requireThat([0,1,2,3].includes(d.lesson)&&[1,0,0,1][d.lesson]===d.choice,'Revisá la práctica antes de avanzar.');q('UPDATE members SET done=done | ? WHERE id=?').run(1<<d.lesson,u.id)}
 else if(a==='exam'){requireThat(u.done===15&&d.answers==='0110'+(u.t%2),'Repasá las prácticas y volvé a intentarlo.');q('UPDATE members SET cert=?,date=? WHERE id=? AND cert IS NULL').run(token(),new Date().toISOString().slice(0,10),u.id)}
