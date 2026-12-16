@@ -24,6 +24,27 @@ label{font-weight:600;font-size:14px}label input{margin-top:7px;font-size:16px;f
 .paper-title{font:normal 6.1cqw/1.03 Georgia,"Times New Roman",serif;letter-spacing:-.24cqw;max-width:68%;text-wrap:balance}.paper small{font:500 1.78cqw/1.3 Arial;letter-spacing:.23cqw;text-transform:uppercase;color:#645976;display:block;margin-bottom:2cqw}.paper-person{font:italic 3.3cqw/1.15 Georgia,serif;border-bottom:1px solid #d4cfda;padding-bottom:1.3cqw;width:56%;overflow-wrap:anywhere}.paper-foot{font:normal 1.95cqw/1.3 Arial;letter-spacing:.04cqw;color:#70677e;max-width:65%;overflow-wrap:anywhere}
 @media(max-width:800px){#app:has(.rec){max-width:520px}.rec{grid-template-columns:1fr;grid-template-areas:"title" "proof" "copy" "action" "more";margin:30px 0}.rec h2{font-size:clamp(32px,8.4vw,41px);line-height:1.055}.rec-label{font-size:13px;margin-bottom:9px}.proof{width:92%;max-width:370px;justify-self:center;margin:24px 0 0;gap:12px}.proof figcaption{font-size:12px}.rec-copy{margin:19px 0}.rec-copy p{font-size:16px;line-height:1.43}.rec-action{gap:10px}.rec-more{margin-top:16px}.rec-action .cta{padding:15px 18px}.rec-action small{font-size:12px}.rec-more summary{font-size:14px}}
 @media print{.paper{box-shadow:none;print-color-adjust:exact}.paper canvas{display:block}}
+#app:has(.enroll){width:min(1040px,90%);display:grid;align-content:center}
+.enroll{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:10%;margin:48px 0}
+.entry{display:grid;gap:16px;min-width:0}
+.entry h2{font-size:clamp(36px,3.8vw,48px);letter-spacing:-.055em;line-height:1.05;text-wrap:balance}
+.entry>.rec-label{margin:0}.entry p{font-size:16px;line-height:1.45;color:#5f5a6d}
+.entry .cta,.ghost{padding:15px 18px;text-align:center;border-radius:10px}
+.entry .plain{color:#625771;font-weight:500;padding:3px 0}
+.entrylinks{display:flex;justify-content:space-between;padding-top:15px;border-top:1px solid #dfdce6}
+.entry label{display:block;min-width:0}.entry input{border-radius:9px}
+.entry #msg:empty{display:none}.entry .proof{min-width:0}
+.entry small{line-height:1.45}.entry .stack{gap:16px}.entry .grid button{text-align:center}
+.offers{display:grid;gap:10px}.offers button{display:flex;align-items:center;gap:13px;text-align:left;padding:16px 18px;line-height:1.35;border-radius:12px;box-shadow:none}
+.offers button[aria-pressed=true]{border-color:#6443d8;box-shadow:inset 0 0 0 1px #6443d8;background:#f6f3ff}
+.offers i{border-radius:50%;width:18px;height:18px;border:1px solid #bfb9cd;background:white;flex:none}
+.offers [aria-pressed=true] i{border:5px solid #6344d7}
+.offers small{display:block;font-weight:400;margin-top:3px}
+.offers b{font-size:20px;letter-spacing:-.04em;margin-left:auto;white-space:nowrap}
+.otherway{border-top:1px solid #ddd9e4;padding-top:20px;margin-top:6px}.otherway p{margin:5px 0 13px;font-size:15px}.ghost{width:100%;background:transparent;border-color:#b6aacd;color:#5637bc}.progress7{padding:20px 0;border-block:1px solid #ddd9e4}
+@media(max-width:800px){#app:has(.enroll){max-width:510px}.enroll{display:flex;flex-direction:column;gap:0;margin:24px 0 34px}.entry{width:100%;gap:13px}.entry h2{font-size:34px}.enroll .proof{width:min(74%,300px);margin:25px auto 0}.enroll:has(#fullname) .proof{order:-1;margin:0 auto 20px}.enroll:has(#fullname) .rec-label{display:none}.enroll:has(#fullname) h2{font-size:29px;text-align:center;margin:3px 0 6px}.enroll:has(#fullname) .proof figcaption{font-size:11px}.entry .cta,.ghost{padding:14px 12px}.offers button{padding:13px;gap:10px}.offers b{font-size:18px}.entry .stack{gap:12px}.entry input{font-size:16px}.entry input::placeholder{font-size:14px}}
+.offers button{transition:none}.offers button:focus-visible{outline-offset:2px}.enroll .paper-person{overflow-wrap:anywhere}
+.enroll .proof{grid-area:auto;min-width:0}.enroll{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
 </style>
 <header><button class="plain logo" onclick="home()"><b class=brandmark aria-hidden=true></b>aplica</button><button class=plain onclick="login(true)" id=nav>Ingresar</button></header><main id=app></main><footer><span>© Aplica Academy · <span id=mode></span></span><button class=plain onclick="prices()">Planes y referidos</button></footer>
 <script>
@@ -132,11 +153,24 @@ async function readCV(el){let id=++readId,f=el.files[0];if(!f)return;try{if(f.si
 async function api(action,data={}){let r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}
 window.onunhandledrejection=e=>{if($('msg'))$('msg').textContent=e.reason.message}
 let payload,config={local:false,invited:false,checkout:false},pending=false,clock,watch
+function enrollment(label,title,body,caption,who){
+ clearInterval(clock);clearInterval(watch)
+ app.innerHTML=`<section class="enroll"><div class="entry"><span class="rec-label">${label}</span><h2>${title}</h2>${body}<div role="alert" id="msg"></div></div><figure class="proof">${paper(t,who||'Tu nombre')}<figcaption>${caption}</figcaption></figure></section>`
+ engrave();previewName(who);scrollTo(0,0)
+}
+function previewName(value){
+ const person=app.querySelector('.paper-person')
+ person.textContent=value?.trim()||'Tu nombre'
+ person.style.fontSize=person.textContent.length>45?'2.15cqw':person.textContent.length>25?'2.65cqw':'3.3cqw'
+}
 function login(old){
  if(user)return dashboard()
  existing=old
- if(!old)track('register')
- page('<span class=tag>'+ (old?'Mi cuenta':'Tu certificación')+'</span><h2>'+(old?'Volvé a tu cuenta':courses[t])+'</h2><p>'+(demo?'Vista previa. Usá datos ficticios.':config.local?'Prueba local. Buscá el código en la terminal.':'Te enviamos un código de acceso por correo.')+'</p><form class=stack onsubmit="event.preventDefault();identify()">'+(old?'':'<label>Nombre para el certificado<input required id=fullname autocomplete=name minlength=2 maxlength=70 placeholder="Nombre y apellido" value="'+esc(payload?.name)+'"></label>')+'<label>Correo electrónico<input id=email autocomplete=email type=email required placeholder="nombre@correo.com" value="'+esc(payload?.email)+'"></label><button class=cta>'+(demo?'Continuar':'Enviar código')+'</button></form>'+button(old?'Crear una cuenta':'Ya tengo cuenta',old?'step(0)':'login(true)','plain')+(old?'':button('← Revisar recomendación','result()','plain')))
+ const hint=demo?'Demo sin cobros. Podés usar datos ficticios.':config.local?'Buscá el código en la terminal local.':'Te enviaremos un código de acceso por correo.'
+ const form=`<form class="stack" onsubmit="event.preventDefault();identify()">${old?'':'<label>Nombre y apellido<input required id=fullname autocomplete=name minlength=2 maxlength=70 placeholder="Como querés que figure en el certificado" oninput="previewName(this.value)" value="'+esc(payload?.name)+'"></label>'}<label>Correo electrónico<input id=email autocomplete=email type=email required placeholder="nombre@correo.com" value="${esc(payload?.email)}"></label><button class=cta>${demo?'Continuar':'Enviar código'} →</button></form><small>${hint}</small>`
+ if(old)return page('<h2>Ingresá a tu cuenta</h2>'+form+button('Crear una cuenta','step(0)','plain'))
+ track('register')
+ enrollment('Tu cuenta','Personalizá tu certificado',form+'<div class=entrylinks>'+button('← Volver','result()','plain')+button('Ya tengo cuenta','login(true)','plain')+'</div>','Vista previa · Se emite al aprobar la evaluación',payload?.name)
 }
 async function lock(fn){
  if(pending)return
@@ -166,20 +200,41 @@ function codeForm(){
 }
 function editEmail(create=false){sessionStorage.removeItem('pending');create?step(0):login(existing)}
 async function verify(){await lock(async()=>{user=await api('verify',{...payload,code:$('code').value});sessionStorage.removeItem('pending');payload=null;config.invited=false;await dashboard()})}
-function prices(){if(user)track('plans');page('<span class=tag>Acceso completo</span><h2>Elegí tu plan</h2>'+(user?'<div class=note>'+'<b>'+courses[t]+'</b><br>'+esc(user.name)+', tu proyecto es '+job()[1]+'. Empezás por '+units[firstUnit()].toLowerCase()+'.</div>':'')+'<p>Incluye las prácticas, la evaluación y la emisión del certificado al aprobar.</p><div class=grid>'+['month','year'].map((x,i)=>button(i?'Anual<span class=planprice>USD 249</span><small>USD 20,75 por mes</small>':'Mensual<span class=planprice>USD 33</span><small>Pago cada mes</small>',"plan='"+x+"';prices()",plan===x?'on':'')).join('')+'</div><small>Renovación automática '+(plan==='year'?'anual por USD 249. Ahorrás USD 147 frente a 12 pagos mensuales.':'mensual por USD 33.')+' Podés cancelar antes de renovar.</small>'+(user&&!demo&&!config.checkout?'<small>Los pagos todavía no están habilitados. Podés ingresar con invitaciones.</small>':button(user?(demo?'Simular suscripción':'Suscribirme'):'Crear mi cuenta',user?'buy()':'step(0)'))+'<div class="note stack"><b>Primera certificación gratis</b>Invitá a cinco personas nuevas que creen y verifiquen su cuenta. No necesitan pagar. Vos tenés que aprobar la evaluación.'+button(user?.count?'Ver invitaciones · '+user.count+'/5':'Invitar amigos',user?'invite()':'step(0)','')+'</div>'+(user?button('Cerrar sesión','logout()','plain'):button('Volver','home()','plain')))}
+function choosePlan(value){
+ plan=value
+ for(const x of ['month','year'])$(x).setAttribute('aria-pressed',String(plan===x))
+ const annual=plan==='year',due=annual?'USD 249':'USD 33'
+ $('renew').textContent=due+(annual?' por año':' por mes')+'. Renovación automática. Podés cancelar antes del próximo cobro.'
+ if($('pay'))$('pay').textContent=!user?'Crear mi cuenta →':(demo?'Simular pago de ':'Suscribirme por ')+due+' →'
+}
+function prices(){
+ if(user?.access)return dashboard()
+ if(user)track('plans')
+ const paid=!user||demo||config.checkout
+ const body=`<p>${user?courses[t]:'Certificaciones de Aplica'}</p>
+ <div class="offers"><button id="month" onclick="choosePlan('month')"><i></i><span>Mensual<small>Un pago cada mes</small></span><b>USD 33</b></button><button id="year" onclick="choosePlan('year')"><i></i><span>Anual<small>USD 20,75 por mes</small></span><b>USD 249</b></button></div>
+ <small id="renew"></small>
+ ${paid?'<button class=cta id=pay onclick="user?buy():step(0)"></button>':'<p>Los pagos aún no están habilitados.</p>'}
+ <div class="otherway"><b>Tu primera certificación gratis</b><p>Invitá a 5 personas nuevas. Solo tienen que crear su cuenta y verificar el correo.</p>
+ ${button(user?.count?'Ver mis invitaciones ('+user.count+'/5) →':'Invitar amigos →',user?'invite()':'step(0)','ghost')}</div>
+ ${user?button('Cerrar sesión','logout()','plain'):button('Volver','home()','plain')}`
+ if(user)enrollment('Acceso al curso','Elegí tu plan',body,'Incluye las prácticas, la evaluación y el certificado al aprobar.',user.name)
+ else page('<h2>Planes y referidos</h2>'+body)
+ choosePlan(plan)
+}
 async function buy(){track(plan);if(demo){user.access=true;return dashboard()}let r=await api('buy',{plan});location.assign(r.url)}
 function invite(){
  if(!user)return step(0)
  track('invite')
- let count=Math.min(user.count,5),remaining=5-count
- page('<span class=tag>Invitaciones</span><h2>'+(remaining?'Invitá a tus amigos':'Acceso desbloqueado')+'</h2><p>Cuando cinco personas nuevas creen y verifiquen su cuenta, vas a poder cursar y rendir tu primera certificación sin pagar.</p><div class=refbox><div class=row><b>'+count+' de 5</b><small>'+(remaining?'Faltan '+remaining:'Completado')+'</small></div><div class=slots>'+Array.from({length:5},(_,i)=>'<span class="'+(i<count?'filled':'')+'">'+(i<count?'✓':i+1)+'</span>').join('')+'</div></div>'+(demo?button('Simular verificación','user.count++;user.access=user.count>=5;dashboardOrInvite()'):'<label>Tu enlace personal<input id=url readonly onclick="this.select()" value="'+esc(user.inviteUrl)+'"></label><div class=grid>'+button('Copiar enlace','copyLink(this)')+button('Compartir','shareLink(this)','')+'</div><small id=sync aria-live=polite>El progreso se actualiza automáticamente.</small>'+button('Actualizar ahora','refresh(true)','plain'))+button('← Volver a mi cuenta','dashboard()','plain'))
- if(!demo&&remaining)watch=setInterval(()=>{if(!document.hidden)refresh(false)},10000)
-}
-async function copyLink(b){try{await navigator.clipboard.writeText(user.inviteUrl);b.textContent='Copiado ✓'}catch{$('url').select();$('sync').textContent='Seleccionamos el enlace. Usá Copiar en tu navegador.'}}
-async function shareLink(b){
- let text='Encontrá una certificación de IA para tu perfil en Aplica. Si verificás tu cuenta con este enlace, me ayudás a desbloquear la primera certificación.'
- if(navigator.share){try{await navigator.share({title:'Aplica',text,url:user.inviteUrl});return}catch(e){if(e.name==='AbortError')return}}
- window.open('https://wa.me/?text='+encodeURIComponent(text+' '+user.inviteUrl),'_blank','noopener,noreferrer')
+ const count=Math.min(user.count,5),remaining=5-count
+ const share=demo?button('Simular una cuenta verificada →','user.count++;user.access=user.count>=5;dashboardOrInvite()'):`<label>Tu enlace personal<input id="url" readonly onclick="this.select()" value="${esc(user.inviteUrl)}"></label><div class=grid>${button('Copiar enlace','copyLink(this)')}${button('Compartir','shareLink(this)','ghost')}</div><small id="sync" aria-live="polite">El progreso se actualiza automáticamente.</small>${button('Actualizar ahora','refresh(true)','plain')}`
+ enrollment('Invitaciones',remaining?'Invitá a tus amigos':'Ya tenés acceso',`
+ <p>${remaining?'Cada cuenta nueva que verifique su correo desde tu enlace te acerca a tu primera certificación gratis. Nadie tiene que pagar.':'Ya podés completar las prácticas y rendir la evaluación.'}</p>
+ <div class="progress7"><div class=row><b>${count} de 5</b><small>${remaining===1?'Falta una persona':remaining?'Faltan '+remaining+' personas':'Objetivo cumplido'}</small></div>
+ <div class="slots">${Array.from({length:5},(_,i)=>'<span class="'+(i<count?'filled':'')+'">'+(i<count?'✓':i+1)+'</span>').join('')}</div></div>
+ ${remaining?share:''}
+ ${button(user.access?'Ir a mi curso →':'← Volver a los planes','dashboard()',remaining?'plain':'cta')}`,'Tu certificado se emite al aprobar la evaluación.',user.name)
+ if(!demo&&remaining&&!user.access)watch=setInterval(()=>{if(!document.hidden)refresh(false)},10000)
 }
 function dashboardOrInvite(){user.access?dashboard():invite()}
 async function refresh(manual=false){
@@ -206,7 +261,7 @@ const questions=[['Falta el presupuesto de un proyecto. ¿Qué pedís al modelo?
 const specialty=[['La IA propone un descuento que la marca no autorizó. ¿Qué hacés?','Quito el descuento y verifico la oferta','Lo publico para ganar clics'],['El total de la IA difiere de la planilla. ¿Qué hacés?','Uso la estimación más reciente','Recalculo con la fuente original'],['Un cliente pide una devolución. ¿Qué debería revisar la IA antes de redactar la respuesta?','La política vigente y las condiciones del pedido','Lo que suelen hacer otras tiendas'],['Falta el responsable de una tarea urgente. ¿Qué hacés?','Asigno a quien figura primero','Pido confirmación y marco el dato pendiente']]
 function exam(){page('<h2>Evaluación final</h2><small>Necesitás 5 de 5. Podés volver a intentarlo.</small><form class=stack onsubmit="event.preventDefault();finish(this)">'+[...questions,specialty[t]].map(([q,a,b],i)=>'<label>'+q+'<select required name=q'+i+'><option value="">Elegí una respuesta</option><option value=0>'+a+'</option><option value=1>'+b+'</option></select></label>').join('')+'<button class=cta>Entregar</button></form>'+button('Repasar','dashboard()','plain'))}
 async function finish(f){let a=[...new FormData(f).values()].join('');if(demo){if(a!=='0110'+(t%2))return $('msg').textContent='Revisá tus respuestas.';user.cert='DEMO · SIN VALIDEZ';user.date=new Date().toLocaleDateString('es-AR')}else user=await api('exam',{answers:a});credential(user)}
-function credential(u){page(paper(u.t,u.name,u.date,u.cert)+'<p>Certificación propia de Aplica por aprobar la evaluación de fundamentos.</p>'+(demo?'': '<a href="/?cert='+u.cert+'">Verificar credencial</a>')+button('Imprimir o guardar PDF','print()')+button('Volver','dashboard()','plain'));engrave()}
+function credential(u){page(paper(u.t,u.name,u.date,u.cert)+'<p>Certificación propia de Aplica por aprobar la evaluación de fundamentos.</p>'+(demo?'': '<a href="/?cert='+u.cert+'">Verificar credencial</a>')+button('Imprimir o guardar PDF','print()')+button('Volver','dashboard()','plain'));engrave();previewName(u.name)}
 async function start(){
  try{await openApp()}catch{
  page('<h2>No pudimos abrir Aplica</h2><p>Revisá tu conexión y volvé a intentarlo.</p>'+button('Reintentar','start()'))
