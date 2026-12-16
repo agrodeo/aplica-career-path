@@ -29,7 +29,7 @@ let raw='';for await(let b of req){raw+=b;requireThat(raw.length<4096)}
 let d=JSON.parse(raw),a=req.url.slice(5),now=Date.now(),email=String(d.email||'').trim().toLowerCase(),key=hash((req.headers.cookie||'').match(/(?:^|; )academy=([a-f0-9]+)/)?.[1]||'')
 let u=q('SELECT m.* FROM members m JOIN sessions s ON m.id=s.id WHERE s.hash=? AND s.until>?').get(key,now)
 if(a==='event'){
-requireThat(['home','step0','step1','step2','step3','step4','step5','challenge','route','copy','register','plans','month','year','invite'].includes(d.event))
+requireThat(['home','step0','step1','step2','step3','step4','route','copy','register','plans','month','year','invite'].includes(d.event))
 q("INSERT INTO funnel VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET n=n+1").run(d.event);return out({})}
 if(a==='certificate'){let c=q('SELECT name,cert,date FROM members WHERE cert=?').get(d.id);requireThat(c,'Certificado no encontrado.');return out(c)}
 if(a==='send'){
@@ -44,7 +44,7 @@ let c=q('SELECT * FROM codes WHERE email=?').get(email);q('UPDATE codes SET trie
 requireThat(c&&c.created>now-600000&&c.tries<5&&c.hash===hash(String(d.code)),'Código inválido o vencido.')
 q('DELETE FROM codes WHERE email=?').run(email)
 u=q('SELECT * FROM members WHERE email=?').get(email)
-if(!u){requireThat(typeof d.name==='string'&&d.name.trim().length>=2&&d.name.length<=70,'Creá tu cuenta primero.');requireThat([0,1,2,3].includes(d.t)&&[0,1,2].includes(d.goal)&&[0,1,2].includes(d.level)&&[10,15,30].includes(d.time))
+if(!u){requireThat(typeof d.name==='string'&&d.name.trim().length>=2&&d.name.length<=70,'Creá tu cuenta primero.');requireThat([0,1,2,3].includes(d.t)&&[0,1,2,3,4].includes(d.goal)&&[0,1,2].includes(d.level)&&[10,15,30].includes(d.time))
 let ref=q('SELECT id FROM members WHERE id=?').get(d.ref||'')?.id||null
 q('INSERT INTO members(id,email,name,ref,t,level,goal,time) VALUES(?,?,?,?,?,?,?,?)').run(token(),email,d.name,ref,d.t,d.level,d.goal,d.time)
 u=q('SELECT * FROM members WHERE email=?').get(email)
