@@ -7,7 +7,7 @@ const start=html.indexOf('const practice='),tail=html.indexOf('function credenti
 const client=html.slice(0,start)+'async function loadCourse(){if(typeof study==="undefined"){let s=document.createElement("script");s.textContent=(await api("course")).source;document.body.append(s)}}'+html.slice(tail)
 const course=html.slice(start,tail).replace(/if\(demo\)\{if\(a!==.*?else user=/,'user=')
 db.exec(`CREATE TABLE IF NOT EXISTS members(id TEXT PRIMARY KEY,email TEXT UNIQUE,name TEXT,ref TEXT,t INTEGER,level INTEGER,goal INTEGER,time INTEGER,done INTEGER DEFAULT 0,cert TEXT UNIQUE,date TEXT,customer TEXT);
-CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,hash TEXT,created INTEGER,tries INTEGER);
+CREATE TABLE IF NOT EXISTS route(member TEXT PRIMARY KEY,task INTEGER,answer INTEGER);CREATE TABLE IF NOT EXISTS funnel(day TEXT,event TEXT,n INTEGER,PRIMARY KEY(day,event));CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,hash TEXT,created INTEGER,tries INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,id TEXT,until INTEGER);`)
 const q=s=>db.prepare(s),token=()=>randomBytes(24).toString('hex'),hash=s=>createHash('sha256').update(s).digest('hex')
 function requireThat(ok,message='Solicitud inválida'){if(!ok)throw Error(message)}
@@ -16,7 +16,7 @@ async function access(u){
 let count=q('SELECT count(*) AS n FROM members WHERE ref=?').get(u.id).n
 let paid=false
 if(u.customer){let r=await stripe('subscriptions?customer='+u.customer+'&status=active');paid=r.data.some(s=>s.items.data.some(i=>i.price.currency==='usd'&&i.price.recurring.interval_count===1&&({month:3300,year:24900})[i.price.recurring.interval]===i.price.unit_amount&&i.price.product===env.STRIPE_PRODUCT))}
-return {...u,email:undefined,customer:!!u.customer,count,access:paid||count>=5}}
+return {...u,...q('SELECT task,answer FROM route WHERE member=?').get(u.id),email:undefined,customer:!!u.customer,count,access:paid||count>=5}}
 const limits=new Map()
 export const server=createServer(async(req,res)=>{
 res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff')
@@ -28,6 +28,9 @@ requireThat(req.method==='POST'&&req.headers.origin===base&&req.headers['content
 let raw='';for await(let b of req){raw+=b;requireThat(raw.length<4096)}
 let d=JSON.parse(raw),a=req.url.slice(5),now=Date.now(),email=String(d.email||'').trim().toLowerCase(),key=hash((req.headers.cookie||'').match(/(?:^|; )academy=([a-f0-9]+)/)?.[1]||'')
 let u=q('SELECT m.* FROM members m JOIN sessions s ON m.id=s.id WHERE s.hash=? AND s.until>?').get(key,now)
+if(a==='event'){
+requireThat(['home','step0','step1','step2','step3','step4','step5','challenge','route','copy','register','plans','month','year','invite'].includes(d.event))
+q("INSERT INTO funnel VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET n=n+1").run(d.event);return out({})}
 if(a==='certificate'){let c=q('SELECT name,cert,date FROM members WHERE cert=?').get(d.id);requireThat(c,'Certificado no encontrado.');return out(c)}
 if(a==='send'){
 requireThat(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&email.length<200)
@@ -44,7 +47,8 @@ u=q('SELECT * FROM members WHERE email=?').get(email)
 if(!u){requireThat(typeof d.name==='string'&&d.name.trim().length>=2&&d.name.length<=70,'Creá tu cuenta primero.');requireThat([0,1,2,3].includes(d.t)&&[0,1,2].includes(d.goal)&&[0,1,2].includes(d.level)&&[10,15,30].includes(d.time))
 let ref=q('SELECT id FROM members WHERE id=?').get(d.ref||'')?.id||null
 q('INSERT INTO members(id,email,name,ref,t,level,goal,time) VALUES(?,?,?,?,?,?,?,?)').run(token(),email,d.name,ref,d.t,d.level,d.goal,d.time)
-u=q('SELECT * FROM members WHERE email=?').get(email)}
+u=q('SELECT * FROM members WHERE email=?').get(email)
+q('INSERT INTO route VALUES(?,?,?)').run(u.id,[0,1,2].includes(d.task)?d.task:0,[-1,0,1,2].includes(d.answer)?d.answer:-1)}
 let sid=token();q('INSERT INTO sessions VALUES(?,?,?)').run(hash(sid),u.id,now+604800000);res.setHeader('Set-Cookie','academy='+sid+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800'+(base.startsWith('https')?'; Secure':''))}
 if(a==='logout'){q('DELETE FROM sessions WHERE hash=?').run(key);return out({})}
 if(a==='me'&&!u)return out(null)
