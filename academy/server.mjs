@@ -67,7 +67,7 @@ function landing(req,res){
  }
  if(url.pathname!=='/'){res.writeHead(404);return res.end('Página no encontrada')}
  res.setHeader('Content-Type','text/html; charset=utf-8')
- return res.end(client)
+ return res.end(client.replace('<html ', '<html data-backend '))
 }
 
 export const server=createServer(async(req,res)=>{
