@@ -9,8 +9,8 @@ server.listen(0);ctx.after(()=>server.close());let base='http://localhost:'+serv
 let page=await(await real(base)).text();assert(!page.includes("0110"));new Function(page.split('<script>')[1].split('</script>')[0])
 let cookie=''
 async function post(a,d={}){let r=await real(base+'/api/'+a,{method:'POST',headers:{'Content-Type':'application/json',origin:'http://localhost:3000',cookie},body:JSON.stringify(d)});if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return r.json()}
-async function signup(i,ref){let email=i+'@example.com';await post('send',{email});return post('verify',{email,ref,code,name:'Test',t:1,goal:0,level:1,time:10,task:2,answer:1})}
-let u=await signup(0),first=cookie;assert(u.id);assert.equal(u.task,2);assert.equal(u.answer,1);assert.deepEqual(await post('event',{event:'step4'}),{});assert((await post('event',{event:'other'})).error);assert((await post('course')).error)
+async function signup(i,ref){let email=i+'@example.com';await post('send',{email});return post('verify',{email,ref,code,name:'Test',t:1,goal:4,level:1,time:10,task:2,answer:1})}
+let u=await signup(0),first=cookie;assert(u.id);assert.equal(u.goal,4);assert.equal(u.task,2);assert.equal(u.answer,1);assert.deepEqual(await post('event',{event:'step4'}),{});assert((await post('event',{event:'other'})).error);assert((await post('course')).error)
 for(let i=1;i<=5;i++)await signup(i,u.id)
 await signup(1,u.id);cookie=first;assert.equal((await post('me')).count,5);new Function((await post('course')).source)
 assert((await post('exam',{answers:'0110'})).error)
