@@ -32,6 +32,7 @@ for(let i=0;i<=5;i++){
 assert.equal((await post('me')).count,5);new Function((await post('course')).source)
 assert((await post('exam',{answers:'01101'})).error)
 assert((await post('done',{lesson:0,choice:0})).error)
+await post('draft',{draft:'Informe'});assert.equal((await post('me')).draft,'Informe');assert((await post('draft',{draft:'a'.repeat(2201)})).error)
 for(let lesson=0;lesson<4;lesson++)await post('done',{lesson,choice:[1,0,0,1][lesson]})
 assert((await post('exam',{answers:'1111'})).error)
 let cert=(await post('exam',{answers:'01101'})).cert;assert(cert);await post('logout');assert.equal(await post('me'),null);assert.equal((await post('certificate',{id:cert})).name,'Test')
