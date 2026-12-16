@@ -1,7 +1,7 @@
 # Aplica Academy · registro y referidos
 
 Aplicación Node 24 sin paquetes externos. Desde academy ejecutar node --test test.mjs.
-El HTML Aplica_v5.html abierto como archivo simula registro y compras. Para probar cuentas, enlaces y base persistente, usar el servidor.
+El HTML Aplica_v8.html abierto como archivo simula registro y compras. Para probar cuentas, enlaces y base persistente, usar el servidor.
 
 ## Desarrollo local
     LOCAL_MAIL=1 ORIGIN=http://127.0.0.1:3000 node server.mjs
@@ -20,3 +20,4 @@ Ejecutar una única instancia con disco persistente en Node 24 o construir la im
 ## Cuentas
 El código dura 10 minutos y admite cinco intentos. La solicitud se guarda en sessionStorage para sobrevivir a recargas de la pestaña. Las sesiones duran siete días. Se almacena el perfil, correo, nombre, selecciones, progreso, código de certificado e identificador de cliente. PDF.js se carga desde jsDelivr y lee las primeras ocho páginas en el navegador. No se sube el CV. La orientación se basa en reglas y autopercepción.
 Las invitaciones /i/<código> guardan el primer enlace válido en una cookie del navegador por siete días. El registro debe hacerse en el mismo navegador. Se admiten enlaces históricos /?ref=ID. No hay crédito por clics, usuarios preexistentes ni repetir el mismo email. Gmail se normaliza para alias con puntos y +. Se verifica control del correo, no identidad de personas distintas. Al llegar a cinco se habilita el curso de la cuenta, sin emitir el certificado hasta aprobar. El contador se actualiza cada diez segundos en la pantalla de invitaciones. El certificado público /?cert=<código> expone nombre, fecha, especialidad e identificador. La tabla funnel agrupa eventos diarios por paso, no ventas confirmadas.
+Aplica_Aula.html abre un ejemplo local de finanzas. Los proyectos se guardan con el botón Guardar borrador, en la tabla projects en el servidor o en memoria en la demo. La entrega no interviene en la calificación. Usar solo información ficticia.
