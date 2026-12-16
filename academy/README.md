@@ -1,12 +1,22 @@
-# Aplica Academy
-Proyecto independiente. No modifica el buscador. Node 24, sin dependencias para el servidor. Desde academy, ejecutar node --test test.mjs y node server.mjs. Navegar a http://localhost:3000. Para probar el recorrido sin integraciones, abrir la copia Aplica_v4.html como archivo local. No distribuir esa copia como curso de producción.
+# Aplica Academy · registro y referidos
 
-Configuración mediante variables del entorno de ejecución, nunca en el repo.
-- ORIGIN debe coincidir con el origen sin barra final, HTTPS en producción. PORT por defecto 3000. DB_PATH apunta a SQLite en un volumen persistente con copia de seguridad. Ejecutar una sola instancia.
-- RESEND_KEY y FROM con remitente verificado para códigos de acceso.
-- STRIPE_SECRET y STRIPE_PRODUCT para Checkout y portal de cliente con cancelación habilitada. Probar en sandbox primero. El servidor consulta el estado activo de Stripe al acceder, en lugar de confiar en el retorno del navegador.
-- El lector PDF usa PDF.js desde jsDelivr y procesa hasta 8 páginas en el navegador. TXT o carrera manual sin dependencias. Solo se guarda la selección de ruta, nombre, email, referente, progreso, certificado e identificador de cliente. Los enlaces de verificación exponen nombre, fecha e identificador.
+Aplicación Node 24 sin paquetes externos. Desde academy ejecutar node --test test.mjs.
+El HTML Aplica_v5.html abierto como archivo simula registro y compras. Para probar cuentas, enlaces y base persistente, usar el servidor.
 
-Alcance piloto. Recomendación por reglas y palabras clave. Sin conexión a vacantes, sin predicciones salariales. Un curso introductorio con cuatro preguntas finales. Antes de abrir ventas validar el contenido, cuotas y política de reintentos, evitar alias de correo y altas automatizadas, controlar pagos duplicados, probar facturación y cancelación, revisar privacidad y términos. La verificación de correo no comprueba identidad personal. No hay SSO ni sincronización con el proyecto original.
+## Desarrollo local
+    LOCAL_MAIL=1 ORIGIN=http://127.0.0.1:3000 node server.mjs
 
-Versión 4. Ocho pasos, cuatro certificaciones introductorias con prácticas comunes y una pregunta específica por área. La tabla preferences guarda objetivo intermedio, perfil y autoevaluación. Las métricas de habilidades son autodeclaradas. La tabla route mantiene la columna answer por compatibilidad. La tabla funnel solo guarda contadores diarios por evento, una vez por carga de página. Para ver el recorrido, ejecutar SELECT day,event,n FROM funnel ORDER BY day DESC,event; Los eventos month y year indican intención de pago. No son ventas. Hay que validar las compras con Stripe. Es posible que un visitante vuelva a contarse al actualizar la web.
+Abrir http://127.0.0.1:3000 y completar el diagnóstico. En este modo exclusivamente local los códigos aparecen en la terminal. Usar cuentas ficticias. Crear una cuenta, copiar el enlace y abrirlo en perfiles de navegador independientes. Repetir con cinco direcciones distintas. En Windows se puede definir LOCAL_MAIL y ORIGIN mediante las variables de entorno de la sesión. La base predeterminada queda en academy.sqlite.
+
+## Producción
+Ejecutar una única instancia con disco persistente en Node 24 o construir la imagen con docker build -t aplica-academy . desde esta carpeta. Montar un volumen privado y escribible en /data. Usar HTTPS con proxy al puerto 3000. Configurar en el gestor de secretos del hosting, nunca en el repo:
+
+- NODE_ENV=production, ORIGIN con origen HTTPS sin barra final y PORT según hosting. No activar LOCAL_MAIL.
+- DB_PATH en volumen persistente (en Docker /data/academy.sqlite). Respaldar SQLite incluyendo su estado WAL con herramientas de copia consistentes.
+- RESEND_KEY y FROM con dirección verificada. Probar entrega, reenvío y vencimiento antes de abrir inscripciones.
+- STRIPE_SECRET y STRIPE_PRODUCT para Checkout recurrente mensual USD 33 o anual USD 249. Habilitar portal de cliente, cancelaciones y validar todo en sandbox. Si faltan las claves, se mantiene la vía de referidos. No se usan webhooks. Se consulta la suscripción al acceder. Un desbloqueo con referidos no cancela automáticamente una suscripción activa.
+- Limitar tráfico y automatizaciones en el proxy. Validar privacidad, política de datos, reembolsos y abuso antes de lanzar campañas.
+
+## Cuentas
+El código dura 10 minutos y admite cinco intentos. La solicitud se guarda en sessionStorage para sobrevivir a recargas de la pestaña. Las sesiones duran siete días. Se almacena el perfil, correo, nombre, selecciones, progreso, código de certificado e identificador de cliente. PDF.js se carga desde jsDelivr y lee las primeras ocho páginas en el navegador. No se sube el CV. La orientación se basa en reglas y autopercepción.
+Las invitaciones /i/<código> guardan el primer enlace válido en una cookie del navegador por siete días. El registro debe hacerse en el mismo navegador. Se admiten enlaces históricos /?ref=ID. No hay crédito por clics, usuarios preexistentes ni repetir el mismo email. Gmail se normaliza para alias con puntos y +. Se verifica control del correo, no identidad de personas distintas. Al llegar a cinco se habilita el curso de la cuenta, sin emitir el certificado hasta aprobar. El contador se actualiza cada diez segundos en la pantalla de invitaciones. El certificado público /?cert=<código> expone nombre, fecha, especialidad e identificador. La tabla funnel agrupa eventos diarios por paso, no ventas confirmadas.
