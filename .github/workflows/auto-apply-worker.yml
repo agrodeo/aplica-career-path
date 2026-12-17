@@ -2,18 +2,12 @@
 name: Auto Apply Worker
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "worker/**"
-      - "drizzle/migrations/**"
-      - ".github/workflows/auto-apply-worker.yml"
 
+# Retired during the education pivot. Keep every job disabled, even on manual runs.
 jobs:
   applications:
+    if: ${{ false }}
     concurrency:
       group: aplica-authorized-applications
       cancel-in-progress: false
@@ -48,6 +42,7 @@ jobs:
         run: npm start
 
   inspections:
+    if: ${{ false }}
     concurrency:
       group: aplica-inspection-${{ matrix.shard }}
       cancel-in-progress: false
