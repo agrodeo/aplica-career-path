@@ -8,4 +8,4 @@ if(!p.ml?.pass||![0,1,2,3,4,5,6,7].every(i=>p.labs[i]?.pass&&(i>=6||p.core[i]?.p
 const db=JSON.parse(readFileSync(registry,'utf8')),id=randomUUID(),raw=Buffer.from(JSON.stringify({id,name:name.trim(),date:new Date().toISOString().slice(0,10),course:'FIN-IA-1'}))
 db[id]=createHash('sha256').update(raw).digest('hex')
 writeFileSync(registry,JSON.stringify(db,null,2)+'\n')
-console.log('https://aplica.lat/academia.html#cred='+raw.toString('base64url'))
+console.log('https://agrodeo.github.io/aplica-career-path/academia.html#cred='+raw.toString('base64url'))
