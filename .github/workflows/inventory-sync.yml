@@ -1,23 +1,16 @@
 name: Inventory Sync
 
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/inventory-sync.yml"
-      - "scripts/sync-jobs.ts"
-      - "src/lib/job-sync.server.ts"
-      - "src/lib/job-sources/**"
 
+# Retired during the education pivot. Keep every job disabled, even on manual runs.
 concurrency:
   group: aplica-inventory-sync-v2
   cancel-in-progress: true
 
 jobs:
   sync:
+    if: ${{ false }}
     concurrency:
       group: aplica-provider-sync-${{ matrix.shard }}
       cancel-in-progress: false
