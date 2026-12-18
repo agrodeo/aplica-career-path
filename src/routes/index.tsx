@@ -54,7 +54,7 @@ function attachAcademy(frame: HTMLIFrameElement | null) {
 }
 function Index() {
   if (typeof window === "undefined" || new URLSearchParams(window.location.search).get("empleos") !== "1") {
-    return <iframe ref={attachAcademy} onLoad={(event) => attachAcademy(event.currentTarget)} title="Aplica · Finanzas con inteligencia artificial" src={import.meta.env.BASE_URL + "academia.html"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
+    return <iframe ref={attachAcademy} onLoad={(event) => attachAcademy(event.currentTarget)} title="Aplica · Finanzas con inteligencia artificial" src={import.meta.env.BASE_URL + "academia.html?v=finance-cloud-2"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
   }
   return (
     <div className="home-continuum">
