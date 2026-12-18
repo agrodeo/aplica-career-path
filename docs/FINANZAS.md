@@ -1,6 +1,23 @@
-# Finanzas con IA · Edición piloto 1
+# Aplica · Finanzas con IA · Piloto con cuenta
 
-La raíz muestra public/academia.html. La portada laboral sigue en /?empleos=1. El aula no procesa pagos ni recibe informes por internet. Los ejercicios se guardan por navegador. Usar equipos privados y exportar la carpeta. Los controles locales son formativos y no otorgan credenciales. Para probar en local servir public por HTTP. No subir identidades, expedientes ni actas a este repositorio público.
+Abrir la raíz de GitHub Pages para activar la integración. El HTML directo funciona como práctica local. El portal laboral sigue accesible con ?empleos=1. Las tres migraciones en supabase/migrations que comienzan por 20261218 ya están aplicadas en el proyecto de Aplica.
+
+## Flujo de evaluación
+
+Cada alumno confirmado puede guardar su progreso y, tras superar los controles, entregar la carpeta y un ZIP privado de hasta 10 MB. Hasta tres cargas en 24 h por alumno. No procesar cobros durante el piloto. Comprobar cinco invitados confirmados antes de conceder el primer examen gratuito. La entrega no equivale a la aprobación. El registro conserva la copia de cada intento, aun cuando haya devolución.
+
+Usar exclusivamente una cuenta administrativa de Supabase autorizada. En el editor SQL listar entregas pendientes con la primera consulta. Para cada ID leer su carpeta y recuperar el ZIP privado indicado en attachment desde Storage → academy-work. No publicar los adjuntos, enlaces de acceso ni calificaciones en el repositorio. Validar el ZIP como contenido no confiable, sin habilitar macros. Revisar el caso, coordinar defensa y registrar el acta. La calificación se efectúa en una transacción mediante la función restringida. Los valores de ejemplo deben sustituirse por la evaluación efectiva.
+
+```sql
+select a.id, a.submitted_at, a.holder, a.attachment,
+ (select count(*) from public.academy_progress p join auth.users u on u.id=p.student
+ where p.referred_by=a.student and u.email_confirmed_at is not null and not u.is_anonymous) as confirmados
+from public.academy_attempts a where status='pending' order by submitted_at;
+select work from public.academy_attempts where id = '<id>'::uuid;
+select public.academy_review('<id>'::uuid,'<evaluador>','<devolución de 40 caracteres o más>',array[0,0,0,0],false);
+```
+
+Usar false si corresponde devolver para corrección. Usar true solo tras aprobar la defensa oral. La función exige 80 puntos y al menos 15 por eje para generar una credencial verificable. Conservar una justificación privada para cualquier revocación. La URL compartible muestra nombre y fecha, nunca el expediente.
 
 ## Examen profesional individual
 
@@ -13,6 +30,4 @@ Puntuar de 0 a 25 cada eje. 0–14 si no puede reproducirlo, 15–19 si necesita
 3. Predicción. Repetir el corte temporal en Python, comparar referencia y árbol, verificar el cálculo de error y signo del sesgo. Cambiar el plazo de cobros y exigir una explicación de qué etiquetas se pueden usar al entrenar.
 4. Defensa en vivo. Cambiar el porcentaje cobrado sin avisar. Calcular faltante, umbral de cobro y alternativa. Pedir evidencia de por qué se sostiene o revierte la decisión. Registrar la calificación y quién revisó.
 
-## Emisión y revocación
-
-Solo tras la defensa aprobada, crear en una ubicación privada fuera del repo un JSON con name (nombre aceptado), scores (cuatro enteros), oral, filesValidated y consent (booleanos), portfolio (ruta absoluta al archivo exportado). Desde la raíz ejecutar node scripts/emitir-finanzas.mjs /ruta/privada/acta.json. El enlace que imprime incluye nombre y fecha codificados, no cifrados. Conservar y entregar en privado. Antes de entregarlo publicar únicamente public/registro.json y verificar que el enlace muestre la credencial activa. Para revocar retirar su UUID del registro y volver a publicar. Proteger los permisos de escritura del repositorio. El registro público contiene identificadores aleatorios y huellas SHA-256, sin nombres ni notas. LinkedIn requiere que el alumno revise y guarde los datos en su propia cuenta.
+Para verificar una credencial actual utilizar la raíz con ?cert=UUID. El script emitir-finanzas.mjs y el registro JSON anterior se mantienen exclusivamente para compatibilidad con credenciales previas. Toda emisión nueva debe pasar por academy_review.
