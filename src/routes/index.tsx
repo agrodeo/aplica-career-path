@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { OnboardingShell } from "@/components/onboarding-shell";
 import { ProductDemo } from "@/components/product-demo";
@@ -43,9 +44,17 @@ export const Route = createFileRoute("/")({
 });
 
 // IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+function attachAcademy(frame: HTMLIFrameElement | null) {
+  const child = frame?.contentWindow as (Window & {
+    connectAcademy?: (sdk: typeof supabase, params: URLSearchParams) => Promise<void>;
+  }) | null;
+  if (child && child.location.origin === window.location.origin) {
+    void child.connectAcademy?.(supabase, new URLSearchParams(window.location.search));
+  }
+}
 function Index() {
   if (typeof window === "undefined" || new URLSearchParams(window.location.search).get("empleos") !== "1") {
-    return <iframe title="Aplica · Finanzas con inteligencia artificial" src={import.meta.env.BASE_URL + "academia.html"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
+    return <iframe ref={attachAcademy} onLoad={(event) => attachAcademy(event.currentTarget)} title="Aplica · Finanzas con inteligencia artificial" src={import.meta.env.BASE_URL + "academia.html"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
   }
   return (
     <div className="home-continuum">
