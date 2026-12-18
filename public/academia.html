@@ -854,7 +854,7 @@ const act=(label,cmd,kind='go')=>'<button class="'+kind+'" onclick="'+cmd+'">'+l
 const meter=(x,max)=>'<progress value="'+x+'" max="'+max+'" aria-label="Avance"></progress>'
 const cap=t=>'<span class=k>'+t+'</span>'
 const compact=h=>draw('<div class="compact page">'+h+'</div>')
-const rec=()=>{if(!fin.campus||fin.campus.version!==1)fin.campus={version:1};let z=fin.campus;for(let k of ['done','passed','days','tries','drafts','answers','mistakes'])if(!z[k]||typeof z[k]!=='object')z[k]={};if(!Array.isArray(z.profile))z.profile=[]
+const rec=()=>{if(!fin.campus||fin.campus.version!==1)fin.campus={version:1};let z=fin.campus;for(let k of ['done','passed','days','tries','drafts','answers','mistakes','sheets'])if(!z[k]||typeof z[k]!=='object')z[k]={};if(!Array.isArray(z.profile))z.profile=[]
  if(z.test&&(!Number.isInteger(z.test.pos)||z.test.pos<0||z.test.pos>10||!Number.isInteger(z.test.m)||!Array.isArray(z.test.items)||z.test.items.length!==10||!Array.isArray(z.test.wrong)||![...z.test.items,...z.test.wrong].every(v=>Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<40&&[0,1].includes(v[1]))))z.test=null
  return z}
 const dayKey=(n=0)=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),two(d.getMonth()+1),two(d.getDate())].join('-')}
@@ -930,7 +930,7 @@ function finance(){
  const z=rec(),m=current(),[name,cmd,label]=nextAction()
  const pct=Math.floor(100*tally()/65)
  const week=Array.from({length:7},(_,j)=>!!z.days[dayKey(6-j)])
- draw('<div class=page><div class=keys><h2>Mi academia</h2>'+act('Mi carpeta','portfolioF()','plain')+'</div><section class=dashboard><div>'+cap('Finanzas con IA · '+(m<8?'Módulo '+(m+1)+' de 8':'Tramo final'))+'<h1>'+name+'</h1>'+meter(tally(),65)+'<small>'+pct+' % del recorrido · '+tally()+' de 65 actividades</small><small>'+clips.filter((_,j)=>fin.quick?.[j]===true).length+' de 15 casos breves resueltos</small>'+act(label+' →',cmd)+'</div><div class=week>'+cap('Últimos 7 días')+'<h2>'+dayStats()+' días de racha</h2><div>'+week.map(v=>'<i class="'+(v?'on':'')+'"></i>').join('')+'</div><p>Tu meta · '+minutes()+' min diarios</p><small>Sumás un día al resolver una actividad.</small></div></section><div class=split><section><h2>Mis módulos</h2>'+catalog(true)+'</section><section><h2>Mi progreso</h2>'+modules.map(([t],k)=>passed(k)?'<p class=ok>✓ '+t+'</p>':'').join('')+'<p>'+Object.values(z.mistakes).filter(Boolean).length+' temas para repasar</p>'+book.map((b,n)=>z.mistakes[n]?act(b[0],call('lesson',n),'pick'):'').join('')+act('Presentación del curso','overview()','pick')+act('Proyecto final','project()','pick')+act('Credenciales','portfolioF()','pick')+act('Explorar','home()','pick')+act('Perfil y respaldo','profilePage()','pick')+'</section></div></div>')
+ draw('<div class=page><div class=keys><h2>Mi academia</h2>'+act('Mi carpeta','portfolioF()','plain')+'</div><section class=dashboard><div>'+cap('Finanzas con IA · '+(m<8?'Módulo '+(m+1)+' de 8':'Tramo final'))+'<h1>'+name+'</h1>'+meter(tally(),65)+'<small>'+pct+' % del recorrido · '+tally()+' de 65 actividades</small><small>'+clips.filter((_,j)=>fin.quick?.[j]===true).length+' de 15 casos breves resueltos</small>'+act(label+' →',cmd)+'</div><div class=week>'+cap('Últimos 7 días')+'<h2>'+dayStats()+(dayStats()===1?' día':' días')+' de racha</h2><div>'+week.map(v=>'<i class="'+(v?'on':'')+'"></i>').join('')+'</div><p>Tu meta · '+minutes()+' min diarios</p><small>Sumás un día al resolver una actividad.</small></div></section><div class=split><section><h2>Mis módulos</h2>'+catalog(true)+'</section><section><h2>Mi progreso</h2>'+modules.map(([t],k)=>passed(k)?'<p class=ok>✓ '+t+'</p>':'').join('')+'<p>'+Object.values(z.mistakes).filter(Boolean).length+' temas para repasar</p>'+book.map((b,n)=>z.mistakes[n]?act(b[0],call('lesson',n),'pick'):'').join('')+act('Presentación del curso','overview()','pick')+act('Proyecto final','project()','pick')+act('Credenciales','portfolioF()','pick')+act('Explorar','home()','pick')+act('Perfil y respaldo','profilePage()','pick')+'</section></div></div>')
 }
 function modulePage(m){
  if(m>current())return finance()
@@ -966,8 +966,11 @@ function sheetTable(n,v,editable){
  let b=book[n],labels=b[4].split(',')
  return '<div class=gridDemo><div class=eq>'+esc(excelFormulas[n])+'</div>'+v.map((x,h)=>'<div class=sheetRow><b>'+('ABC'[h])+'2</b><span>'+esc(labels[h])+'</span>'+(editable?'<input aria-label="'+esc(labels[h])+'" id="cell'+h+'" value="'+x+'" type=number step=any oninput="updateSheet('+n+')">':'<strong>'+fmt(x)+'</strong>')+'</div>').join('')+(editable?'<div class="sheetRow result"><b>D2</b><span>'+b[7]+'</span><strong id=outD>'+fmt(compute(n,v))+'</strong></div>':'')+'</div>'
 }
+function storedSheet(n){let v=rec().sheets[n];return !sampleMode&&Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v:example(n)}
+function resetSheet(n){delete rec().sheets[n];save();lesson(n,2,sampleMode)}
 function updateSheet(n){
  const v=[0,1,2].map(k=>el('cell'+k).value),res=compute(n,v.map(Number))
+ if(!sampleMode&&v.every(t=>t.trim()&&Number.isFinite(Number(t)))&&v.some((t,h)=>Number(t)!==storedSheet(n)[h])){rec().sheets[n]=v.map(Number);save()}
  const valid=v.every(t=>t.trim()&&Number(t)>=0)&&Number.isFinite(res)&&(![28,31,32].includes(n)||Number(v[0])<=Number(v[1]))&&(n!==21||Number(v[1])>Number(v[2]))&&(n!==2||Number(v[0])>=Number(v[1]))
  el('outD').textContent=valid?fmt(res):'Revisá los datos'
 }
@@ -995,7 +998,7 @@ function lesson(n,stage,sample=false){
  let body=''
  if(stage===0)body='<p>Vas a aprender a '+b[1].toLowerCase()+'.</p>'+movie(n)+'<h2>La idea central</h2><p>'+b[2]+'</p>'+step(1,'Comprobar si entendí →')
  if(stage===1)body='<h2>'+b[8]+'</h2>'+shuffled([0,1,2]).map(k=>act(b[9+k],'concept('+n+','+k+',this)','pick')).join('')+'<div id=reason role=status></div>'
- if(stage===2)body='<p>'+b[3]+'</p>'+sheetTable(n,example(n),true)+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Si usás un asistente, compartí solo los datos ficticios. '+aiTasks[m]+'</p>'+guidedAI(n)+step(3,'Probar sin ayuda →')
+ if(stage===2)body='<p>'+b[3]+'</p>'+sheetTable(n,storedSheet(n),true)+act('Restaurar ejemplo',call('resetSheet',n),'plain')+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Si usás un asistente, compartí solo los datos ficticios. '+aiTasks[m]+'</p>'+guidedAI(n)+step(3,'Probar sin ayuda →')
  if(stage===3){
  let attempt=Number(z.tries[n])||0,v=variant(n,attempt)
  body='<p>Norte actualizó los datos. Calculá <b>'+b[7].toLowerCase()+'</b> para este caso.</p>'+sheetTable(n,v,false).replace(/<div class=eq>.*?<\/div>/,'')+'<form onsubmit="event.preventDefault();practice('+n+')"><label>'+b[7]+'<input required maxlength=32 id=numAns inputmode=decimal placeholder="Sin separador de miles · 2 decimales"></label><button class=go>Comprobar resultado</button></form><div id=reason role=status></div>'
@@ -1005,6 +1008,7 @@ function lesson(n,stage,sample=false){
  body='<div class=success><h2>✓ '+(sample?'Muestra resuelta':'Clase completada')+'</h2><p>'+b[7]+' · <b>'+esc(value??'Correcto')+'</b></p><p>'+b[12]+'</p></div>'+(sample?act('Descubrir mi recorrido →','diagnose(0)'):act('Continuar →','resume()')+act('Ver el módulo',call('modulePage',m),'plain'))
  }
  compact(head+body+(stage<4?helper(n):'')+(stage>0&&stage<4?act('← Paso anterior','lesson('+n+','+(stage-1)+','+sample+')','plain'):''))
+ if(stage===2&&el('cell0')?.value)updateSheet(n)
 }
 function concept(n,k,btn){
  const b=book[n],z=rec()
@@ -1019,11 +1023,11 @@ function practice(n){
  if(!Number.isFinite(got)){el('reason').textContent='Escribí un número sin separador de miles.';return}
  if(Math.abs(expected-got)>.00501){
  if(!sampleMode){z.mistakes[n]=true;save()}
- el('reason').innerHTML='<div class=note><b>Probá otra vez.</b><p>'+book[n][12]+'</p><p>'+esc(displayEquation(n,v))+'</p></div>'+act('Resolver otro ejemplo','retryPractice('+n+')','plain');return}
+ el('reason').innerHTML='<div class=note><b>Probá otra vez.</b><p>'+book[n][12]+'</p><p>'+esc(displayEquation(n,v))+'</p></div>'+(sampleMode?'':act('Resolver otro ejemplo','retryPractice('+n+')','plain'));return}
  if(!sampleMode){z.done[n]=true;z.mistakes[n]=false;z.answers[n]=fmt(expected);z.drafts[n]=0;record()}
  lesson(n,4,sampleMode)
 }
-function retryPractice(n){rec().tries[n]=(Number(rec().tries[n])||0)+1;if(!sampleMode)save();lesson(n,3,sampleMode)}
+function retryPractice(n){if(!sampleMode){rec().tries[n]=(Number(rec().tries[n])||0)+1;save()}lesson(n,3,sampleMode)}
 const aiTasks=[
  'Pedile que marque supuestos y datos faltantes. Cambiá un supuesto y compará ambas respuestas.',
  'Pedile una regla para detectar datos incompatibles. Agregá una fila duplicada y verificá si la identifica.',

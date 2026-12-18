@@ -2,7 +2,7 @@ const fs=require('fs'), vm=require('vm'), assert=require('assert')
 const data={},nodes={},node=id=>nodes[id]??={innerHTML:'',textContent:'',scrollIntoView(){},value:''}
 const env={document:{getElementById:node,querySelector:node},window:{addEventListener(){}},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},sessionStorage:{getItem(){},removeItem(){}},URL,URLSearchParams,structuredClone,crypto,location:{href:'https://example.org/aplica/academia.html',hash:''},setTimeout,clearTimeout,scrollTo(){},console}
 const run=s=>vm.runInContext(s,env)
-vm.createContext(env);run(fs.readFileSync('app.js','utf8'))
+vm.createContext(env);run(fs.readFileSync(require('path').join(__dirname,fs.existsSync(require('path').join(__dirname,'academia.html'))?'academia.html':'../../public/academia.html'),'utf8').split('<script>')[1].split('</script>')[0])
 function inspect(){
  let html=run('app.innerHTML')
  for(const [_,code] of html.matchAll(/on\w+="([^"]+)"/g))new Function(code)
@@ -48,3 +48,9 @@ run('landing()');inspect()
 assert(run('app.innerHTML').includes('100 %'))
 run('portfolioF()');inspect()
 console.log('Full path OK, 40 lessons, 15 labs, 8 fail/retry tests, capstone and final exam')
+run('lesson(0,2); el("cell0").value="40"; el("cell1").value="20"; el("cell2").value="3";updateSheet(0)')
+assert.equal(node('outD').textContent,'100')
+run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;lesson(0,2)')
+assert.equal(run('storedSheet(0)[1]'),20)
+assert(run('app.innerHTML').includes('value="20"'))
+console.log('Saved values restored')
