@@ -5,9 +5,403 @@ h1,h2,h3,p{margin:0 0 15px}h1,h2,h3{line-height:1.16;letter-spacing:-.04em}h1{fo
 @media(max-width:760px){.split{display:flex;flex-direction:column;gap:5px}.split>*{width:100%}aside{position:static}.card{padding:17px}main{padding-top:16px}.tabs div{font-size:11px}.data{font-size:14px}nav{height:58px}h1{font-size:35px}.item{font-size:15px}.item small{font-size:13px}.tabs{gap:5px}.row{flex-wrap:wrap}}
 @media print{button,nav,details,.tabs,.noprint{display:none!important}main{width:100%;padding:0}body{font-size:12px;background:white}.card{border:none;padding:0}}
 body{background:#fcfbfa}.intro{max-width:780px;margin:40px auto 55px;text-align:center}.intro h1{font-size:clamp(47px,7.1vw,86px);letter-spacing:-.058em;line-height:1}.intro i{color:#6347dc}.intro p{max-width:590px;margin:24px auto;font-size:18px}.intro .actions{justify-content:center;gap:23px}.intro .go{width:auto;margin:0;padding:15px 28px}.strip{text-align:center;border-block:1px solid #dedce4;padding:23px 0;margin-bottom:40px}.mask{overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);padding:22px 0}#track,#track div{display:flex;width:max-content}#track{animation:slide 35s linear infinite}#track:hover,#track:focus-within{animation-play-state:paused}#track a{font:24px Georgia;color:#373144;text-decoration:none;margin:0 36px}#track a:hover{text-decoration:underline}.stop{display:inline;border:0;width:auto;padding:2px;background:none;color:#6347dc}.linkedin{display:block;text-align:center;background:#0a66c2;color:white;text-decoration:none;padding:14px;border-radius:8px;margin-bottom:12px}@keyframes slide{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#track{animation:none}.mask{overflow:auto;mask-image:none}.stop{display:none}}@media(max-width:600px){.intro{margin:22px auto 32px}.intro p{font-size:16px}.intro .actions{gap:7px}.strip small{font-size:12px}#track a{font-size:21px;margin:0 18px}}@media print{.linkedin,.linkedin~*{display:none}}
+.cinema{max-width:760px;margin:20px auto 36px;background:white;border:1px solid #dedce8;border-radius:16px;overflow:hidden}
+.cinema video{width:100%;display:block;aspect-ratio:16/9;background:#201943}
+.cinema .cinTop,.cinema summary{display:flex;align-items:center;justify-content:space-between;font-size:15px;padding:13px 18px;cursor:pointer;margin:0}
+.cinema .cinTop{cursor:auto;color:#5533ca}
+.cinema button{border:0;background:#f5f3ff;color:#4829af;width:auto;font-size:15px;line-height:1.45;padding:10px 14px}
+.cinema button:hover{background:#eee9ff}
+.cinema details{border:0;border-top:1px solid #e4e1ef;padding:0;margin:0;background:white}
+.cinema summary:after{content:'+'}.cinema details[open] summary:after{content:'−'}
+.cinema details>button{justify-content:flex-start;align-items:baseline;font-weight:400;color:#282436;margin:0 8px 8px;background:white}
+.cinema details>button span{color:#6349e6;font-variant-numeric:tabular-nums}
+#filmCheck{background:#f7f6fd}
+#filmCheck p,.responses,#filmReply:not(:empty){margin:0 18px 18px;color:#29243c}
+.responses{display:grid;gap:7px}.responses button{background:white;border:1px solid #dfdbe9;width:100%;color:#282436}
+.responses button:disabled{opacity:.6;cursor:default}
+#filmReply button{margin-top:8px;background:#5c3cdb;color:white}
 </style>
 <header><nav><div class=logo><i class=brandmark></i>aplica</div><button class=plain onclick="landing()">Inicio</button><button id=accountBtn class=plain onclick="welcome()">Ingresar</button></nav></header><div hidden id=limited role=status style="padding:8px 5%;font-size:14px;background:#fff3d9;text-align:center"></div><main id=app></main>
 <script>
+const clips=[
+ [
+  "¿Cuándo conviene cambiar de plan?",
+  "A · $40 + $3 por persona",
+  "B · $90 hasta 20 personas",
+  "La IA recomienda A para siempre. Probemos qué pasa cuando se suma gente al equipo.",
+  "10 personas",
+  "40 + 3 × 10 = $70",
+  "Con diez personas, A ahorra veinte dólares al mes. El costo de B se mantiene fijo.",
+  "17 personas",
+  "40 + 3 × 17 = $91",
+  "La ventaja cambia de lado. Para encontrar el cruce, dividí los $50 de diferencia por $3.",
+  "16,67 → 17",
+  "Primer equipo que paga menos con B",
+  "Pedile a la IA una tabla y comprobá en la planilla las filas de 16 y 17 personas.",
+  "Si A cobra $40 más $4 por persona y B sigue en $90, ¿desde cuántas personas gana B?",
+  "13",
+  "12",
+  "17",
+  "A cuesta $88 con 12 y $92 con 13. Buscamos la primera cantidad entera que supera $90.",
+  "Restá los cargos fijos y dividí por el nuevo precio por persona."
+ ],
+ [
+  "¿Cero o desconocido?",
+  "Pedido 41",
+  "«Tel. 555-0123 · Importe pendiente»",
+  "Querés sumar ventas. Antes de usar IA, quitá el teléfono. No aporta nada al cálculo.",
+  "Pedido 41",
+  "«Importe pendiente»",
+  "Pedí tres campos. Número de pedido, monto y referencia a la nota original.",
+  "41   /   null   /   R1",
+  "Falta confirmar el monto",
+  "null marca un dato ausente. Un cero afirmaría que sabemos que el pedido fue gratis.",
+  "1 pendiente",
+  "Total todavía incompleto",
+  "Contá los importes ausentes fuera del chat. Una suma parcial puede parecer un cierre definitivo.",
+  "Una nota dice «sin cargo» y otra «a confirmar». ¿Qué montos guardás en ese orden?",
+  "0 y null",
+  "null y 0",
+  "0 y 0",
+  "Sin cargo confirma cero. Para el segundo pedido todavía falta evidencia.",
+  "Separá lo que sabés con certeza de lo que todavía no podés medir."
+ ],
+ [
+  "¿Qué manual corresponde?",
+  "Compra · 30 de marzo",
+  "Cambio solicitado el 20 de abril",
+  "El buscador devuelve el manual de abril. La IA lee un plazo de 15 días y rechaza el cambio.",
+  "21 días > 15",
+  "¿Caso cerrado?",
+  "La cita es auténtica. Pero hay una excepción para las compras anteriores al primero de abril.",
+  "Manual de marzo",
+  "Plazo original de 30 días",
+  "Recuperá también el manual anterior. La fecha que determina la regla es la de compra.",
+  "21 días ≤ 30",
+  "Cambio dentro del plazo",
+  "Pedí que la respuesta cite tanto la excepción como el plazo. Verificá las dos frases en origen.",
+  "Una compra del 2 de abril lleva 18 días. Sin otras excepciones, ¿qué decidís?",
+  "Rechazar por superar 15 días",
+  "Aceptar por estar dentro de 30",
+  "Aplicar el plazo más largo",
+  "La compra ya cae en la regla de abril. Los 18 días superan los 15 permitidos.",
+  "Fijate en la fecha de compra antes de contar los días."
+ ],
+ [
+  "El costo que desapareció",
+  "10 envíos × $20",
+  "2 devoluciones sin recuperar mercadería",
+  "La IA descuenta dos ventas. También descuenta dos costos. ¿Qué pasó con esos productos?",
+  "8 × $20 = $160",
+  "Ingreso después de reembolsos",
+  "Solo ocho clientes pagaron. Esa cantidad sirve para calcular ventas netas.",
+  "10 × $9 = $90",
+  "Costo de todos los envíos",
+  "La empresa pagó nueve dólares por cada unidad enviada. Ninguna devolución recuperó ese costo.",
+  "$160 − $90 = $70",
+  "Contribución antes de costos fijos",
+  "En Excel separá unidades cobradas y enviadas. Probá devolver todo. El costo debe seguir en $90.",
+  "Se envían 12 unidades a $20 y se reembolsan 3. Cada envío cuesta $9 sin recupero. ¿Qué contribución queda?",
+  "$72",
+  "$99",
+  "$132",
+  "Se cobran 9 × $20 y se pagan 12 × $9. Restar $108 a $180 deja $72.",
+  "Revisá si multiplicaste ambos precios por la misma cantidad."
+ ],
+ [
+  "¿Cuánto cuesta equivocarse?",
+  "10 urgencias reales",
+  "El modelo marca 20 mensajes",
+  "El equipo revisa veinte alertas. Ocho eran urgentes. ¿Cómo medimos si vale la pena usar esta IA?",
+  "8 ÷ 20 = 40 %",
+  "Precisión de las alertas",
+  "De cada veinte alertas, doce fueron falsas. A dos puntos cada una, revisar de más cuesta 24.",
+  "8 ÷ 10 = 80 %",
+  "Cobertura de urgencias",
+  "Se escaparon dos urgencias. A cincuenta puntos por omisión, eso agrega cien puntos de costo.",
+  "100 + 24 = 124",
+  "Costo total de los errores",
+  "Compará modelos con el mismo lote reservado para prueba. Gana el de menor costo bajo estas reglas.",
+  "Otra IA omite una urgencia y genera 15 falsas alarmas. Con costos de 50 y 2, ¿cuánto pierde?",
+  "80 puntos",
+  "65 puntos",
+  "30 puntos",
+  "Una omisión cuesta 50 y quince falsas alarmas cuestan 30. El total baja de 124 a 80.",
+  "Multiplicá cada tipo de error por su costo antes de sumar."
+ ],
+ [
+  "El peligro de reintentar",
+  "Solicitud R8 · $75",
+  "Límite de revisión normal · $100",
+  "Una IA extrae el importe. Una regla externa comprueba que está completo y dentro del límite.",
+  "R8 → en revisión",
+  "Una clave por solicitud",
+  "Registrá la clave antes de derivar el pedido. Si vuelve a entrar R8, buscá el evento anterior.",
+  "Sin respuesta",
+  "¿Se recibió el primer envío?",
+  "Un corte de red deja el estado incierto. Reenviar a ciegas puede duplicar la operación.",
+  "R8 → recibida",
+  "0 envíos adicionales",
+  "Consultá el estado con la misma clave y guardá la evidencia. La autorización del pago sigue en manos humanas.",
+  "El servicio deja de responder tras enviar R9. ¿Qué hacés primero?",
+  "Consultar el estado de R9",
+  "Crear una solicitud R10",
+  "Marcar R9 como rechazada",
+  "La consulta permite distinguir una falla de red de un envío fallido sin duplicar el pedido.",
+  "Una respuesta ausente no demuestra que haya fallado la operación."
+ ],
+ [
+  "Dos facturas con el mismo número",
+  "A · 007 · $120",
+  "B · 007 · $120",
+  "La IA propone quitar duplicados por número. Si aceptás, uno de estos dos proveedores desaparece del cierre.",
+  "A / 007 ≠ B / 007",
+  "Clave compuesta en Power Query",
+  "Guardá el número como texto. Agrupá por emisor y documento para mantener separados los dos registros.",
+  "A · 007 · $140",
+  "Aparece una tercera fila",
+  "Dentro del grupo de A, compará mínimo y máximo. Los importes difieren. Podría existir una corrección.",
+  "$120 ≠ $140",
+  "A queda en revisión · B sigue válido",
+  "Separá las dos filas de A y buscá el comprobante original. Elegir la más alta inflaría una posible deuda.",
+  "C presenta 008 por $40 y $45. D presenta 008 por $40. ¿Qué aislás?",
+  "Ambas filas de C",
+  "Las tres filas",
+  "Solo la de $45",
+  "El conflicto está dentro de C. D comparte el número pero pertenece a otra clave.",
+  "Compará importes recién después de separar por emisor y documento."
+ ],
+ [
+  "¿Por qué subieron las ventas?",
+  "100 × $10 = $1.000",
+  "Ahora vendemos 120 a $12",
+  "Copilot atribuye todo el crecimiento al precio. En Excel cambiemos una sola variable por vez.",
+  "120 × $10 = $1.200",
+  "Volumen · +$200",
+  "Mantené el precio anterior. Las veinte unidades adicionales explican los primeros doscientos dólares.",
+  "120 × $12 = $1.440",
+  "Precio · +$240",
+  "Ahora cambiá el precio. Cada una de las ciento veinte unidades suma dos dólares.",
+  "$200 + $240 = $440",
+  "El puente coincide con la variación",
+  "Si cambiás primero el precio, los $40 de interacción pasan al volumen. El total tiene que cerrar igual.",
+  "Pasás de 50 a 60 unidades y de $8 a $10. Si cambiás volumen primero, ¿cuánto aporta el precio?",
+  "$120",
+  "$100",
+  "$80",
+  "Al cambiar precio en segundo lugar usás las 60 unidades actuales. Cada una suma $2.",
+  "¿Cuántas unidades hay en la hoja justo antes de cambiar el precio?"
+ ],
+ [
+  "¿Gasto excesivo o más actividad?",
+  "100 pedidos × $4 + $200",
+  "Presupuesto original · $600",
+  "El tablero muestra $710 de gasto. La IA informa un exceso de $110. Pero hubo 125 pedidos.",
+  "125 × $4 = $500",
+  "Costo variable permitido",
+  "Recalculá el estándar con pedidos reales. Así aislás el costo esperado por la actividad adicional.",
+  "$500 + $200 = $700",
+  "Presupuesto flexible",
+  "Sumá el fijo una sola vez por centro y mes. En Power BI revisá que no haya filas repetidas.",
+  "$710 − $700 = $10",
+  "Exceso a investigar",
+  "Cien dólares corresponden a los 25 pedidos extra. Pedí a la IA hipótesis para los diez restantes y buscá evidencia.",
+  "Con 150 pedidos, $4 por pedido, fijo de $200 y gasto real de $830, ¿cuál es el exceso ajustado?",
+  "$30",
+  "$230",
+  "$630",
+  "El presupuesto flexible es 150 × $4 más $200. Compará los $830 contra $800.",
+  "Usá la actividad real para ajustar la parte variable y conservá el fijo."
+ ],
+ [
+  "El descuento que borra el margen",
+  "Precio $50 · Costo $30",
+  "100 ventas antes de la promoción",
+  "La IA predice que un descuento de cinco dólares subirá las ventas un veinte por ciento. ¿Alcanza?",
+  "100 × $20 = $2.000",
+  "Contribución que querés conservar",
+  "Cada venta deja veinte dólares para cubrir costos fijos y beneficio. Suponé que los fijos no cambian.",
+  "$45 − $30 = $15",
+  "Nuevo margen por unidad",
+  "Con 120 ventas solo quedan $1.800. La demanda creció y aun así perdés doscientos dólares de contribución.",
+  "2.000 ÷ 15 → 134",
+  "Mínimo de unidades enteras",
+  "En la planilla probá ambos lados. Con 133 faltan cinco dólares. Con 134 superás la meta por diez.",
+  "Si el nuevo precio es $46 y el costo sigue en $30, ¿cuántas unidades conservan $2.000?",
+  "125",
+  "120",
+  "134",
+  "A $16 por unidad, 125 ventas dejan exactamente $2.000.",
+  "Restá primero el costo variable al precio nuevo. Dividí la meta por ese margen."
+ ],
+ [
+  "¿Por qué falta efectivo?",
+  "Utilidad · $500",
+  "Depreciación incluida · $80",
+  "La IA usa la utilidad como si fuera efectivo disponible. En Excel vamos a conciliarla con el banco.",
+  "$500 + $80 = $580",
+  "Revertir el cargo sin salida de caja",
+  "La depreciación redujo el resultado sin requerir un pago este mes. Sumala para calcular el flujo.",
+  "$580 − $200 = $380",
+  "Aumentan las cuentas a cobrar",
+  "Ya registraste ventas que siguen pendientes de cobro. Restá el aumento del saldo, sin restar todas las facturas.",
+  "$380 − $100 = $280",
+  "Compra de equipo al contado",
+  "La inversión consume efectivo. Sin otros movimientos, el banco debería mostrar un aumento de $280. Verificá el extracto.",
+  "Utilidad $400, depreciación $50 y aumento de cuentas a cobrar de $90. Sin otros movimientos, ¿cuánto entra neto?",
+  "$360",
+  "$540",
+  "$260",
+  "Sumás $50 sin salida de caja y restás $90 aún sin cobrar. Quedan $360.",
+  "Revisá el signo de cada ajuste. ¿Cuál representa plata que aún no llegó?"
+ ],
+ [
+  "El negocio que financia a sus clientes",
+  "Ventas anuales a crédito · $36.500",
+  "Saldo medio por cobrar · $3.000",
+  "Para saber cuánto tarda en volver el dinero, pasá primero las ventas a una escala diaria.",
+  "$36.500 ÷ 365 = $100",
+  "Ventas a crédito por día",
+  "Dividí el saldo medio por esos cien dólares diarios. Hay treinta días de ventas pendientes de cobro.",
+  "20 + 30 − 15",
+  "Inventario + cobro − pago",
+  "La mercadería pasa veinte días en depósito y los clientes tardan treinta en pagar. El proveedor financia quince.",
+  "35 días",
+  "Ciclo de conversión de efectivo",
+  "En el tablero, pedí a la IA que rastree los denominadores. Para inventario usá costo de ventas y para pagos, compras a crédito.",
+  "Las existencias duran 24 días, cobrás en 32 y pagás en 20. ¿Cuánto dura el ciclo?",
+  "36 días",
+  "76 días",
+  "12 días",
+  "Sumás 24 y 32 días hasta cobrar. El crédito del proveedor cubre 20 de esos 56 días.",
+  "El proveedor te da tiempo para pagar. Ese plazo acorta el período que financiás."
+ ],
+ [
+  "Una predicción con trampa",
+  "Enero · 100    Febrero · 120",
+  "Querés predecir marzo",
+  "La IA propone una media móvil de dos meses. En Python revisá qué fechas entran en cada ventana.",
+  "(100 + 120) ÷ 2 = 110",
+  "Pronóstico cerrado antes de marzo",
+  "Guardá el valor antes de mirar el dato real. Si incluís marzo en su propia predicción, filtrás el futuro.",
+  "Marzo real · 140",
+  "Error absoluto de 30",
+  "Calculá la distancia entre 110 y 140. Para abril ya podés usar febrero y marzo. El nuevo pronóstico es 130.",
+  "(30 + 10) ÷ 2 = 20",
+  "Abril real · 120",
+  "Fallaste por treinta en un mes y por diez en el otro. El error absoluto medio evita que los signos se cancelen.",
+  "Pronósticos de 80 y 110, valores reales de 100 y 100. ¿Cuál es el error absoluto medio?",
+  "15",
+  "5",
+  "30",
+  "Las distancias son 20 y 10. El promedio es 15 en las mismas unidades que las ventas.",
+  "Tomá la distancia sin signo en cada mes antes de promediar."
+ ],
+ [
+  "¿Podemos lanzar la promoción?",
+  "Caja inicial · $300",
+  "Pagos de $900 y ventas de $1.000",
+  "La IA recomienda lanzar por las ventas proyectadas. El comité exige cerrar con al menos cien dólares en el banco.",
+  "$300 − $900 = −$600",
+  "Saldo antes de sumar los cobros",
+  "Separá ventas de cobros. Al cierre, la parte pendiente de pago todavía no sirve para cubrir el mínimo.",
+  "$100 + $600 = $700",
+  "Cobros mínimos del período",
+  "Para pasar de menos seiscientos a cien necesitás cobrar setecientos. Dividí por las ventas previstas.",
+  "$700 ÷ $1.000 = 70 %",
+  "Umbral de aprobación al cierre",
+  "Probá cobrar el 60 %. La caja queda en cero. Condicioná el lanzamiento y revisá también las fechas de pago.",
+  "Con $200 iniciales, pagos de $800, ventas de $1.000 y mínimo final de $150, ¿qué porcentaje debés cobrar?",
+  "75 %",
+  "60 %",
+  "95 %",
+  "Necesitás $800 más $150 menos los $200 que ya tenés. Son $750 sobre $1.000.",
+  "Sumá el saldo mínimo a los pagos antes de descontar la caja inicial."
+ ],
+ [
+  "¿Una probabilidad paga la factura?",
+  "Factura abierta · $500",
+  "Queremos estimar cobros a 30 días",
+  "Un árbol de decisión separa clientes en dos grupos. Usá datos disponibles al emitir la factura, como atrasos previos.",
+  "8 de 10 pagaron",
+  "Grupo de entrenamiento similar",
+  "En este grupo ocho clientes pagaron a tiempo. Usamos esa frecuencia como estimación y suponemos pago completo o cero.",
+  "$500 × 0,80 = $400",
+  "Valor esperado de cobro",
+  "La factura individual pagará quinientos o cero. Los cuatrocientos sirven para planificar una cartera de casos similares.",
+  "$400 + $100 = $500",
+  "Segunda factura de $200 al 50 %",
+  "Sumá los valores esperados. Compará luego contra cobros de meses reservados y contra una regla simple sin árbol.",
+  "Una factura de $600 tiene un 75 % de probabilidad de pago y otra de $100 un 20 %. ¿Cuánto esperás cobrar en total?",
+  "$470",
+  "$525",
+  "$350",
+  "La primera aporta $450 esperados y la segunda $20. El total estimado es $470.",
+  "Ponderá cada factura por su propia probabilidad antes de sumar."
+ ]
+]
+let narrating=false,spokenPart=-1,utterance=null
+function quietFilm(){
+ if(utterance){utterance=null;window.speechSynthesis.cancel()}
+ spokenPart=-1
+}
+function readPart(v,i){
+ const part=Math.min(3,Math.floor(v.currentTime/10))
+ if(!narrating||v.paused||part===spokenPart||v.seeking||v.ended)return
+ quietFilm()
+ spokenPart=part
+ const speech=window.speechSynthesis
+ const line=utterance=new SpeechSynthesisUtterance(clips[i][3+part*3])
+ const voices=speech.getVoices()
+ const voice=voices.find(x=>/^es[-_]AR/i.test(x.lang))||voices.find(x=>/^es/i.test(x.lang))
+ if(voice)line.voice=voice
+ line.lang=voice?.lang||'es-AR';line.rate=Math.min(2,1.14*v.playbackRate)
+ line.onerror=()=>{if(utterance===line){narrating=false;el('voiceBtn').textContent='Voz no disponible';utterance=null}}
+ speech.speak(line)
+}
+function voiceFilm(i){
+ narrating=!narrating
+ el('voiceBtn').textContent=narrating?'Desactivar voz':'Activar voz'
+ if(!narrating)return quietFilm()
+ const v=el('apFilm')
+ if(v.paused)v.play().catch(()=>{})
+ else readPart(v,i)
+}
+function jumpFilm(t){
+ const v=el('apFilm')
+ quietFilm();v.currentTime=t;v.play().catch(()=>{})
+ v.scrollIntoView({block:'center'})
+}
+function showCheck(){
+ const box=el('filmCheck');box.open=true
+}
+function film(i){
+ const r=clips[i],done=fin.quick?.[i]===true
+ const buttons=[0,1,2].map(x=>({x,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(({x})=>
+ '<button onclick="answerFilm('+i+','+x+',this)">'+esc(r[14+x])+'</button>').join('')
+ const notes=[0,1,2,3].map(j=>'<button onclick="jumpFilm('+j*10+')"><span>0:'+String(j*10).padStart(2,'0')+'</span><div><b>'+esc(r[1+3*j])+'</b> · '+esc(r[2+3*j])+'<br>'+esc(r[3+3*j])+'</div></button>').join('')
+ narrating=false
+ return '<div class="cinema noprint"><div class=cinTop><b>Video · 0:40</b>'+('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?'<button id=voiceBtn onclick="voiceFilm('+i+')">Activar voz</button>':'<span>Con texto en pantalla</span>')+'</div>'+
+ '<video playsinline controls preload="none" aria-label="'+esc(r[0])+'" poster="motion/'+i+'.jpg" src="motion/'+i+'.mp4" id=apFilm onpause="quietFilm()" onseeking="quietFilm()" onplaying="readPart(this,'+i+')" ontimeupdate="readPart(this,'+i+')" onended="quietFilm();showCheck()" onerror="this.nextElementSibling.open=true"></video>'+
+ '<details><summary>Apuntes del video</summary>'+notes+'</details>'+
+ '<details id=filmCheck '+(done?'open':'')+'><summary id=quickTitle>'+(done?'✓ Resuelto · Volver a practicar':'Probá con otro caso')+'</summary><p>'+esc(r[13])+'</p><div class=responses>'+buttons+'</div><div id=filmReply role=status></div></details></div>'
+}
+function answerFilm(i,x,btn){
+ const r=clips[i],ok=x===0
+ btn.disabled=true
+ const box=el('filmReply')
+ if(ok){
+  if(!fin.quick||typeof fin.quick!=='object'||Array.isArray(fin.quick))fin.quick={}
+  fin.quick[i]=true;save()
+  el('quickTitle').textContent='✓ Caso resuelto'
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true)
+  box.innerHTML='<b>Bien resuelto.</b> '+esc(r[17])+'<button onclick="this.closest(\'.cinema\').nextElementSibling.scrollIntoView({block:\'start\'})">Seguir con la práctica ↓</button>'
+ }else{
+  const t=[30,20,20,20,30,20,10,20,20,20,20,20,30,20,20][i]
+  box.innerHTML='<b>Revisá tu respuesta.</b> '+esc(r[18])+' Probá de nuevo.<button onclick="jumpFilm('+t+')">Repasar desde 0:'+t+' ↺</button>'
+ }
+}
+
 const programs=[["Fundamentos de IA para el trabajo", "Inicial", "6–9", "Cualquier puesto", "Resolver un pedido de trabajo ambiguo y entregar una respuesta comprobable.", "Una jefa necesita decidir entre tres proveedores con propuestas incompletas.", "Una oferta cambia de moneda y otra pierde vigencia. El alumno detecta qué parte de su recomendación deja de ser válida.", "OC", [["Elegir qué delegar", "Distinguir generación, búsqueda, cálculo y decisión humana", "Mapa de tareas de una semana", "Justifica dos tareas que no delegaría y elige una herramienta por tarea."], ["Dar instrucciones", "Definir propósito, fuente, restricciones, formato y ejemplo de salida", "Dos versiones de una instrucción para comparar propuestas", "La segunda corrige un error identificable de la primera y funciona con otro proveedor."], ["Proteger datos", "Reducir la información compartida y detectar instrucciones dentro de documentos", "Versión anonimizada de una propuesta", "Se conservan las condiciones comerciales y se excluyen identificadores e instrucciones ajenas."], ["Verificar evidencia", "Distinguir texto citado, inferencia, cálculo y dato ausente", "Matriz de afirmación, fuente y estado", "Cada cifra se rastrea a un documento o fórmula. Una afirmación sin respaldo queda pendiente."], ["Probar y corregir", "Diseñar casos normales, ambiguos y contradictorios", "Banco de seis pruebas con resultados esperados", "Compara dos instrucciones con los mismos casos, explica regresiones y vuelve a probar."], ["Comunicar una decisión", "Sintetizar opciones, límites y próximos pasos", "Memo de una página y anexo de evidencia", "Defiende la decisión sin leer el chat y explica cuándo la revisaría."]]], ["IA para análisis financiero y FP&A", "Intermedio", "24–32", "Analista financiero · Control de gestión · Estudiante de Actuario", "Construir y defender un análisis de presupuesto, rentabilidad y liquidez con una planilla auditable.", "Una distribuidora propone bajar precios. El alumno presenta un modelo, un escenario adverso y una recomendación al comité.", "La tasa de cobro baja diez puntos porcentuales. Recalcula caja y explica si mantiene la promoción.", "F", [["Integridad del libro de ventas", "Diseñar claves, detectar duplicados y conciliar notas de crédito", "Libro depurado con registro de exclusiones", "La suma neta concilia con la fuente y las claves duplicadas con valores distintos se investigan."], ["Puente de ingresos", "Separar precio, volumen e interacción", "Tabla de variaciones que explica el cambio de ingresos", "El residual es cero y el alumno explica qué cambia al invertir el orden de atribución."], ["Presupuesto flexible", "Distinguir actividad, costo estándar y desvío de gasto", "Presupuesto original, flexible y real", "Recalcula el residual ante un nuevo costo fijo y evita atribuirlo a ineficiencia sin evidencia."], ["Margen y equilibrio", "Traducir una política de descuento a contribución y volumen necesario", "Modelo con precio, costo variable y fijos editables", "Comprueba una unidad por debajo del umbral y trata el margen no positivo."], ["Resultado y caja", "Conciliar utilidad, depreciación, capital de trabajo e inversión", "Puente de efectivo", "Explica una baja de caja con utilidad positiva y comprueba signos."], ["Ciclo de caja", "Calcular días de cobro, inventario y pago", "Modelo de fondos liberados", "Usa flujos compatibles y distingue liberación de fondos de beneficio recurrente."], ["Pronóstico", "Comparar un método ingenuo y una media móvil sin mirar el futuro", "Pronósticos congelados y errores por mes", "Reproduce el error medio absoluto y explica las limitaciones de una muestra corta."], ["Comité financiero", "Integrar escenarios, sensibilidad y umbrales de decisión", "Planilla con entradas separadas, memo y defensa", "Cambia un supuesto en vivo y reconcilia el resultado con la nueva caja."]]], ["Excel y Google Sheets con IA", "Inicial", "12–18", "Administración · Back office · Analistas junior", "Convertir una exportación desordenada en un reporte reutilizable y verificable.", "Una pyme necesita cerrar ventas y comisiones cada mes con tres archivos distintos.", "Aparecen una devolución, un vendedor nuevo y una fecha en otro formato. El reporte debe seguir conciliando.", "FDO", [["Preparar datos", "Normalizar fechas, moneda, separadores, vacíos y encabezados", "Tabla limpia y diccionario", "Explica qué filas alteró, descartó o conservó."], ["Pedir y leer fórmulas", "Descomponer lógica, referencias absolutas y relativas, condiciones y errores", "Calculadora de comisiones escalonadas", "Prueba importes justo debajo, encima y en cada umbral."], ["Cruzar archivos", "Elegir claves, búsquedas y controles de cardinalidad", "Cruce de ventas con vendedores y metas", "Detecta claves no encontradas y evita duplicar importes."], ["Resumir información", "Crear tablas dinámicas y agregaciones condicionales", "Reporte mensual por región y responsable", "Los subtotales coinciden con el origen filtrado."], ["Auditar una hoja", "Rastrear referencias rotas, valores manuales y errores ocultos", "Hoja de controles con alertas", "Encuentra errores sembrados sin esconderlos con ceros."], ["Actualizar y entregar", "Separar entrada, cálculo, presentación e instrucciones", "Plantilla de cierre mensual", "Un tercero puede actualizarla con un nuevo archivo sin rehacer fórmulas."]]], ["Análisis de datos, SQL y BI con IA", "Intermedio", "26–36", "Data analyst · BI · Analista de producto", "Responder preguntas de negocio con consultas reproducibles y visualizaciones que expliquen la evidencia.", "Una empresa tiene más registros pero menos usuarios activos. Entregar consultas, tablero y memo de diagnóstico.", "Cambia la definición de usuario activo y llega una tabla con registros repetidos. Recalcula sin perder trazabilidad.", "DFM", [["Definir métricas", "Traducir una pregunta ambigua a población, evento, ventana y denominador", "Contrato de cinco métricas", "Dos personas obtienen el mismo resultado con la definición."], ["Explorar una base", "Perfilar columnas, granularidad, claves y faltantes", "Mapa de datos y consultas de calidad", "Identifica qué tabla no puede unirse directamente y por qué."], ["SQL asistido", "Construir SELECT, filtros, agrupaciones, condiciones y fechas", "Consultas explicadas línea por línea", "Predice la salida en una tabla pequeña antes de ejecutar."], ["Uniones y ventanas", "Controlar relaciones uno a muchos, deduplicar y calcular acumulados", "Consulta con CTE y funciones de ventana", "No cambia el ingreso total al añadir atributos de clientes."], ["Cohortes y embudos", "Medir activación, conversión y retención", "Tabla de cohortes y embudo reproducible", "Trata períodos incompletos y usuarios repetidos de forma explícita."], ["Visualización", "Elegir gráfico, escala y filtros por decisión", "Tablero en Power BI o herramienta equivalente", "Cada visual tiene unidad, período y vínculo a una pregunta."], ["Diagnóstico", "Separar correlación, mezcla de segmentos y causalidad", "Memo con hipótesis y prueba propuesta", "Describe qué evidencia adicional descartaría su explicación favorita."]]], ["Marketing, Growth y creatividad con IA", "Intermedio", "18–26", "Growth · Paid media · UGC · Marketing de producto", "Pasar de entrevistas y datos de campañas a anuncios y experimentos medibles.", "Lanzar una campaña simulada para un producto digital con seis piezas, tres creadores y un presupuesto limitado.", "Una pieza consigue diez veces más vistas pero ninguna venta atribuible. Diagnostica antes de reasignar presupuesto.", "MC", [["Investigar clientes", "Extraer necesidades y objeciones de entrevistas y reseñas", "Matriz de audiencia con citas rastreables", "Ninguna cita es inventada y las hipótesis están señaladas."], ["Definir oferta", "Relacionar problema, propuesta, prueba y objeción", "Tres ángulos de campaña", "Cada promesa tiene respaldo y cada ángulo responde a una necesidad distinta."], ["Diseñar creatividades", "Escribir aperturas, guiones UGC y demostraciones", "Seis guiones y dos piezas terminadas", "Las variantes cambian una variable identificable y muestran el producto."], ["Gestionar creadores", "Evaluar audiencia, briefs, entregables y señales de tráfico dudoso", "Selección razonada y brief de producción", "Detecta inconsistencias entre alcance, clics y conversiones sin acusaciones infundadas."], ["Instrumentar el embudo", "Definir eventos, enlaces etiquetados y atribución", "Plan de medición de anuncio a compra", "Distingue clic, registro, compra y renovación sin contar eventos duplicados."], ["Evaluar resultados", "Calcular CPM, CTR, conversión, CAC y margen de contribución", "Hoja de rentabilidad por canal", "Reconcilia costos y ventas y distingue ingresos atribuidos de incremento causal."], ["Diseñar el siguiente experimento", "Elegir hipótesis, métrica principal, límites y criterio de cierre", "Informe de campaña y plan de segunda ronda", "Justifica ampliar, pausar o mantener una prueba con evidencia insuficiente."]]], ["Ventas B2B y CRM con IA", "Intermedio", "15–22", "SDR · Ejecutivo comercial · Account manager", "Preparar, operar y auditar un proceso de venta consultiva.", "Gestionar una cartera ficticia, investigar una cuenta, conducir una reunión simulada y defender una propuesta.", "El comprador reduce el presupuesto y cambia al decisor. Reformula alcance, precio y siguiente paso.", "C", [["Perfil de cliente", "Definir señales de encaje y exclusión", "Lista priorizada de cuentas simuladas", "Justifica cada prioridad con datos observables."], ["Investigación", "Separar hechos públicos, hipótesis y preguntas pendientes", "Ficha de cuenta con fuentes", "No atribuye necesidades al cliente sin confirmación."], ["Primer contacto", "Escribir mensajes relevantes y seguimientos respetuosos", "Tres mensajes para perfiles distintos", "Cada mensaje tiene un motivo específico y respeta solicitudes de baja."], ["Descubrimiento", "Practicar preguntas sobre impacto, proceso y decisión", "Transcripción de reunión simulada y resumen", "Distingue intención de compra, condición y compromiso confirmado."], ["Propuesta y negociación", "Construir alternativas de alcance, precio y plazos", "Propuesta con dos escenarios", "No concede condiciones incompatibles ni inventa autorizaciones."], ["CRM y previsión", "Mantener etapas, responsables, próximos pasos y pipeline ponderado", "Cartera actualizada y previsión", "Retira oportunidades duplicadas y explica por qué una probabilidad no equivale a una venta."]]], ["Automatización de procesos con IA", "Avanzado", "28–40", "Operaciones · Analistas de procesos · Implementadores", "Construir un flujo que clasifique, registre y derive solicitudes de forma controlada.", "Procesar pedidos simulados desde un formulario hacia una tabla y una cola de revisión con n8n, Make o una alternativa equivalente.", "Se repite un pedido, falla un servicio y una solicitud contiene instrucciones ajenas. Demuestra recuperación sin duplicar efectos.", "AO", [["Mapear un proceso", "Medir frecuencia, tiempos, excepciones y costo del error", "Mapa del estado actual y propuesta", "Justifica qué se automatiza y qué mantiene decisión humana."], ["Diseñar entradas", "Definir campos, tipos, identificadores y reglas de rechazo", "Esquema de datos y 20 ejemplos de prueba", "Distingue dato faltante de valor cero y deriva registros incompletos."], ["Conectar herramientas", "Usar formularios, tablas, webhooks y permisos acotados", "Flujo con datos de prueba", "Registra una solicitud completa sin exponer credenciales."], ["Clasificar con IA", "Solicitar salidas estructuradas y validar categorías", "Clasificador con motivos y abstención", "Los casos ambiguos llegan a revisión y los textos externos se tratan como datos."], ["Controlar acciones", "Separar propuesta, aprobación y ejecución", "Cola de aprobación con registro de cambios", "Una respuesta del modelo no puede autorizar por sí sola una acción sensible."], ["Resolver fallos", "Diseñar reintentos, deduplicación y recuperación manual", "Prueba de interrupción y reanudación", "Cada pedido conserva una sola entrada final aunque llegue repetido."], ["Medir desempeño", "Comparar errores, tiempos y costo por caso contra el proceso previo", "Informe de prueba con falsos positivos y negativos", "Identifica qué error resulta más costoso y ajusta el umbral."], ["Transferir el sistema", "Documentar operación, apagado y mantenimiento", "Flujo exportable, video y manual", "Un tercero ejecuta el proceso y revierte un resultado incorrecto."]]], ["Operaciones y gestión de proyectos con IA", "Intermedio", "16–24", "Coordinación · Administración · Project management", "Convertir información dispersa en un plan ejecutable y mantenerlo actualizado.", "Recuperar un proyecto con retrasos, presupuesto limitado y prioridades en conflicto.", "Un proveedor se retrasa una semana. El alumno identifica dependencias afectadas y renegocia alcance o fecha.", "OA", [["Alcance", "Transformar pedidos y reuniones en requisitos y exclusiones", "Documento de alcance", "Cada entrega tiene criterio de aceptación y las dudas quedan abiertas."], ["Planificación", "Estimar capacidad, dependencias, hitos y responsables", "Calendario con ruta crítica", "Evita asignar la misma capacidad dos veces."], ["Priorización", "Evaluar impacto, urgencia, esfuerzo y costo de demora", "Cola de trabajo priorizada", "Justifica el orden cuando dos áreas compiten por recursos."], ["Riesgo", "Distinguir riesgo, incidencia, señal y contingencia", "Registro de riesgos y acciones", "Cada alerta tiene responsable, condición y respuesta."], ["Seguimiento", "Conciliar avances, presupuesto y compromisos", "Informe semanal con decisiones pendientes", "No transforma una propuesta de reunión en un acuerdo."], ["Procedimientos", "Documentar pasos, controles y excepciones", "Manual de entrega y retrospectiva", "Otra persona ejecuta el procedimiento y encuentra el punto de escalamiento."]]], ["Atención al cliente y calidad con IA", "Intermedio", "15–22", "Soporte · Customer success · Calidad", "Diseñar un sistema de respuestas verificables con políticas, excepciones y escalamiento.", "Resolver 20 casos ficticios de una tienda con políticas de cambios, entregas y reintegros.", "Se actualiza la política y aparecen pedidos anteriores a su vigencia. Ajusta las respuestas afectadas y vuelve a probar.", "SC", [["Clasificar consultas", "Detectar intención, gravedad y datos faltantes", "Taxonomía de contactos", "Distingue consulta, reclamo, urgencia y caso ambiguo."], ["Construir conocimiento", "Organizar políticas con versión, vigencia y fuente", "Base de respuestas autorizadas", "Identifica conflictos y deriva cuando falta una regla."], ["Redactar con contexto", "Responder con empatía, límites y próximo paso", "Biblioteca de respuestas adaptables", "No promete reintegros ni fechas sin evidencia."], ["Escalar y transferir", "Preparar el contexto mínimo para una persona responsable", "Protocolo de derivación y resumen", "Reduce datos sensibles y evita pedir dos veces la misma información."], ["Evaluar calidad", "Medir exactitud, resolución, repetición y escalamiento", "Matriz de errores en consultas reservadas", "Separa errores de tono de errores que cambian derechos o compromisos."], ["Iterar", "Actualizar instrucciones, fuentes y pruebas de regresión", "Informe de cambios y nueva versión", "Corrige el caso nuevo sin romper los casos resueltos."]]]], specs=[["Compras · Selección de proveedor", "Una orden para tres proveedores", "Compará ofertas completas sin inventar condiciones. Elegí el menor costo entre propuestas en pesos con envío conocido y vigencia confirmada.", "Multiplicá cantidad por precio unitario y sumá un solo flete. Un precio en otra moneda requiere cotización. Una oferta vencida exige renovación.", "Para 20 unidades, $8 por unidad más $30 de envío suman $190. Un rival que cobra $9 con entrega incluida cuesta $180. Una tercera oferta a $6 sin flete confirmado queda pendiente.", "Solicitá una fila por proveedor con moneda, vigencia, total y datos pendientes. Pedí que cite la celda de origen y excluya del ranking ofertas incompletas.", "Compará estas tres propuestas. Separá las que todavía no se pueden contratar. Mostrá cada cálculo y el ahorro frente a la segunda oferta válida.", "Redactá una recomendación de compra y la pregunta que le enviarías al proveedor excluido.", "Unidades,Andes $/u,Flete Andes,Delta $/u,Flete Delta,Sur", "100,9,180,10,0,USD 3 sin cambio;60,12,30,11,180,$8 vencida;80,7,160,8,20,$5 flete pendiente", "Andes total,Delta total,Ahorro", "Multiplicá unidades por precio de Andes antes de sumar el flete.,Revisá el envío de Delta. Se paga una vez.,Restá el menor total del mayor.", "Contratar Andes,Contratar Delta,Contratar Sur", "Sur aparece primero por tener el menor precio por unidad.", "Verificar evidencia,Comunicar una decisión"], ["Finanzas · Planeamiento y control", "¿Autorizamos el descuento?", "Una distribuidora evalúa una promoción. Autorizala solo si iguala o supera el resultado actual y puede pagar todo el mes sin pedir dinero.", "La contribución por unidad es precio menos costo variable. Multiplicala por unidades y restá costos fijos para hallar el resultado. Para caja usá solo la parte cobrada de las ventas. Todos los costos se pagan este mes. Saldo inicial cero.", "Vendés 10 a $20 con costo unitario $12 y fijos de $50. Ganás 10 × (20 − 12) − 50 = $30. Si cobrás 80 %, entran $160 y pagás $170. Te faltan $10 aunque ganaste plata.", "Pedí que separe resultado de caja en dos columnas. Exigí las fórmulas, el porcentaje de cobro y una prueba con cobro del 100 %. Ahí resultado y caja deben coincidir en este modelo.", "Compará la promoción con el resultado actual. Mostrá resultado, efectivo final y unidades mínimas para igualar el resultado actual al nuevo precio. Redondeá unidades hacia arriba. Aplicá las dos condiciones de aprobación.", "Escribí para el comité si aprobarías la promoción. Indicá cuánto falta o sobra y qué condición negociarías con Cobranzas.", "Resultado actual,Unidades promo,Precio promo,Costo por unidad,Fijos,Cobro %", "2000,140,45,25,500,90;2000,160,43,25,500,95;2000,160,43,25,500,55", "Resultado promo en $,Caja final en $,Unidades mínimas para igualar resultado actual", "Restá todos los costos una sola vez. El cobro no modifica la venta.,Aplicá el porcentaje solo a las ventas. Un faltante lleva signo negativo.,Sumá fijos al resultado objetivo. Dividí por la contribución unitaria y redondeá hacia arriba.", "Autorizar promoción,Detener y renegociar", "Si la promoción deja ganancia alcanza para pagar todos los costos.", "Margen y equilibrio,Resultado y caja,Comité financiero"], ["Planillas · Liquidación de comisiones", "Un cierre mensual reproducible", "Prepará un cierre de ventas en Excel o Sheets. Se paga comisión solo sobre ventas netas aprobadas. La devolución ya está aprobada y se informa como importe positivo.", "Sumá las dos ventas aprobadas y restá la devolución una vez. Excluí el pendiente aunque su comentario diga «aprobado». Compará la comisión calculada con la liquidada antes de liberar el pago.", "Con ventas de $400 y $600, devolución de $100 y tasa del 5 %, la base es $900 y la comisión $45. En la fila 2 de esta tabla usarías =(A2+B2-D2)*E2/100.", "Pedí referencias de celdas en vez de importes fijos. Copiá la fórmula a otra fila y verificá que las referencias cambien. Insertá una venta pendiente y revisá que el pago quede igual.", "Generá fórmulas de Excel para base neta, comisión y diferencia contra lo liquidado. A es la primera columna. Devolvé también una prueba de actualización.", "Entregá las fórmulas y explicá cómo demostrarías que una venta pendiente no modifica la comisión.", "Venta A,Venta B,Pendiente,Devolución,Tasa %,Liquidado", "1200,800,400,200,5,110;900,600,250,100,4,56;900,700,300,200,6,78", "Base neta,Comisión correcta,Correcta menos liquidada", "No sumes pendientes. La devolución reduce la base.,La tasa está en puntos porcentuales. Dividí por 100.,Conservá el signo. Un exceso liquidado produce diferencia negativa.", "Liberar sin ajuste,Corregir liquidación", "Sumé todas las ventas porque el comentario del pedido pendiente dice aprobado.", "Pedir y leer fórmulas,Auditar una hoja,Actualizar y entregar"], ["Datos · SQL y métricas de producto", "Más registros, ¿más activación?", "Medí qué porcentaje de registrados cumple el evento objetivo en siete días. Cada identificador separado por espacios es una persona. Todos los eventos corresponden a registrados de su mes y ocurrieron dentro del plazo.", "Contá identificadores únicos del evento pedido y dividí por registros de ese mes. Restá la tasa anterior de la actual para obtener puntos porcentuales. Una repetición no agrega otra persona.", "Con 8 registros y eventos A A B C D hay 4 personas activas. La tasa es 4/8 = 50 %. Frente al 40 % anterior, subió 10 puntos porcentuales.", "Definí primero el evento. Pedí SQL que use COUNT(DISTINCT usuario) para el numerador y conserve a los registrados sin eventos en el denominador. Revisá a mano una muestra repetida.", "Proponé SQL sobre registros(usuario, mes) y eventos(usuario, mes, tipo, dia). Usá días 1 a 7 y el evento indicado. Explicá por qué el total de registrados se conserva incluso para usuarios sin eventos.", "Entregá la consulta y una nota para Producto. Explicá cómo cambia el diagnóstico al redefinir la activación.", "Evento,Tasa previa %,Registros,Visitas,Compras", "Visita,60,10,A A B C D E,F F;Visita,50,10,A B C D D E F,A B B;Compra,40,10,A B C D D E F,A B B", "Usuarios activos únicos,Tasa actual %,Cambio en puntos porcentuales", "Elegí la columna del evento pedido y quitá repeticiones.,Dividí personas únicas por registros y multiplicá por cien.,Tasa de este mes menos la anterior. Puede dar negativo.", "Mejoró la tasa,Cayó la tasa,No cambió", "Conté cada evento como una activación nueva.", "Uniones y ventanas,Cohortes y embudos,Diagnóstico"], ["Growth · Adquisición y UGC", "El presupuesto de la próxima campaña", "Elegí qué anuncio pasa a otra prueba con el mismo presupuesto. Avanza el de mayor contribución positiva después de publicidad. Si ninguno da positivo se pausa. Cada compra corresponde a un cliente nuevo.", "El costo de adquirir un cliente es gasto dividido por clientes nuevos. La contribución neta de cada pieza es compras por margen unitario menos pauta. Si no hay compras, el costo por cliente queda indefinido.", "Con $120 de gasto, 6 clientes y $18 de margen, cada cliente cuesta $20. La campaña deja 6 × 18 − 120 = −$12. Vender más así aumenta la pérdida.", "Pedí separar observaciones de hipótesis. Para comprobar una apertura de video, mantené creador, audiencia y oferta constantes. Distribuí el público al azar entre variantes.", "Compará contribución por anuncio. Calculá el costo por cliente de B. Proponé dos guiones de 15 segundos que cambien solo la primera frase sin inventar testimonios.", "Escribí dos aperturas para un curso de Excel, definí qué mantendrías fijo y una regla de cierre de la prueba.", "Gasto por pieza,Margen por venta,Vistas A,Ventas A,Vistas B,Ventas B", "200,18,1000000,2,20000,10;240,35,60000,6,30000,12;240,35,300000,0,30000,6", "Contribución neta A,Contribución neta B,Costo por cliente B", "Restá la pauta de A aunque no haya ventas.,Multiplicá el margen por compras de B y restá su gasto.,Dividí el gasto de una pieza por clientes de B.", "Repetir A,Repetir B,Pausar ambas", "La pieza con mayor alcance merece todo el presupuesto.", "Evaluar resultados,Diseñar el siguiente experimento"], ["Ventas · Gestión de cartera", "Revisión semanal del CRM", "Priorizá oportunidades por margen esperado. El CRM solo admite contactos autorizados. Una cuenta que pidió la baja queda fuera de la previsión y del seguimiento.", "Multiplicá el margen de cada cierre por su probabilidad. Sumá solo oportunidades elegibles. Para una única llamada priorizá la de mayor valor esperado. Ambas consumen el mismo tiempo.", "Un margen de $600 con 25 % de probabilidad aporta $150 ponderados. Si el contacto se da de baja, su aporte elegible pasa a cero. Nunca registres ese pronóstico como venta confirmada.", "Pedí una tabla con cuenta, permiso, probabilidad, evidencia y próximo paso. Si cambia quien decide, revisá la probabilidad antes de actualizar el CRM.", "Prepará una previsión de margen ponderado por cuenta con las bajas excluidas. A siempre permite contacto. Mostrá el total elegible y proponé una pregunta para validar al decisor.", "Entregá una nota de CRM para cada cuenta con siguiente acción y una pregunta sobre presupuesto o autoridad.", "Margen A,Prob. A %,Margen B,Prob. B %,Contacto B", "500,10,200,40,Sí;600,30,800,40,Sí;600,30,800,40,Baja", "A ponderado,B elegible ponderado,Total elegible", "Convertí la probabilidad a decimal antes de multiplicar.,Verificá el permiso de B antes de incluir su importe.,Sumá los márgenes ponderados elegibles.", "Llamar a A,Llamar a B", "Ordené las cuentas por tamaño del contrato sin mirar el permiso.", "Propuesta y negociación,CRM y previsión"], ["Automatización · Control de pedidos", "Evitar un despacho duplicado", "Simulá el procesamiento de tres mensajes en orden. Cada uno indica pedido y cajas. Las letras identifican pedidos. El registro arranca vacío. No se despacha hasta conciliar el lote.", "Una repetición idéntica se ignora. Si cambia la cantidad de un mismo pedido, retené todas sus versiones para revisar. Si el transportista no confirmó, bloqueá el lote antes de reenviar.", "A×2, A×2 y B×1 producen tres cajas y una copia ignorada. Si el segundo A dice cuatro, solo B queda listo y A necesita revisión.", "Pedí que el modelo proponga estados sin ejecutar acciones. Usá una clave única persistente fuera del chat y consultá al transportista si se pierde la confirmación.", "Devolvé un registro por pedido con estado y motivo. Contá cajas sin conflicto antes del control del transportista. Nunca ejecutes envíos. Si falta confirmación, el bloqueo del lote tiene prioridad.", "Escribí la regla de reintento y un ejemplo de entrada y salida que evitaría enviar dos veces el mismo pedido.", "Mensaje 1,Mensaje 2,Mensaje 3,Transportista", "A×3,A×3,B×2,Disponible;C×2,C×5,D×4,Disponible;E×4,F×1,F×1,Sin confirmación", "Cajas sin conflicto antes del control,Copias idénticas ignoradas,Pedidos con cantidades en conflicto", "Excluí todas las versiones en conflicto y contá una vez cada pedido restante.,Contá mensajes extra con el mismo código y cantidad.,Contá códigos con cantidades distintas.", "Liberar lote,Retener conflicto y liberar el resto,Bloquear lote y consultar estado", "Cada mensaje nuevo equivale a una orden nueva de despacho.", "Controlar acciones,Resolver fallos"], ["Operaciones · Gestión de proyectos", "Recuperar una entrega atrasada", "Armá el calendario de una orden. Diseño y compras comienzan juntos al inicio del día 1. Producción espera a ambos. Empaque empieza al día siguiente de terminar producción.", "Para tareas en paralelo manda la de mayor duración. Sumá después las etapas consecutivas. Holgura es fecha prometida menos día final. Un valor negativo indica atraso.", "Con diseño de 2 días y compras de 4, producción comienza el día 5. Si producir toma 3 y empacar 1, entregás al cierre del día 8.", "Pedí un calendario que muestre inicio, fin y tarea previa. Cambiá la duración del trabajo más corto sin superar al más largo. La entrega debe mantenerse.", "Calculá el calendario en días corridos completos y la holgura. Señalá qué dependencia determina el inicio de producción y si hay que negociar la fecha.", "Entregá el calendario y un mensaje al cliente. Explicá qué tarea intentarías acortar primero y por qué.", "Diseño,Compras,Producción,Empaque,Día prometido", "2,4,3,1,7;4,2,3,1,9;4,6,3,1,9", "Primer día de producción,Día final,Holgura en días", "Sumá uno a la duración inicial más larga.,No cuentes dos veces el primer día de producción.,Restá el día de entrega calculado al prometido.", "Mantener compromiso,Renegociar fecha", "Sumé la duración de todas las tareas para obtener el plazo.", "Planificación,Riesgo,Seguimiento"], ["Servicio al cliente · Calidad", "Auditoría de reintegros", "Revisá un lote de 100 reclamos. La tienda aplica la política vigente el día de compra. V1 cubre compras hasta el día 14 inclusive. V2 rige desde el 15. El caso continúa en revisión.", "V1 exige derivación al superar 7 días de espera y V2 al superar 5. En el límite aún no corresponde. El porcentaje de reapertura se calcula sobre los 100 casos. Una derivación nunca implica aprobación.", "Compra del día 12 con 7 días de espera usa V1 y sigue en revisión. Con 8 corresponde derivar. Si pasamos de 4 a 9 reaperturas en 100, aumentaron 5 puntos porcentuales.", "Pedí versión, regla y evidencia antes de redactar. Probá un pedido anterior al cambio y otro justo en el límite. Verificá que el texto no prometa pagos.", "Identificá la política aplicable y el umbral. Calculá la variación de reaperturas en puntos porcentuales. Redactá una respuesta sin dar por ejecutadas acciones pendientes.", "Entregá el mensaje al cliente y una nota de calidad. Proponé una prueba que detecte si la IA aplica la versión equivocada.", "Día de compra,Días esperando,Reabiertos antes,Reabiertos ahora", "12,8,5,12;15,5,8,6;14,6,5,9", "Número de versión (1 o 2),Umbral en días,Cambio en puntos porcentuales", "Elegí por fecha de compra y no por días esperando.,V1 y V2 tienen distintos períodos de espera.,Cada lote tiene 100 casos. Restá antes a ahora.", "Mantener en revisión,Derivar sin prometer pago", "Usé la política más nueva para todos los pedidos anteriores.", "Construir conocimiento,Escalar y transferir,Evaluar calidad"]],refs=[["Wharton · 2025", "Wharton probó si pedirle al modelo que asuma el papel de experto mejora la precisión. En sus pruebas, el título de experto por sí solo no mejoró las respuestas."], ["Harvard Business School · 2026", "En una comparación de casi 5.000 acciones chinas, ChatGPT y DeepSeek dieron pronósticos de distinto optimismo. El ejercicio traslada esa diferencia a una proyección de cobros."], ["Wharton · 2026", "Wharton estudió cómo instrucciones escondidas en trabajos alteraban algunas calificaciones automáticas. Acá trasladamos ese riesgo a una planilla de gastos."], ["Columbia · 2026", "El equipo de LakeQA evaluó agentes que buscan respuestas entre muchas tablas. Elegir las fuentes y combinar sus filas forma parte del problema."], ["Wharton · 2025", "En una entrevista de Wharton, un ejecutivo de Mondelēz explicó el riesgo de que las piezas creadas con IA se parezcan demasiado. Acá vas a decidir qué probar en el siguiente anuncio."], ["Harvard Business School · 2026", "Un equipo de HBS estudió un agente que analiza conversaciones comerciales y evalúa cuándo conviene terminar o seguir. Acá las probabilidades son supuestos de práctica."], ["Princeton · HAL Reliability", "El equipo de Princeton evaluó la confiabilidad de agentes. La seguridad que expresa un modelo puede ser insuficiente para detectar cuándo se equivocó."], ["Harvard Business School · 2025", "En un experimento con 791 profesionales de P&G, la IA ayudó a combinar conocimientos de distintas áreas. En este caso vas a contrastar la propuesta comercial con la capacidad del equipo."], ["Harvard Business School · 2025", "HBS difundió un estudio donde la asistencia de IA aceleró las respuestas de operadores humanos. Acá investigamos qué controles hacen falta para cuidar la calidad."]],links=["https://gail.wharton.upenn.edu/research-and-insights/playing-pretend-expert-personas/", "https://www.library.hbs.edu/working-knowledge/chatgpt-vs-deepseek-what-chinese-stocks-reveal-about-ais-limits", "https://gail.wharton.upenn.edu/research-and-insights/hidden-prompt-injections/", "https://daplab.cs.columbia.edu/general/2026/09/10/sana-qa-agents-over-data-lakes.html", "https://knowledge.wharton.upenn.edu/podcast/where-ai-works/the-future-of-marketing-ai-driven-content-creation/", "https://aiinstitute.hbs.edu/the-power-of-ai-stopping-agents/", "https://hal.cs.princeton.edu/reliability/findings/", "https://www.library.hbs.edu/working-knowledge/when-ai-joins-the-team-better-ideas-surface", "https://www.library.hbs.edu/working-knowledge/when-ai-chatbots-help-people-be-more-human"],app=document.getElementById('app')
 const names=['Fundamentos de IA para el trabajo','Finanzas y planeamiento con IA','Excel y Google Sheets con IA','Análisis de datos y SQL con IA','Marketing y Growth con IA','Ventas B2B y CRM con IA','Automatización con IA','Operaciones y proyectos con IA','Atención al cliente con IA']
 let i,d,p,r,s,mem={},storage=true
@@ -16,7 +410,7 @@ let limited=false,checking=false,client,person,revision=0,serverDraft=null,chang
 const key='casos11-'+(location.hash.slice(1).split(':')[1]||'local')
 try{mem=JSON.parse(localStorage.getItem(key)||'{}')}catch{storage=false}
 function save(){if(cloudChange())return;try{localStorage.setItem(key,JSON.stringify(mem))}catch{storage=false}}
-function draw(html){app.innerHTML=html+'<small style="margin-top:25px" class=noprint>'+(person?'Las prácticas de Finanzas se guardan en tu cuenta. Los otros casos son de exploración.':storage?'Práctica local · Avance guardado en este navegador. Usá solo datos ficticios.':'Guardado local no disponible. Imprimí tu trabajo antes de salir.')+'</small>';scrollTo(0,0)}
+function draw(html){quietFilm();app.innerHTML=html+'<small style="margin-top:25px" class=noprint>'+(person?'Las prácticas de Finanzas se guardan en tu cuenta. Los otros casos son de exploración.':storage?'Práctica local · Avance guardado en este navegador. Usá solo datos ficticios.':'Guardado local no disponible. Imprimí tu trabajo antes de salir.')+'</small>';scrollTo(0,0)}
 function home(){draw('<div class=compact><span class=k>Escuela de IA aplicada</span><h1>Explorá los casos</h1><p>En cada práctica vas a resolver una decisión de trabajo, comprobar la respuesta de una IA y preparar una entrega para revisión.</p><div class=list>'+names.map((n,k)=>'<button class=item onclick="openCourse('+k+')"><em>0'+(k+1)+'</em><span>'+n+'<small>'+specs[k][1]+'</small></span><b>'+(mem[k]?.passed===3?'✓':'→')+'</b></button>').join('')+'</div><small>Vista de prácticas. El programa académico completo sigue en desarrollo.</small></div>')}
 function source(){return '<details><summary>Lectura · '+refs[i][0]+'</summary><p>'+refs[i][1]+'</p><p><a target=_blank rel=noopener href="'+links[i]+'">Ver publicación original ↗</a></p><small>El caso y sus datos son de Aplica. La institución citada no participa de la certificación.</small></details>'}
 function openCourse(k){if(k===1)return finance();i=k;d=specs[k];p=programs[k];r=mem[i]??={passed:0,a:[{},{},{}]};draw('<button class=plain onclick="home()">← Todas las certificaciones</button><span class=k>'+p[1]+' · '+p[8].length+' módulos previstos</span><h1>'+names[i]+'</h1><p>'+p[4]+'</p><div class=split><section><div class=card><span class=k>Caso integrador · '+d[0]+'</span><h2>'+d[1]+'</h2><p>'+d[2]+'</p><div class=note><b>Tu entrega</b><p>'+d[7]+'</p></div><small>'+r.passed+' de 3 escenarios comprobados</small><button class=go onclick="stage(r.passed)">'+(r.passed===3?'Preparar defensa':r.passed?'Continuar práctica':'Aprender el método')+' →</button>'+(r.passed?'<button class=plain onclick="stage(0)">Repasar desde el inicio</button>':'')+'</div>'+source()+'</section><aside><h3>Programa de la certificación</h3>'+p[8].map(([a,b,e,f],j)=>'<details><summary>'+(j+1)+'. '+a+'</summary><p>'+b+'.</p><p><b>Entrega</b> · '+e+'.</p><p>'+f+'</p>'+(d[14].split(',').includes(a)?'<button class=plain onclick="stage(r.passed)">Practicar en el caso →</button>':'')+'</details>').join('')+'<small>El caso trabaja los módulos vinculados. Para certificar se requiere además el proyecto completo y una defensa.</small></aside></div>')}
@@ -157,19 +551,19 @@ const title='IA aplicada a Finanzas · Planeamiento y control de gestión'
 function saveFile(name,body){const u=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function write(target,key){target[key]=el(key).value;target.pass=false;save()}
 function finance(){
-draw('<div class=compact><button class=plain onclick="home()">← Inicio</button><span class=k>Certificación profesional de Aplica</span><h1>'+title+'</h1><p>Prepará el cierre de una distribuidora, anticipá cuánto va a cobrar y defendé si puede financiar una promoción. Trabajá con datos ficticios en USD.</p><div class=note><b>Antes de empezar</b><p>Necesitás una computadora, una planilla y un asistente de IA de tu elección. Las guías incluyen Excel, Power Query, Power BI, DuckDB y Python. Podés usar alternativas si entregás cálculos reproducibles. Las licencias externas no están incluidas.</p></div><h2>01 · Fundamentos de IA</h2>'+lessons.map((l,j)=>unit(l[0],j,'coreLab',fin.core[j]?.pass)).join('')+'<br><h2>02 · Laboratorios financieros</h2>'+guides.map((g,j)=>unit(g[1],j,'finLab',fin.labs[j]?.pass,g[0])).join('')+'<br><h2>03 · Modelo predictivo</h2>'+unit('¿Cuánto efectivo entra en 30 días?',0,'machine',fin.ml?.pass,'Entrenamiento en el navegador + Python')+'<br><h2>04 · Defensa profesional</h2><p>Se requieren seis prácticas de IA, ocho laboratorios financieros, una prueba predictiva, el archivo de trabajo y una defensa ante un evaluador. Aprobar controles automáticos no emite una credencial.</p><button class=go onclick="portfolioF()">Preparar entrega →</button><details><summary>Investigación asociada · Harvard Business School</summary><p>'+refs[1][1]+'</p><a href="'+links[1]+'" target=_blank rel=noopener>Leer la publicación</a></details></div>')}
-function unit(n,j,fn,pass,tool=''){return '<button class=item onclick="'+fn+'('+j+')"><em>'+String(j+1).padStart(2,'0')+'</em><span>'+n+'<small>'+tool+'</small></span><b>'+(pass?'✓':'→')+'</b></button>'}
+draw('<div class=compact><button class=plain onclick="home()">← Inicio</button><span class=k>Certificación profesional de Aplica</span><h1>'+title+'</h1><p>Prepará el cierre de una distribuidora, anticipá cuánto va a cobrar y defendé si puede financiar una promoción. Trabajá con datos ficticios en USD.</p><div class=note><b>Antes de empezar</b><p>Necesitás una computadora, una planilla y un asistente de IA de tu elección. Las guías incluyen Excel, Power Query, Power BI, DuckDB y Python. Podés usar alternativas si entregás cálculos reproducibles. Las licencias externas no están incluidas.</p></div><p><b>'+clips.filter((_,i)=>fin.quick?.[i]===true).length+' de 15 casos breves resueltos</b><br>Cada clase empieza con un video de 40 segundos. Probá otro caso, revisá los errores y aplicá lo aprendido en la práctica evaluada.</p><h2>01 · Fundamentos de IA</h2>'+lessons.map((l,j)=>unit(l[0],j,'coreLab',fin.core[j]?.pass)).join('')+'<br><h2>02 · Laboratorios financieros</h2>'+guides.map((g,j)=>unit(g[1],j,'finLab',fin.labs[j]?.pass,g[0])).join('')+'<br><h2>03 · Modelo predictivo</h2>'+unit('¿Cuánto efectivo entra en 30 días?',0,'machine',fin.ml?.pass,'Entrenamiento en el navegador + Python')+'<br><h2>04 · Defensa profesional</h2><p>Se requieren seis prácticas de IA, ocho laboratorios financieros, una prueba predictiva, el archivo de trabajo y una defensa ante un evaluador. Aprobar controles automáticos no emite una credencial.</p><button class=go onclick="portfolioF()">Preparar entrega →</button><details><summary>Investigación asociada · Harvard Business School</summary><p>'+refs[1][1]+'</p><a href="'+links[1]+'" target=_blank rel=noopener>Leer la publicación</a></details></div>')}
+function unit(n,j,fn,pass,tool=''){return '<button class=item onclick="'+fn+'('+j+')"><em>'+String(j+1).padStart(2,'0')+'</em><span>'+n+'<small>'+(fin.quick?.[fn==='machine'?14:fn==='coreLab'?j:6+j]===true?'✓ Caso resuelto':'▷ 0:40')+(tool?' · '+tool:'')+'</small></span><b>'+(pass?'✓':'→')+'</b></button>'}
 function back(){return '<button class=plain onclick="finance()">← Finanzas con IA</button>'}
 let active
 function area(k,l){return '<label>'+l+'<textarea id="'+k+'" oninput="write(active,this.id)">'+esc(active[k])+'</textarea></label>'}
 function notify(msg){el('feedback').textContent=msg;el('feedback').scrollIntoView({block:'center'})}
-function coreLab(j){const l=lessons[j];active=fin.core[j]??={};draw('<div class=compact>'+back()+'<span class=k>Fundamentos · '+(j+1)+'/6</span><h1>'+l[0]+'</h1><div class=note>'+l[1]+'</div><p>'+l[2]+'</p><h3>Práctica</h3><p>'+l[3]+'</p><p>'+l[7]+'</p>'+area('draft','Primera versión y evidencia')+area('revision','Versión corregida y prueba independiente')+'<label>'+l[4]+'<input id=control oninput="write(active,this.id)" value="'+esc(active.control)+'"></label><button class=go onclick="coreCheck('+j+')">Revisar</button><div id=feedback class=note role=status></div>'+back()+'</div>')}
+function coreLab(j){const l=lessons[j];active=fin.core[j]??={};draw('<div class=compact>'+back()+'<span class=k>Fundamentos · '+(j+1)+'/6</span><h1>'+l[0]+'</h1>'+film(j)+'<div class=note>'+l[1]+'</div><p>'+l[2]+'</p><h3>Práctica</h3><p>'+l[3]+'</p><p>'+l[7]+'</p>'+area('draft','Primera versión y evidencia')+area('revision','Versión corregida y prueba independiente')+'<label>'+l[4]+'<input id=control oninput="write(active,this.id)" value="'+esc(active.control)+'"></label><button class=go onclick="coreCheck('+j+')">Revisar</button><div id=feedback class=note role=status></div>'+back()+'</div>')}
 function coreCheck(j){let l=lessons[j];if(active.control?.trim()!==l[5])return notify('Revisá las condiciones. '+l[2]);if(![active.draft,active.revision].every(x=>x?.trim().length>=40)||active.draft===active.revision)return notify('Completá ambas versiones con evidencia distinta, al menos 40 caracteres cada una.');active.pass=true;save();notify('Control correcto. '+l[6]+' El contenido escrito requiere revisión.')}
 const fields=['ask','reply','audit','retry','change','memo']
 function finLab(j){
 let x=cases(fin.seed)[j],g=guides[j],w=active=fin.labs[j]??={nums:[],forecasts:[],round:0}
 const data=x[5].split('\n').slice(0,j===6?3+w.round:undefined).join('\n')
-draw(back()+'<span class=k>Laboratorio '+(j+1)+' de 8 · '+g[0]+'</span><h1>'+g[1]+'</h1><p>'+x[1]+'</p><div class=split><section><h2>La lógica financiera</h2><p>'+x[2]+'</p><div class=note>'+x[4]+'</div><h2>Trabajo en '+g[0]+'</h2><p>'+g[2]+'</p><pre class=card>'+esc(g[4])+'</pre><p>'+g[3]+'</p><a target=_blank rel=noopener href="'+g[6]+'">Documentación de la herramienta ↗</a><div class=note><b>Qué tenés que entregar</b><p>'+g[5]+'</p></div></section><section class=card><h3>Archivo de trabajo</h3><pre id=raw>'+esc(data)+'</pre><button onclick="saveFile(\'caso-'+(j+1)+'.csv\',el(\'raw\').textContent)">Descargar CSV ↓</button><details><summary>Guía de planilla</summary><p>Importá en A1 con separador coma. '+sheets9[j][0]+'</p><p>'+sheets9[j][1]+'</p></details>'+(j===6?w.forecasts.map((v,k)=>'<p>'+['Marzo','Abril','Mayo'][k]+' · '+esc(v)+'</p>').join('')+(w.round<3?'<label>Pronóstico para '+['marzo','abril','mayo'][w.round]+' · último dato y media de dos meses<input id=fc placeholder="Dos valores separados por espacio"></label><button onclick="freeze()">Registrar y revelar mes</button><small id=fcmsg></small>':''):'')+'<h3>Control independiente</h3>'+x[7].map(([l],k)=>'<label>'+l+'<input oninput="active.pass=false;active.nums['+k+']=this.value;save()" value="'+esc(w.nums[k])+'"></label>').join('')+'<button onclick="verifyFin('+j+',false)">Revisar cálculos</button><div id=calc role=status></div></section></div><div class=compact><h2>Auditoría del asistente</h2><p>'+x[3]+'</p>'+area('ask','Instrucción o configuración inicial')+area('reply','Respuesta o salida obtenida')+'<div class=note>'+x[6]+'</div>'+area('audit','Control independiente con cifras, fórmula y discrepancia')+'<p>'+x[8]+'</p>'+area('retry','Cambio que probaste')+area('change','Comparación de resultados')+'<p>'+x[9]+'</p>'+area('memo','Informe para dirección · '+(j===7?180:60)+' caracteres como mínimo')+'<button class=go onclick="verifyFin('+j+',true)">Controlar entrega</button><div class=note role=status id=feedback></div>'+back()+'</div>')}
+draw(back()+'<span class=k>Laboratorio '+(j+1)+' de 8 · '+g[0]+'</span><h1>'+g[1]+'</h1>'+film(6+j)+'<p>'+x[1]+'</p><div class=split><section><h2>La lógica financiera</h2><p>'+x[2]+'</p><div class=note>'+x[4]+'</div><h2>Trabajo en '+g[0]+'</h2><p>'+g[2]+'</p><pre class=card>'+esc(g[4])+'</pre><p>'+g[3]+'</p><a target=_blank rel=noopener href="'+g[6]+'">Documentación de la herramienta ↗</a><div class=note><b>Qué tenés que entregar</b><p>'+g[5]+'</p></div></section><section class=card><h3>Archivo de trabajo</h3><pre id=raw>'+esc(data)+'</pre><button onclick="saveFile(\'caso-'+(j+1)+'.csv\',el(\'raw\').textContent)">Descargar CSV ↓</button><details><summary>Guía de planilla</summary><p>Importá en A1 con separador coma. '+sheets9[j][0]+'</p><p>'+sheets9[j][1]+'</p></details>'+(j===6?w.forecasts.map((v,k)=>'<p>'+['Marzo','Abril','Mayo'][k]+' · '+esc(v)+'</p>').join('')+(w.round<3?'<label>Pronóstico para '+['marzo','abril','mayo'][w.round]+' · último dato y media de dos meses<input id=fc placeholder="Dos valores separados por espacio"></label><button onclick="freeze()">Registrar y revelar mes</button><small id=fcmsg></small>':''):'')+'<h3>Control independiente</h3>'+x[7].map(([l],k)=>'<label>'+l+'<input oninput="active.pass=false;active.nums['+k+']=this.value;save()" value="'+esc(w.nums[k])+'"></label>').join('')+'<button onclick="verifyFin('+j+',false)">Revisar cálculos</button><div id=calc role=status></div></section></div><div class=compact><h2>Auditoría del asistente</h2><p>'+x[3]+'</p>'+area('ask','Instrucción o configuración inicial')+area('reply','Respuesta o salida obtenida')+'<div class=note>'+x[6]+'</div>'+area('audit','Control independiente con cifras, fórmula y discrepancia')+'<p>'+x[8]+'</p>'+area('retry','Cambio que probaste')+area('change','Comparación de resultados')+'<p>'+x[9]+'</p>'+area('memo','Informe para dirección · '+(j===7?180:60)+' caracteres como mínimo')+'<button class=go onclick="verifyFin('+j+',true)">Controlar entrega</button><div class=note role=status id=feedback></div>'+back()+'</div>')}
 function freeze(){const v=el('fc').value.trim().split(/\s+/);if(v.length!==2||v.some(x=>!Number.isFinite(Number(x))))return el('fcmsg').textContent='Ingresá dos números.';active.forecasts.push(v.join(' '));active.round++;active.pass=false;save();finLab(6);el('raw').scrollIntoView()}
 function verifyFin(j,all){let e=grade(fin.seed,j,active);if(!all){el('calc').textContent=e.filter(x=>x.includes(' · ')).join(' / ')||'Los números coinciden.';return}active.pass=!e.length;save();notify(e.join(' / ')||'Controles completos. Guardá el archivo editable para defenderlo.')}
 let invoices;function setInvoices(){invoices=Array.from({length:144},(_,j)=>{let m=1+Math.floor(j/8),late=(j*7+fin.seed)%23,amount=100*(1+(j*13)%11),paid=+((j*19+Math.floor(j/8)*3)%17<(late<=9?14:5));return [m,late,amount,paid]})
@@ -181,7 +575,7 @@ let best={loss:Infinity}
 for(let cut=0;cut<22;cut++){let lo=mean(train.filter(r=>r[1]<=cut)),hi=mean(train.filter(r=>r[1]>cut)),loss=train.reduce((v,r)=>v+(r[3]-(r[1]<=cut?lo:hi))**2,0);if(loss<best.loss)best={cut,lo,hi,loss}}
 function metrics(predict){let err=test.map(r=>r[2]*(predict(r)-r[3]));return [err.reduce((a,b)=>a+Math.abs(b),0)/test.length,err.reduce((a,b)=>a+b,0)]}
 return {...best,avg:mean(train),base:metrics(()=>mean(train)),tree:metrics(r=>r[1]<=best.cut?best.lo:best.hi)}}
-function machine(){active=fin.ml??={};draw('<div class=compact>'+back()+'<span class=k>Laboratorio predictivo · Tesorería</span><h1>¿Qué facturas se van a cobrar?</h1><p>Entrená un árbol de decisión de un solo corte con 144 facturas simuladas. Cada fila representa un cliente distinto. El objetivo es estimar el efectivo que entra en los primeros 30 días. Suponemos pago completo o cero.</p><div class=note><b>Antes de entrenar</b><p>Mes es el mes de emisión. Atraso es la demora histórica del cliente conocida al emitir la factura. Importe es el saldo en USD. Pago vale 1 si se cobró dentro del plazo y 0 si no.</p></div><h3>1 · Definí el experimento</h3><p>Los primeros 12 meses forman el entrenamiento y los últimos 6 quedan para prueba. Cada mes representa 30 días y la emisión es el día 1. La referencia asigna a todos la tasa media de cobro histórica.</p><p>El árbol prueba distintos límites de atraso. Para cada lado calcula la fracción de facturas pagadas. Conserva el corte con menor suma de errores cuadrados en entrenamiento. Si se cobraron 8 de 10, una factura nueva de $500 en ese grupo aporta $400 esperados. No es una promesa de cobro.</p><label>Elegí una variable disponible al emitir<select id=feature><option value="">Seleccionar</option><option value=bad>Pago observado al día 30</option><option value=ok>Atraso histórico</option></select></label><button class=go onclick="runModel()">Entrenar y evaluar</button><div id=out></div><button onclick="downloadML()">Descargar las 144 facturas</button><button onclick="saveFile(\'modelo.py\',python)">Descargar modelo Python</button><details><summary>Reproducir en Python 3</summary><p>Guardá los dos archivos en una carpeta. Abrí una terminal ahí y ejecutá python modelo.py o python3 modelo.py. No requiere paquetes. Contrastá corte, error y sesgo. Cambiá el mes de separación en ambas listas a 10 y repetí. Guardá ambas salidas.</p><pre>'+esc(python)+'</pre></details><div id=feedback role=status></div>'+back()+'</div>');if(active.ran){el('feature').value='ok';runModel()}}
+function machine(){active=fin.ml??={};draw('<div class=compact>'+back()+'<span class=k>Laboratorio predictivo · Tesorería</span><h1>¿Qué facturas se van a cobrar?</h1>'+film(14)+'<p>Entrená un árbol de decisión de un solo corte con 144 facturas simuladas. Cada fila representa un cliente distinto. El objetivo es estimar el efectivo que entra en los primeros 30 días. Suponemos pago completo o cero.</p><div class=note><b>Antes de entrenar</b><p>Mes es el mes de emisión. Atraso es la demora histórica del cliente conocida al emitir la factura. Importe es el saldo en USD. Pago vale 1 si se cobró dentro del plazo y 0 si no.</p></div><h3>1 · Definí el experimento</h3><p>Los primeros 12 meses forman el entrenamiento y los últimos 6 quedan para prueba. Cada mes representa 30 días y la emisión es el día 1. La referencia asigna a todos la tasa media de cobro histórica.</p><p>El árbol prueba distintos límites de atraso. Para cada lado calcula la fracción de facturas pagadas. Conserva el corte con menor suma de errores cuadrados en entrenamiento. Si se cobraron 8 de 10, una factura nueva de $500 en ese grupo aporta $400 esperados. No es una promesa de cobro.</p><label>Elegí una variable disponible al emitir<select id=feature><option value="">Seleccionar</option><option value=bad>Pago observado al día 30</option><option value=ok>Atraso histórico</option></select></label><button class=go onclick="runModel()">Entrenar y evaluar</button><div id=out></div><button onclick="downloadML()">Descargar las 144 facturas</button><button onclick="saveFile(\'modelo.py\',python)">Descargar modelo Python</button><details><summary>Reproducir en Python 3</summary><p>Guardá los dos archivos en una carpeta. Abrí una terminal ahí y ejecutá python modelo.py o python3 modelo.py. No requiere paquetes. Contrastá corte, error y sesgo. Cambiá el mes de separación en ambas listas a 10 y repetí. Guardá ambas salidas.</p><pre>'+esc(python)+'</pre></details><div id=feedback role=status></div>'+back()+'</div>');if(active.ran){el('feature').value='ok';runModel()}}
 function downloadML(){saveFile('cobros.csv','mes,atraso,importe,pago\n'+invoices.map(x=>x.join(',')).join('\n'))}
 function runModel(){let m=fit();if(el('feature').value!=='ok'){el('out').innerHTML='<p class=tip>El pago a 30 días revela la respuesta. Usarlo para predecir al emitir es una fuga de información. Elegí una variable anterior.</p>';return}
 active.ran=true;save()
@@ -195,7 +589,7 @@ function cashRows(m){
 function portfolioF(){let total=lessons.filter((l,j)=>fin.core[j]?.pass).length+guides.filter((g,j)=>fin.labs[j]?.pass).length+Number(!!fin.ml?.pass)
 draw('<div class=compact>'+back()+'<h1>Defensa profesional</h1><p>'+total+' de 15 controles completos.</p><p>Entregá la carpeta junto con tu planilla editable, las consultas, el código Python y el informe del comité. Trabajá con datos ficticios. El evaluador debe poder reproducir tu cierre y cambiar una variable en vivo.</p><p>La rúbrica asigna 25 puntos a cada área. Técnica financiera, auditoría de IA, validación predictiva y defensa. Mínimo de 80 sobre 100 y 15 en cada área. Un error crítico exige corrección.</p><button onclick="saveFile(\'carpeta-finanzas.json\',JSON.stringify(fin,null,2))">Exportar carpeta y avance ↓</button><label>Recuperar una carpeta propia<input type=file accept=".json" onchange="restore(this)"></label><p id=feedback role=status></p>'+uploadPanel(total)+'<div class=note>Edición piloto. La coordinación de la evaluación es externa. Guardá tu trabajo. No hay turnos de defensa abiertos en esta página.</div><button class=plain onclick="validatePage()">Verificar una credencial →</button></div>')}
 async function restore(input){try{const f=JSON.parse(await input.files[0].text());if(!Number.isInteger(f.seed)||f.seed<0||f.seed>16||!f.labs||!f.core)throw Error();if(confirm('¿Reemplazar el avance financiero local por esta carpeta?')){mem.finance=fin=f;setInvoices();save();finance()}}catch{notify('Archivo de avance inválido.')}}
-function landing(){draw('<div class="intro"><span class=k>Aplica · Programa profesional de IA aplicada</span><h1>Finanzas con <i>inteligencia artificial.</i></h1><p>De un archivo de ventas a una decisión de caja. Auditá un cierre, construí un modelo de cobros y defendé una recomendación frente a un cambio de escenario.</p><div class=actions><button class=go onclick="finance()">Empezar Finanzas →</button><button class=plain onclick="machine()">Probar el modelo predictivo</button></div></div><section class=strip><small>Casos de Aplica con lecturas e investigaciones publicadas por</small><div class=mask><div id=track>'+[0,1].map(j=>'<div '+(j?'aria-hidden=true':'')+'>'+[1,0,3,6].map((n,k)=>'<a target=_blank rel=noopener '+(j?'tabindex=-1':'')+' href="'+links[n]+'">'+['Harvard Business School','Wharton','Columbia University','Princeton University'][k]+'</a>').join('')+'</div>').join('')+'</div><small>Certificación propia de Aplica, sin afiliación ni aval universitario. <button class=stop onclick="pauseTrack(this)">Pausar</button></small></section><div class=split><section><span class=k>Qué vas a construir</span><h2>Un modelo que otra persona pueda revisar.</h2><p>Seis prácticas de IA, ocho casos de finanzas y un laboratorio predictivo. Descargá los datos y el código. Conservá tus fórmulas, errores y correcciones.</p><button onclick="finance()">Ver el programa completo →</button></section><section class=card><h3>Certificación y LinkedIn</h3><p>La credencial requiere revisión y defensa. La práctica piloto está abierta. Los turnos de evaluación todavía no están habilitados.</p><button class=plain onclick="validatePage()">Verificar credencial →</button></section></div><div class=actions><button class=plain onclick="home()">Explorar otros casos →</button><a target=_top href="./?empleos=1">Búsqueda laboral</a></div>')}
+function landing(){draw('<div class="intro"><span class=k>Aplica · Programa profesional de IA aplicada</span><h1>Finanzas con <i>inteligencia artificial.</i></h1><p>15 videos con ejercicios y correcciones paso a paso. Auditá un cierre, construí un modelo de cobros y defendé una recomendación frente a un cambio de escenario.</p><div class=actions><button class=go onclick="finance()">Empezar Finanzas →</button><button class=plain onclick="machine()">Probar el modelo predictivo</button></div></div><section class=strip><small>Casos de Aplica con lecturas e investigaciones publicadas por</small><div class=mask><div id=track>'+[0,1].map(j=>'<div '+(j?'aria-hidden=true':'')+'>'+[1,0,3,6].map((n,k)=>'<a target=_blank rel=noopener '+(j?'tabindex=-1':'')+' href="'+links[n]+'">'+['Harvard Business School','Wharton','Columbia University','Princeton University'][k]+'</a>').join('')+'</div>').join('')+'</div><small>Certificación propia de Aplica, sin afiliación ni aval universitario. <button class=stop onclick="pauseTrack(this)">Pausar</button></small></section><div class=split><section><span class=k>Qué vas a construir</span><h2>Un modelo que otra persona pueda revisar.</h2><p>Seis prácticas de IA, ocho casos de finanzas y un laboratorio predictivo. Descargá los datos y el código. Conservá tus fórmulas, errores y correcciones.</p><button onclick="finance()">Ver el programa completo →</button></section><section class=card><h3>Certificación y LinkedIn</h3><p>La credencial requiere revisión y defensa. La práctica piloto está abierta. Los turnos de evaluación todavía no están habilitados.</p><button class=plain onclick="validatePage()">Verificar credencial →</button></section></div><div class=actions><button class=plain onclick="home()">Explorar otros casos →</button><a target=_top href="./?empleos=1">Búsqueda laboral</a></div>')}
 function pauseTrack(b){let t=el('track');let pause=t.style.animationPlayState!=='paused';t.style.animationPlayState=pause?'paused':'running';b.textContent=pause?'Reanudar':'Pausar'}
 function validatePage(){draw('<div class=compact><h1>Verificar credencial</h1><label>Enlace completo entregado por Aplica<input id=code></label><button class=go onclick="verifyCert(el(\'code\').value.split(\'#cred=\').pop())">Consultar registro</button><div id=feedback role=status></div></div>')}
 async function verifyCert(code){
