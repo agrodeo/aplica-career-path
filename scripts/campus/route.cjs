@@ -1,0 +1,50 @@
+const fs=require('fs'), vm=require('vm'), assert=require('assert')
+const data={},nodes={},node=id=>nodes[id]??={innerHTML:'',textContent:'',scrollIntoView(){},value:''}
+const env={document:{getElementById:node,querySelector:node},window:{addEventListener(){}},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},sessionStorage:{getItem(){},removeItem(){}},URL,URLSearchParams,structuredClone,crypto,location:{href:'https://example.org/aplica/academia.html',hash:''},setTimeout,clearTimeout,scrollTo(){},console}
+const run=s=>vm.runInContext(s,env)
+vm.createContext(env);run(fs.readFileSync('app.js','utf8'))
+function inspect(){
+ let html=run('app.innerHTML')
+ for(const [_,code] of html.matchAll(/on\w+="([^"]+)"/g))new Function(code)
+ assert(!html.includes('undefined'),html.slice(0,200))
+}
+run('front()');inspect()
+for(let j=0;j<9;j++){run('diagnose('+j+');chooseProfile('+j+',0)');inspect()}
+run('overview()');inspect()
+run('lesson(11,0,true);lesson(11,3,true);el("numAns").value=String(compute(11,variant(11,0)));practice(11)');assert(!run('rec().done[11]'))
+function answerTest(bad){
+ for(let k=0;k<10;k++){
+  inspect()
+  run('(()=>{let t=rec().test,[n,c]=t.items[t.pos];el("examNum").value='+ (bad?'"-99999"':'String(compute(n,variant(n,t.round+1)))')+';submitQ('+(bad?1:0)+')})()')
+ }
+ inspect()
+}
+run('begin()')
+for(let m=0;m<8;m++){
+ assert.equal(run('current()'),m)
+ run('modulePage('+m+')');inspect()
+ for(let n=m*5;n<m*5+5;n++){
+  for(let k=0;k<=3;k++){run('lesson('+n+','+k+')');inspect()}
+  run('finance();resume()');assert(run('app.innerHTML').includes('numAns'))
+  run('el("numAns").value="1234567";practice('+n+')');assert(!run('rec().done['+n+']'))
+  run('el("numAns").value=compute('+n+',variant('+n+',0)).toFixed(2);practice('+n+')');inspect()
+  assert(run('rec().done['+n+']'))
+ }
+ run('exam('+m+')');assert(!run('rec().test'))
+ for(let n of run('modules['+m+'][2]')){
+  if(n<6)run('coreLab('+n+');Object.assign(active,{control:lessons['+n+'][5],draft:"e".repeat(60),revision:"v".repeat(60)});coreCheck('+n+')')
+  else if(n<14)run('finLab('+(n-6)+');Object.assign(active,{nums:cases(fin.seed)['+(n-6)+'][7].map(a=>String(a[1])),round:3,ask:"a".repeat(60),reply:"b".repeat(60),audit:"1".repeat(60),retry:"c".repeat(60),change:"d".repeat(60),memo:"2".repeat(200)});verifyFin('+(n-6)+',true)')
+  else run('machine();el("feature").value="ok";runModel();active.cash=String(.9*(fit().tree[1]+invoices.slice(96).reduce((a,r)=>a+r[2]*r[3],0)));active.explain="a".repeat(150);checkModel()')
+  assert(run('labOK('+n+')'),String(n)+node('feedback').textContent)
+ }
+ run('exam('+m+');startTest('+m+')');answerTest(true);assert.equal(run('current()'),m)
+ run('startTest('+m+')');answerTest(false)
+}
+run('project()');inspect()
+run('projectFields.forEach((f,j)=>updateProject(j,String(f[1])));checkProject(false);updateProject(8,"1");updateProject(9,"Simulación 1. ".repeat(25));checkProject(true);startTest(8)')
+answerTest(false)
+assert.equal(run('tally()'),65)
+run('landing()');inspect()
+assert(run('app.innerHTML').includes('100 %'))
+run('portfolioF()');inspect()
+console.log('Full path OK, 40 lessons, 15 labs, 8 fail/retry tests, capstone and final exam')

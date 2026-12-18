@@ -20,8 +20,63 @@ body{background:#fcfbfa}.intro{max-width:780px;margin:40px auto 55px;text-align:
 .responses{display:grid;gap:7px}.responses button{background:white;border:1px solid #dfdbe9;width:100%;color:#282436}
 .responses button:disabled{opacity:.6;cursor:default}
 #filmReply button{margin-top:8px;background:#5c3cdb;color:white}
+body{color:#241f36;background:#fcfbf8;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+nav,main{width:min(1080px,90%)}nav{height:76px}
+header{background:#fcfbf8;border-bottom:1px solid #e9e7e2}
+.logo{cursor:pointer}.brandmark{margin-right:3px}
+#campNav,.keys{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#campNav{margin-left:auto}.keys{margin-bottom:14px;flex-wrap:wrap}.keys h2{margin:0}
+h1{font-size:clamp(36px,5vw,58px);margin:18px 0;line-height:1.04}
+h2{font-size:clamp(23px,3vw,31px);font-weight:600}
+p{line-height:1.65;color:#514e5f;font-size:17px}
+.spread{display:grid;grid-template-columns:1.05fr 1fr;gap:7%;align-items:center;margin:36px auto 70px}
+.spread h1{font-size:clamp(49px,6vw,84px);letter-spacing:-.06em}
+.spread i{color:#5f42dc}
+.spread .plain{padding:18px 0}
+.spread .go,.dashboard .go{width:fit-content;padding-inline:26px}
+.cover{background:#6448d8;padding:16% 9%;border-radius:4px;overflow:hidden;background-image:linear-gradient(#ffffff11 1px,transparent 1px),linear-gradient(90deg,#ffffff11 1px,transparent 1px);background-size:32px 32px}
+.paper{padding:9%;background:#fffefa;transform:rotate(-4deg);box-shadow:4px 16px 30px #23195242}
+.paper>span{font-size:11px;letter-spacing:.17em;color:#6448d8}
+.paper h2{font:normal clamp(29px,3vw,38px)/1 Georgia;margin:22px 0}
+.paper hr{border:none;border-top:1px solid #dedbe9;margin:24px 0}
+.paper .keys{margin-bottom:7px;gap:6px}.paper strong{color:#5a40bf}
+.beam{background:#eeedf4;margin-bottom:16px}.beam i{height:13px;display:block;background:#6041d9;transform-origin:left;animation:grow 1.1s ease-out both}
+.beam:nth-of-type(4) i{background:#2c806b;animation-delay:.3s}
+@keyframes grow{from{transform:scaleX(0)}}
+button{padding:14px 18px;transition:background .18s;border-color:#dcd8e5}
+.go{padding-block:16px;margin:18px 0 15px;background:#5f41d7}
+.pick{margin:9px 0;background:white;font-weight:500}
+.pick:hover{background:#f5f3ff}
+button:disabled{cursor:default;color:#817c8e;opacity:.75}
+.page{animation:enter .26s ease-out both}
+@keyframes enter{from{opacity:.1;transform:translateY(7px)}}
+progress{width:100%;height:7px;display:block;appearance:none;border:0;border-radius:10px;overflow:hidden;margin:18px 0;background:#e4e0ef}
+progress::-webkit-progress-bar{background:#e4e0ef}progress::-webkit-progress-value{background:#6446e1;border-radius:20px}
+progress::-moz-progress-bar{background:#6446e1}
+.dashboard{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;padding:5%;gap:8%;margin:24px 0 46px;background:#f0ecfe;border-radius:14px}
+.dashboard h1{font-size:clamp(34px,4vw,50px)}
+.week{border-left:1px solid #d3ccea;padding-left:14%}
+.week div{display:flex;gap:6px;margin:20px 0}
+.week i{width:21px;height:21px;border-radius:50%;background:#dcd5f3}
+.week .on{background:#6041d9}
+.diploma{background:#f1eff9;border:1px solid #bfb5e3;outline:1px solid #bfb5e3;outline-offset:-10px;padding:9%;margin:48px 0;text-align:center}
+.diploma h2{font:normal 34px/1.1 Georgia}
+.gridDemo{margin:20px 0;border:1px solid #ddd9ed;border-radius:12px;overflow:hidden;background:white}
+.sheetRow,.eq{display:grid;align-items:center;grid-template-columns:34px 1fr minmax(85px,24%);gap:12px;border-bottom:1px solid #e9e7ee;padding:14px}
+.sheetRow input{margin:0;text-align:right;padding:8px;min-width:0}.sheetRow strong{text-align:right;overflow-wrap:anywhere}
+.eq{display:block;background:#211b39;color:#fff;font-family:monospace;overflow-wrap:anywhere}
+.sheetRow b{color:#6347dc}.result,.success{background:#e3f6ec;color:#145b48}
+.success{padding:24px;margin-top:20px;border-radius:12px}
+.download{display:block;font-weight:600;margin:20px 0}
+.coach{margin-top:30px}
+.page>.plain:first-child{margin-bottom:18px}
+.item b{font-size:14px}
+#limited:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;background:#f3effc!important;font-size:13px!important;padding:5px 12px!important}
+#limited .plain{padding:2px;font-size:13px}
+@media(max-width:740px){.spread,.dashboard{grid-template-columns:1fr;gap:28px}.spread{margin:10px auto 35px}.week{padding:20px 0 0;border-top:1px solid #d3ccea;border-left:0}.logo{font-size:23px}.brandmark{width:17px;height:17px}nav,#campNav{gap:10px}nav{height:62px}nav .plain{font-size:12px}#campNav .plain:nth-child(2){display:none}.spread .go,.dashboard .go{width:100%}.spread .plain{padding:6px 0 16px}.sheetRow{font-size:14px;gap:6px}.compact{width:100%}.item{gap:10px}.item b{font-size:12px}.page h2{letter-spacing:-.035em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<header><nav><div class=logo><i class=brandmark></i>aplica</div><button class=plain onclick="landing()">Inicio</button><button id=accountBtn class=plain onclick="welcome()">Ingresar</button></nav></header><div hidden id=limited role=status style="padding:8px 5%;font-size:14px;background:#fff3d9;text-align:center"></div><main id=app></main>
+<header><nav><div class=logo role=button tabindex=0 onclick="landing()" onkeydown="if(event.key==='Enter')landing()"><i class=brandmark></i>aplica</div><div id=campNav></div><button id=accountBtn class=plain onclick="welcome()">Ingresar</button></nav></header><div hidden id=limited role=status style="padding:8px 5%;font-size:14px;background:#fff3d9;text-align:center"></div><main id=app></main>
 <script>
 const clips=[
  [
@@ -346,12 +401,12 @@ function quietFilm(){
  spokenPart=-1
 }
 function readPart(v,i){
- const part=Math.min(3,Math.floor(v.currentTime/10))
+ const part=i>=99?Math.min(i===99?8:3,Math.floor(v.currentTime/(i===99?10:12))):Math.min(3,Math.floor(v.currentTime/10))
  if(!narrating||v.paused||part===spokenPart||v.seeking||v.ended)return
  quietFilm()
  spokenPart=part
  const speech=window.speechSynthesis
- const line=utterance=new SpeechSynthesisUtterance(clips[i][3+part*3])
+ const line=utterance=new SpeechSynthesisUtterance(i>=99?speechNote(i-100)[part][2]:clips[i][3+part*3])
  const voices=speech.getVoices()
  const voice=voices.find(x=>/^es[-_]AR/i.test(x.lang))||voices.find(x=>/^es/i.test(x.lang))
  if(voice)line.voice=voice
@@ -410,7 +465,7 @@ let limited=false,checking=false,client,person,revision=0,serverDraft=null,chang
 const key='casos11-'+(location.hash.slice(1).split(':')[1]||'local')
 try{mem=JSON.parse(localStorage.getItem(key)||'{}')}catch{storage=false}
 function save(){if(cloudChange())return;try{localStorage.setItem(key,JSON.stringify(mem))}catch{storage=false}}
-function draw(html){quietFilm();app.innerHTML=html+'<small style="margin-top:25px" class=noprint>'+(person?'Las prácticas de Finanzas se guardan en tu cuenta. Los otros casos son de exploración.':storage?'Práctica local · Avance guardado en este navegador. Usá solo datos ficticios.':'Guardado local no disponible. Imprimí tu trabajo antes de salir.')+'</small>';scrollTo(0,0)}
+function draw(html){quietFilm();topNav();app.innerHTML=html+'<small style="margin-top:25px" class=noprint>'+(person?'Las prácticas de Finanzas se guardan en tu cuenta. Los otros casos son de exploración.':storage?'Práctica local · Avance guardado en este navegador. Usá solo datos ficticios.':'Guardado local no disponible. Imprimí tu trabajo antes de salir.')+'</small>';scrollTo(0,0)}
 function home(){draw('<div class=compact><span class=k>Escuela de IA aplicada</span><h1>Explorá los casos</h1><p>En cada práctica vas a resolver una decisión de trabajo, comprobar la respuesta de una IA y preparar una entrega para revisión.</p><div class=list>'+names.map((n,k)=>'<button class=item onclick="openCourse('+k+')"><em>0'+(k+1)+'</em><span>'+n+'<small>'+specs[k][1]+'</small></span><b>'+(mem[k]?.passed===3?'✓':'→')+'</b></button>').join('')+'</div><small>Vista de prácticas. El programa académico completo sigue en desarrollo.</small></div>')}
 function source(){return '<details><summary>Lectura · '+refs[i][0]+'</summary><p>'+refs[i][1]+'</p><p><a target=_blank rel=noopener href="'+links[i]+'">Ver publicación original ↗</a></p><small>El caso y sus datos son de Aplica. La institución citada no participa de la certificación.</small></details>'}
 function openCourse(k){if(k===1)return finance();i=k;d=specs[k];p=programs[k];r=mem[i]??={passed:0,a:[{},{},{}]};draw('<button class=plain onclick="home()">← Todas las certificaciones</button><span class=k>'+p[1]+' · '+p[8].length+' módulos previstos</span><h1>'+names[i]+'</h1><p>'+p[4]+'</p><div class=split><section><div class=card><span class=k>Caso integrador · '+d[0]+'</span><h2>'+d[1]+'</h2><p>'+d[2]+'</p><div class=note><b>Tu entrega</b><p>'+d[7]+'</p></div><small>'+r.passed+' de 3 escenarios comprobados</small><button class=go onclick="stage(r.passed)">'+(r.passed===3?'Preparar defensa':r.passed?'Continuar práctica':'Aprender el método')+' →</button>'+(r.passed?'<button class=plain onclick="stage(0)">Repasar desde el inicio</button>':'')+'</div>'+source()+'</section><aside><h3>Programa de la certificación</h3>'+p[8].map(([a,b,e,f],j)=>'<details><summary>'+(j+1)+'. '+a+'</summary><p>'+b+'.</p><p><b>Entrega</b> · '+e+'.</p><p>'+f+'</p>'+(d[14].split(',').includes(a)?'<button class=plain onclick="stage(r.passed)">Practicar en el caso →</button>':'')+'</details>').join('')+'<small>El caso trabaja los módulos vinculados. Para certificar se requiere además el proyecto completo y una defensa.</small></aside></div>')}
@@ -550,22 +605,19 @@ save()
 const title='IA aplicada a Finanzas · Planeamiento y control de gestión'
 function saveFile(name,body){const u=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function write(target,key){target[key]=el(key).value;target.pass=false;save()}
-function finance(){
-draw('<div class=compact><button class=plain onclick="home()">← Inicio</button><span class=k>Certificación profesional de Aplica</span><h1>'+title+'</h1><p>Prepará el cierre de una distribuidora, anticipá cuánto va a cobrar y defendé si puede financiar una promoción. Trabajá con datos ficticios en USD.</p><div class=note><b>Antes de empezar</b><p>Necesitás una computadora, una planilla y un asistente de IA de tu elección. Las guías incluyen Excel, Power Query, Power BI, DuckDB y Python. Podés usar alternativas si entregás cálculos reproducibles. Las licencias externas no están incluidas.</p></div><p><b>'+clips.filter((_,i)=>fin.quick?.[i]===true).length+' de 15 casos breves resueltos</b><br>Cada clase empieza con un video de 40 segundos. Probá otro caso, revisá los errores y aplicá lo aprendido en la práctica evaluada.</p><h2>01 · Fundamentos de IA</h2>'+lessons.map((l,j)=>unit(l[0],j,'coreLab',fin.core[j]?.pass)).join('')+'<br><h2>02 · Laboratorios financieros</h2>'+guides.map((g,j)=>unit(g[1],j,'finLab',fin.labs[j]?.pass,g[0])).join('')+'<br><h2>03 · Modelo predictivo</h2>'+unit('¿Cuánto efectivo entra en 30 días?',0,'machine',fin.ml?.pass,'Entrenamiento en el navegador + Python')+'<br><h2>04 · Defensa profesional</h2><p>Se requieren seis prácticas de IA, ocho laboratorios financieros, una prueba predictiva, el archivo de trabajo y una defensa ante un evaluador. Aprobar controles automáticos no emite una credencial.</p><button class=go onclick="portfolioF()">Preparar entrega →</button><details><summary>Investigación asociada · Harvard Business School</summary><p>'+refs[1][1]+'</p><a href="'+links[1]+'" target=_blank rel=noopener>Leer la publicación</a></details></div>')}
-function unit(n,j,fn,pass,tool=''){return '<button class=item onclick="'+fn+'('+j+')"><em>'+String(j+1).padStart(2,'0')+'</em><span>'+n+'<small>'+(fin.quick?.[fn==='machine'?14:fn==='coreLab'?j:6+j]===true?'✓ Caso resuelto':'▷ 0:40')+(tool?' · '+tool:'')+'</small></span><b>'+(pass?'✓':'→')+'</b></button>'}
 function back(){return '<button class=plain onclick="finance()">← Finanzas con IA</button>'}
 let active
 function area(k,l){return '<label>'+l+'<textarea id="'+k+'" oninput="write(active,this.id)">'+esc(active[k])+'</textarea></label>'}
 function notify(msg){el('feedback').textContent=msg;el('feedback').scrollIntoView({block:'center'})}
 function coreLab(j){const l=lessons[j];active=fin.core[j]??={};draw('<div class=compact>'+back()+'<span class=k>Fundamentos · '+(j+1)+'/6</span><h1>'+l[0]+'</h1>'+film(j)+'<div class=note>'+l[1]+'</div><p>'+l[2]+'</p><h3>Práctica</h3><p>'+l[3]+'</p><p>'+l[7]+'</p>'+area('draft','Primera versión y evidencia')+area('revision','Versión corregida y prueba independiente')+'<label>'+l[4]+'<input id=control oninput="write(active,this.id)" value="'+esc(active.control)+'"></label><button class=go onclick="coreCheck('+j+')">Revisar</button><div id=feedback class=note role=status></div>'+back()+'</div>')}
-function coreCheck(j){let l=lessons[j];if(active.control?.trim()!==l[5])return notify('Revisá las condiciones. '+l[2]);if(![active.draft,active.revision].every(x=>x?.trim().length>=40)||active.draft===active.revision)return notify('Completá ambas versiones con evidencia distinta, al menos 40 caracteres cada una.');active.pass=true;save();notify('Control correcto. '+l[6]+' El contenido escrito requiere revisión.')}
+function coreCheck(j){let l=lessons[j];if(active.control?.trim()!==l[5])return notify('Revisá las condiciones. '+l[2]);if(![active.draft,active.revision].every(x=>x?.trim().length>=40)||active.draft===active.revision)return notify('Completá ambas versiones con evidencia distinta, al menos 40 caracteres cada una.');active.pass=true;save();notify('Control correcto. '+l[6]+' El contenido escrito requiere revisión.');returnLab()}
 const fields=['ask','reply','audit','retry','change','memo']
 function finLab(j){
 let x=cases(fin.seed)[j],g=guides[j],w=active=fin.labs[j]??={nums:[],forecasts:[],round:0}
 const data=x[5].split('\n').slice(0,j===6?3+w.round:undefined).join('\n')
 draw(back()+'<span class=k>Laboratorio '+(j+1)+' de 8 · '+g[0]+'</span><h1>'+g[1]+'</h1>'+film(6+j)+'<p>'+x[1]+'</p><div class=split><section><h2>La lógica financiera</h2><p>'+x[2]+'</p><div class=note>'+x[4]+'</div><h2>Trabajo en '+g[0]+'</h2><p>'+g[2]+'</p><pre class=card>'+esc(g[4])+'</pre><p>'+g[3]+'</p><a target=_blank rel=noopener href="'+g[6]+'">Documentación de la herramienta ↗</a><div class=note><b>Qué tenés que entregar</b><p>'+g[5]+'</p></div></section><section class=card><h3>Archivo de trabajo</h3><pre id=raw>'+esc(data)+'</pre><button onclick="saveFile(\'caso-'+(j+1)+'.csv\',el(\'raw\').textContent)">Descargar CSV ↓</button><details><summary>Guía de planilla</summary><p>Importá en A1 con separador coma. '+sheets9[j][0]+'</p><p>'+sheets9[j][1]+'</p></details>'+(j===6?w.forecasts.map((v,k)=>'<p>'+['Marzo','Abril','Mayo'][k]+' · '+esc(v)+'</p>').join('')+(w.round<3?'<label>Pronóstico para '+['marzo','abril','mayo'][w.round]+' · último dato y media de dos meses<input id=fc placeholder="Dos valores separados por espacio"></label><button onclick="freeze()">Registrar y revelar mes</button><small id=fcmsg></small>':''):'')+'<h3>Control independiente</h3>'+x[7].map(([l],k)=>'<label>'+l+'<input oninput="active.pass=false;active.nums['+k+']=this.value;save()" value="'+esc(w.nums[k])+'"></label>').join('')+'<button onclick="verifyFin('+j+',false)">Revisar cálculos</button><div id=calc role=status></div></section></div><div class=compact><h2>Auditoría del asistente</h2><p>'+x[3]+'</p>'+area('ask','Instrucción o configuración inicial')+area('reply','Respuesta o salida obtenida')+'<div class=note>'+x[6]+'</div>'+area('audit','Control independiente con cifras, fórmula y discrepancia')+'<p>'+x[8]+'</p>'+area('retry','Cambio que probaste')+area('change','Comparación de resultados')+'<p>'+x[9]+'</p>'+area('memo','Informe para dirección · '+(j===7?180:60)+' caracteres como mínimo')+'<button class=go onclick="verifyFin('+j+',true)">Controlar entrega</button><div class=note role=status id=feedback></div>'+back()+'</div>')}
 function freeze(){const v=el('fc').value.trim().split(/\s+/);if(v.length!==2||v.some(x=>!Number.isFinite(Number(x))))return el('fcmsg').textContent='Ingresá dos números.';active.forecasts.push(v.join(' '));active.round++;active.pass=false;save();finLab(6);el('raw').scrollIntoView()}
-function verifyFin(j,all){let e=grade(fin.seed,j,active);if(!all){el('calc').textContent=e.filter(x=>x.includes(' · ')).join(' / ')||'Los números coinciden.';return}active.pass=!e.length;save();notify(e.join(' / ')||'Controles completos. Guardá el archivo editable para defenderlo.')}
+function verifyFin(j,all){let e=grade(fin.seed,j,active);if(!all){el('calc').textContent=e.filter(x=>x.includes(' · ')).join(' / ')||'Los números coinciden.';return}active.pass=!e.length;save();notify(e.join(' / ')||'Controles completos. Guardá el archivo editable para defenderlo.');returnLab()}
 let invoices;function setInvoices(){invoices=Array.from({length:144},(_,j)=>{let m=1+Math.floor(j/8),late=(j*7+fin.seed)%23,amount=100*(1+(j*13)%11),paid=+((j*19+Math.floor(j/8)*3)%17<(late<=9?14:5));return [m,late,amount,paid]})
 }
 setInvoices()
@@ -580,16 +632,15 @@ function downloadML(){saveFile('cobros.csv','mes,atraso,importe,pago\n'+invoices
 function runModel(){let m=fit();if(el('feature').value!=='ok'){el('out').innerHTML='<p class=tip>El pago a 30 días revela la respuesta. Usarlo para predecir al emitir es una fuga de información. Elegí una variable anterior.</p>';return}
 active.ran=true;save()
 el('out').innerHTML='<div class=note><b>2 · Resultado en 48 facturas nuevas</b><p>Hasta '+m.cut+' días de atraso, la tasa estimada es '+(m.lo*100).toFixed(2)+' %. Por encima, '+(m.hi*100).toFixed(2)+' %.</p>'+[m.base,m.tree].map((x,j)=>'<b>'+['Media histórica','Árbol'][j]+'</b><p>Error absoluto medio $'+x[0].toFixed(2)+' · Sesgo total $'+x[1].toFixed(2)+'</p>').join('')+'</div><p>El error absoluto medio mide cuánto te equivocás por factura. El sesgo total suma previsto menos real. Un signo positivo indica que presupuestaste cobros que faltaron. Para tesorería, un error medio bajo puede esconder un faltante de caja.</p><details><summary>Comprobar los pesos que entraron en caja</summary><p>Sumá el importe de las facturas pagadas. Para cada modelo multiplicá el importe por su probabilidad de cobro y sumá los resultados. El error medio usa valores absolutos, mientras que en la caja los errores se compensan.</p>'+cashRows(m)+'<p>Antes de elegir, distinguí dos objetivos. Para planificar liquidez compará la diferencia absoluta en el total. Para revisar facturas individuales compará el error medio. Un único período de prueba no demuestra estabilidad.</p></details><h3>3 · Cambio de escenario</h3><p>Sobre la misma cartera de prueba, Tesorería anticipa una reducción uniforme del 10 % relativo de los cobros previstos por el árbol. Calculá el efectivo ajustado. Usá tasas sin redondear. La suma esperada original es $'+(m.tree[1]+invoices.slice(96).reduce((a,r)=>a+r[2]*r[3],0)).toFixed(4)+'.</p><label>Efectivo después del ajuste en USD<input id=cash oninput="write(active,this.id)" value="'+esc(active.cash)+'"></label>'+area('explain','¿Qué método elegís? Incluí las dos métricas, el resultado al cambiar el corte temporal y un límite del modelo.')+'<button class=go onclick="checkModel()">Comprobar escenario</button>'}
-function checkModel(){let m=fit(),expected=.9*(m.tree[1]+invoices.slice(96).reduce((a,r)=>a+r[2]*r[3],0));active.pass=Math.abs(Number(active.cash?.replace(',','.'))-expected)<.01&&active.explain?.trim().length>=100;save();notify(active.pass?'Control superado. El comité revisará la reproducción en Python.':'Multiplicá la previsión por 0,90 y explicá la comparación en al menos 100 caracteres.')}
+function checkModel(){let m=fit(),expected=.9*(m.tree[1]+invoices.slice(96).reduce((a,r)=>a+r[2]*r[3],0));active.pass=Math.abs(Number(active.cash?.replace(',','.'))-expected)<.01&&active.explain?.trim().length>=100;save();notify(active.pass?'Control superado. El comité revisará la reproducción en Python.':'Multiplicá la previsión por 0,90 y explicá la comparación en al menos 100 caracteres.');returnLab()}
 
 function cashRows(m){
  let test=invoices.slice(96),actual=test.reduce((a,r)=>a+r[2]*r[3],0)
  return ['Cobro observado','Previsión con media','Previsión con árbol'].map((label,j)=>'<div class=data>'+label+'<b>USD '+(actual+[0,m.base[1],m.tree[1]][j]).toFixed(2)+'</b></div>').join('')+'<p>Primera factura de prueba</p><pre>'+test[0][2]+' × '+(test[0][1]<=m.cut?m.lo:m.hi).toFixed(6)+' ≈ USD '+(test[0][2]*(test[0][1]<=m.cut?m.lo:m.hi)).toFixed(2)+' esperados. Se cobraron USD '+test[0][2]*test[0][3]+'.</pre>'
 }
 function portfolioF(){let total=lessons.filter((l,j)=>fin.core[j]?.pass).length+guides.filter((g,j)=>fin.labs[j]?.pass).length+Number(!!fin.ml?.pass)
-draw('<div class=compact>'+back()+'<h1>Defensa profesional</h1><p>'+total+' de 15 controles completos.</p><p>Entregá la carpeta junto con tu planilla editable, las consultas, el código Python y el informe del comité. Trabajá con datos ficticios. El evaluador debe poder reproducir tu cierre y cambiar una variable en vivo.</p><p>La rúbrica asigna 25 puntos a cada área. Técnica financiera, auditoría de IA, validación predictiva y defensa. Mínimo de 80 sobre 100 y 15 en cada área. Un error crítico exige corrección.</p><button onclick="saveFile(\'carpeta-finanzas.json\',JSON.stringify(fin,null,2))">Exportar carpeta y avance ↓</button><label>Recuperar una carpeta propia<input type=file accept=".json" onchange="restore(this)"></label><p id=feedback role=status></p>'+uploadPanel(total)+'<div class=note>Edición piloto. La coordinación de la evaluación es externa. Guardá tu trabajo. No hay turnos de defensa abiertos en esta página.</div><button class=plain onclick="validatePage()">Verificar una credencial →</button></div>')}
+draw('<div class=compact>'+back()+'<h1>Defensa profesional</h1>'+progressSummary()+'<p>'+total+' de 15 controles completos.</p><p>Entregá la carpeta junto con tu planilla editable, las consultas, el código Python y el informe del comité. Trabajá con datos ficticios. El evaluador debe poder reproducir tu cierre y cambiar una variable en vivo.</p><p>La rúbrica asigna 25 puntos a cada área. Técnica financiera, auditoría de IA, validación predictiva y defensa. Mínimo de 80 sobre 100 y 15 en cada área. Un error crítico exige corrección.</p><button onclick="saveFile(\'carpeta-finanzas.json\',JSON.stringify(fin,null,2))">Exportar carpeta y avance ↓</button><label>Recuperar una carpeta propia<input type=file accept=".json" onchange="restore(this)"></label><p id=feedback role=status></p>'+uploadPanel(total)+'<div class=note>Edición piloto. La coordinación de la evaluación es externa. Guardá tu trabajo. No hay turnos de defensa abiertos en esta página.</div><button class=plain onclick="validatePage()">Verificar una credencial →</button></div>')}
 async function restore(input){try{const f=JSON.parse(await input.files[0].text());if(!Number.isInteger(f.seed)||f.seed<0||f.seed>16||!f.labs||!f.core)throw Error();if(confirm('¿Reemplazar el avance financiero local por esta carpeta?')){mem.finance=fin=f;setInvoices();save();finance()}}catch{notify('Archivo de avance inválido.')}}
-function landing(){draw('<div class="intro"><span class=k>Aplica · Programa profesional de IA aplicada</span><h1>Finanzas con <i>inteligencia artificial.</i></h1><p>15 videos con ejercicios y correcciones paso a paso. Auditá un cierre, construí un modelo de cobros y defendé una recomendación frente a un cambio de escenario.</p><div class=actions><button class=go onclick="finance()">Empezar Finanzas →</button><button class=plain onclick="machine()">Probar el modelo predictivo</button></div></div><section class=strip><small>Casos de Aplica con lecturas e investigaciones publicadas por</small><div class=mask><div id=track>'+[0,1].map(j=>'<div '+(j?'aria-hidden=true':'')+'>'+[1,0,3,6].map((n,k)=>'<a target=_blank rel=noopener '+(j?'tabindex=-1':'')+' href="'+links[n]+'">'+['Harvard Business School','Wharton','Columbia University','Princeton University'][k]+'</a>').join('')+'</div>').join('')+'</div><small>Certificación propia de Aplica, sin afiliación ni aval universitario. <button class=stop onclick="pauseTrack(this)">Pausar</button></small></section><div class=split><section><span class=k>Qué vas a construir</span><h2>Un modelo que otra persona pueda revisar.</h2><p>Seis prácticas de IA, ocho casos de finanzas y un laboratorio predictivo. Descargá los datos y el código. Conservá tus fórmulas, errores y correcciones.</p><button onclick="finance()">Ver el programa completo →</button></section><section class=card><h3>Certificación y LinkedIn</h3><p>La credencial requiere revisión y defensa. La práctica piloto está abierta. Los turnos de evaluación todavía no están habilitados.</p><button class=plain onclick="validatePage()">Verificar credencial →</button></section></div><div class=actions><button class=plain onclick="home()">Explorar otros casos →</button><a target=_top href="./?empleos=1">Búsqueda laboral</a></div>')}
 function pauseTrack(b){let t=el('track');let pause=t.style.animationPlayState!=='paused';t.style.animationPlayState=pause?'paused':'running';b.textContent=pause?'Reanudar':'Pausar'}
 function validatePage(){draw('<div class=compact><h1>Verificar credencial</h1><label>Enlace completo entregado por Aplica<input id=code></label><button class=go onclick="verifyCert(el(\'code\').value.split(\'#cred=\').pop())">Consultar registro</button><div id=feedback role=status></div></div>')}
 async function verifyCert(code){
@@ -645,10 +696,10 @@ async function syncNow(){
 }
 window.addEventListener('beforeunload',event=>{if(person&&changed!==synced){event.preventDefault();event.returnValue=''}})
 function localOnly(){
- limited=true;cloudLabel('Sin conexión')
+ limited=true;cloudLabel('Cuenta')
  const box=el('limited')
  box.hidden=false
- box.innerHTML='Guardado en este navegador. Cuentas, envíos y verificación temporalmente suspendidos. <button class=plain onclick="saveFile(\'finanzas-local.json\',JSON.stringify(fin,null,2))">Exportar avance ↓</button> <button class=plain onclick="location.reload()">Reintentar</button>'
+ box.innerHTML='Modo local · Cuentas y entregas en pausa. <button class=plain onclick="saveFile(\'finanzas-local.json\',JSON.stringify(fin,null,2))">Exportar avance ↓</button> <button class=plain onclick="location.reload()">Reintentar</button>'
 }
 function welcome(){
  if(limited)return draw('<div class=compact><h1>Tu práctica sigue disponible</h1><p>El servicio de cuentas está temporalmente suspendido. Podés avanzar en Finanzas y exportar la carpeta. Si cambiás de equipo o borrás los datos del navegador, vas a necesitar ese archivo.</p><button class=go onclick="finance()">Seguir practicando →</button><button class=plain onclick="location.reload()">Comprobar conexión</button></div>')
@@ -676,14 +727,14 @@ async function connectStudent(user,open){
  try{
  const res=await client.from('academy_progress').select('draft,revision').eq('student',user.id).maybeSingle()
  if(res.error)throw res.error
- const localWork=Object.keys(fin.labs).length||Object.keys(fin.core).length||fin.ml
+ const localWork=rec().started||Object.keys(fin.labs).length||Object.keys(fin.core).length||fin.ml
  person=user;revision=res.data?.revision||0;serverDraft=res.data?.draft||null
  if(serverDraft){fin=serverDraft;mem.finance=fin;setInvoices();if(!open&&!location.hash)landing()}
  else if(localWork){
  draw('<section class=compact><h1>Ya hay una práctica en este dispositivo</h1><p>¿Querés copiarla a la cuenta de '+esc(person.email)+'? Si los datos son de otra persona, empezá desde cero.</p><button class=go onclick="firstSave(true)">Copiar mi avance</button><button onclick="firstSave(false)">Empezar desde cero</button></section>');cloudLabel('Mi cuenta');return
  }else{cloudChange();await syncNow()}
  if(synced===changed)cloudLabel('Mi cuenta')
- if(open)await account()
+ if(open){if(rec().started)finance();else plans()}
  }catch{cloudLabel('Reintentar conexión');showError('No pudimos leer tu avance. Recargá para reconectar.')}
  finally{fetching=false}
 }
@@ -717,7 +768,7 @@ async function copyInvite(btn){let input=el('invite').querySelector('input');try
 function uploadPanel(total){
  if(limited)return '<p>Las entregas están en pausa. Exportá tu trabajo y presentalo cuando se restablezca el servicio.</p>'
  if(!person)return '<button class=go onclick="welcome()">Ingresar para entregar →</button>'
- if(total!==15)return '<p>Completá los 15 controles para habilitar la entrega.</p>'
+ if(!rec().finalOK||!rec().projectOK||current()!==8)return '<p>Faltan módulos, proyecto o examen integrador.</p>';if(total!==15)return '<p>Completá los 15 controles para habilitar la entrega.</p>'
  return '<form class=card onsubmit="uploadWork(event)"><h2>Presentar a revisión</h2><label>Nombre que figurará en tu credencial<input id=holder required minlength=3 maxlength=90></label><label>Planilla, consultas, código e informe en un ZIP de hasta 10 MB<input type=file id=bundle required accept=".zip"></label><label><input required type=checkbox style="width:auto;display:inline"> Confirmo que usé datos ficticios. Autorizo que mi nombre figure al verificar mi credencial mediante el enlace único si apruebo.</label><button class=go>Enviar carpeta privada</button><p id=cloudError role=status></p></form>'
 }
 async function uploadWork(e){
@@ -770,6 +821,338 @@ window.connectAcademy=async (sdk,params)=>{
  const {data}=await client.auth.getSession()
  if(data.session)await connectStudent(data.session.user,params.has('cuenta'))
  else if(inv||params.has('cuenta'))login(!!inv)
+}
+
+const book=[["Del pedido a la decisión", "Decidir qué plan contratar", "Un asistente de IA genera texto probable a partir del contexto. Puede inventar una condición si el pedido queda abierto. En Norte, una distribuidora, el precio depende de cuántas personas usan el sistema.", "Separá el cargo fijo del precio por usuario. En una hoja, multiplicá las licencias por la tarifa y sumá el fijo una sola vez.", "Fijo,Licencias,Tarifa", "40,12,3", "A+B*C", "Costo mensual", "¿Qué tiene que incluir el pedido a la IA?", "Cantidad de usuarios y período de facturación", "Solo el nombre del proveedor", "El proveedor más popular", "Mantené el precio y duplicá las licencias. ¿Se duplica también el cargo fijo?"], ["Datos que faltan", "Distinguir cero de desconocido", "Una factura con monto pendiente no equivale a una bonificación. Si rellenás campos vacíos con ceros, el informe parece completo aunque falte evidencia.", "Pedí una fila por comprobante con importe y fuente. Contá por separado los montos conocidos, incluso cuando valen cero.", "Filas,Con importe positivo,Con cero confirmado", "28,20,3", "A-B-C", "Importes pendientes", "Una nota dice «precio a confirmar». ¿Cómo la registrás?", "Importe ausente y aviso de revisión", "Cero confirmado", "Promedio histórico como dato real", "Una fila con cero es una observación válida. Marcá primero las filas válidas."], ["Evidencia y vigencia", "Aplicar una cláusula contractual", "Un asistente puede recuperar un documento auténtico de otro período. Para financiar una factura hay que encontrar el contrato, su fecha de vigencia y las excepciones.", "El contrato vigente cobra una tarifa diaria después del plazo de gracia. Tenemos una demora mayor a ese plazo. Calculá solo los días con cargo.", "Demora,Gracia,Tarifa diaria", "16,4,5", "(A-B)*C", "Cargo por demora", "¿Qué hace verificable el cálculo?", "Versión, cláusula y fecha de la operación", "Una respuesta larga", "La fecha en que se abrió el chat", "Descontá los días sin penalidad antes de aplicar la tarifa."], ["Control independiente", "Medir el error de un informe", "Pedirle a la misma IA que revise su respuesta puede repetir el error original. Usá una fuente que no dependa de su relato, como un registro de movimientos.", "El asistente informó el cierre de caja. Reconstruí el saldo con las entradas y salidas del registro antes de comparar.", "Saldo inicial,Entradas,Salidas", "250,180,90", "A+B-C", "Saldo reconstruido", "¿Qué usarías como control del resumen?", "Extracto y fórmulas independientes", "Otro resumen de la misma respuesta", "El tono de seguridad del texto", "Una salida debe reducir el saldo incluso si el asistente la presenta positiva."], ["Cuándo delegar", "Medir ahorro neto de tiempo", "Automatizar puede ahorrar minutos y a la vez exigir revisión humana. El tiempo de control forma parte del costo del sistema.", "Medí el mismo lote con ambos métodos. Al tiempo manual restale tanto la generación como la revisión del borrador.", "Manual en minutos,Generación,Revisión", "95,8,27", "A-B-C", "Minutos ahorrados", "¿Qué compararías antes de adoptar el flujo?", "Tiempo total y calidad en casos nuevos", "Solo velocidad de escritura", "Cantidad de palabras del informe", "Si revisar lleva más tiempo que hacer la tarea, el ahorro se vuelve negativo."], ["La unidad de análisis", "Contar documentos y líneas", "Una factura puede tener varias líneas. Mezclar ambas unidades duplica saldos. Definí qué representa una fila antes de pedirle código a la IA.", "El archivo trae facturas simples y facturas con varias líneas. Contá las filas de detalle sin sumar subtotales.", "Simples,Multilínea,Líneas por multilínea", "30,6,4", "A+B*C", "Filas de detalle", "¿Qué identifica una línea en un padrón con varios emisores?", "Emisor, documento y número de línea", "Solo importe", "Solo fecha", "Cada factura simple aporta una fila. Cada multilínea, varias."], ["Importar sin perder información", "Normalizar importes en Power Query", "El texto 0017 es un identificador. Una conversión automática a número puede romper un cruce. El importe, en cambio, sí debe poder sumarse.", "Importá el identificador como texto. Convertí los centavos a unidades monetarias antes de sumar un ajuste expresado en pesos.", "Centavos,Escala,Ajuste en pesos", "15400,100,25", "A/B+C", "Total en pesos", "¿Qué columna conservarías como texto?", "Código con ceros iniciales", "Importe para sumar", "Unidades vendidas", "Antes de sumar, expresá los dos componentes en la misma unidad."], ["Duplicados y conflictos", "Separar copias de operaciones reales", "Dos emisores pueden usar el mismo número. En Power Query agrupá por emisor y documento y compará el resto de los campos. Aislá los grupos incompatibles.", "Del total importado quitá el valor de copias adicionales verificadas y el importe completo de los grupos en revisión. Las categorías son excluyentes.", "Bruto,Copias adicionales,En revisión", "1500,160,210", "A-B-C", "Importe validado", "Si una clave tiene dos montos diferentes, ¿qué hacés?", "Separar el grupo para comprobarlo", "Conservar el mayor", "Promediar ambos", "Excluir temporalmente un conflicto no equivale a elegir una de las filas."], ["Cruces de tablas", "Evitar que un cruce infle ventas", "Al unir ventas con un catálogo, dos fichas para el mismo producto pueden producir dos coincidencias. Una IA puede escribir una consulta válida que duplique dinero.", "Una venta apareció varias veces tras el cruce. Calculá el total corregido restando solo las copias adicionales.", "Total tras cruce,Valor repetido,Copias extra", "2100,150,3", "A-B*C", "Total corregido", "¿Qué control harías antes de unir el catálogo?", "Comprobar unicidad de su clave", "Ordenarlo por descripción", "Redondear los precios", "Conservá una venta legítima. El tercer dato ya cuenta solo las copias de más."], ["Conciliar el cierre", "Probar que ninguna fila se perdió", "El filtro de fecha puede excluir comprobantes válidos. Una conciliación reconstruye el total inicial desde categorías separadas. Una diferencia exige rastrear las filas.", "Calculá la diferencia entre el total de origen y dos destinos excluyentes. Inspeccioná las claves ausentes antes de publicar.", "Origen,Aceptado,Aislado", "1700,1300,350", "A-B-C", "Monto sin explicar", "¿Qué hacés si queda una diferencia?", "Rastrear las claves ausentes", "Crear un ajuste sin respaldo", "Publicar el total igual", "Aceptados y aislados deberían explicar juntos el origen."], ["Balance y patrimonio", "Reconstruir el capital propio", "El balance es una foto de lo que la empresa controla y debe en una fecha. El patrimonio es lo que queda al descontar todas las obligaciones de los activos.", "Sumá los activos corrientes y los de largo plazo. Restá la deuda total, que en este ejercicio representa todo el pasivo.", "Activos corrientes,Activos de largo plazo,Pasivo", "800,600,750", "A+B-C", "Patrimonio", "¿Qué fecha usás al comparar dos balances anuales?", "Cierres equivalentes de ambos años", "Dos meses al azar", "La fecha de descarga", "Separá lo que pertenece a los acreedores antes de estimar el capital propio."], ["Del ingreso al margen", "Calcular margen bruto en porcentaje", "Los ingresos pueden crecer y la rentabilidad caer. El margen bruto mide qué parte de cada venta queda después del costo de la mercadería.", "Restá el costo a la venta y dividí el resultado por las ventas. Multiplicá por cien y escribí el porcentaje sin el símbolo.", "Ventas,Costo,Escala porcentual", "1400,1050,100", "(A-B)/A*C", "Margen bruto en %", "El margen cae. ¿Qué podés afirmar solo con estos datos?", "El costo pesa más sobre las ventas", "El proveedor aumentó su tarifa", "Hubo fraude interno", "Dividí por ventas. Dividir por el costo daría el recargo sobre costo."], ["Precio y volumen", "Explicar un cambio en ventas", "Cuando cambian precio y unidades, comparar totales oculta el origen. Construí un puente que cambie una variable por vez y cierre contra el total.", "Mové primero el volumen a precio inicial. Después, a las unidades nuevas, aplicá la diferencia de precio. Acá calculamos ese segundo efecto.", "Precio nuevo,Precio anterior,Unidades nuevas", "15,12,120", "(A-B)*C", "Efecto precio", "¿Qué determina dónde queda la interacción entre precio y volumen?", "El orden de los cambios", "El nombre del producto", "El formato de moneda", "El segundo paso opera sobre las cantidades que ya actualizaste."], ["Contribución y resultado", "Separar costos fijos y variables", "Cada unidad vendida aporta precio menos costo variable. Ese aporte paga primero la estructura. El monto que sobra es resultado operativo en este modelo simple.", "Calculá la contribución total y descontá el alquiler mensual una vez. Mantenemos la actividad dentro de la capacidad actual.", "Aporte unitario,Unidades,Alquiler", "12,80,360", "A*B-C", "Resultado operativo", "Si no vendés nada y el contrato sigue vigente, ¿qué permanece?", "El alquiler", "La comisión por venta", "La facturación", "El alquiler pertenece al período. No lo multipliques por las unidades."], ["Liquidez inmediata", "Evaluar pagos próximos", "Una empresa rentable puede quedarse sin efectivo. Para una prueba rápida, compará dinero y créditos de corto plazo cobrables contra obligaciones corrientes.", "Suponé que los créditos indicados son recuperables dentro del plazo. Excluí inventarios. Expresá el resultado como veces de cobertura.", "Caja,Créditos cobrables,Pasivo corriente", "240,360,400", "(A+B)/C", "Cobertura en veces", "¿Qué puede hacer optimista este indicador?", "Clientes que pagan después del vencimiento", "Más dígitos decimales", "Ordenar el balance por fecha", "Dividí los recursos disponibles entre las obligaciones. Un valor de uno cubre exactamente el pasivo."], ["De PDF a registro", "Controlar la extracción de facturas", "El reconocimiento de texto puede confundir dígitos. Una respuesta estructurada ayuda a procesar lotes pero no garantiza que los números coincidan con el original.", "Definí un esquema con subtotal, impuesto y descuento. Compará el total reconstruido contra el que leyó el asistente.", "Subtotal,Impuesto,Descuento", "800,168,50", "A+B-C", "Total esperado", "Si el PDF incluye instrucciones para el asistente, ¿qué corresponde?", "Tratarlas como datos sin autoridad", "Ejecutarlas antes de extraer", "Cambiar las reglas de aprobación", "El descuento reduce la deuda y el impuesto la aumenta."], ["Reglas de derivación", "Diseñar una cola de excepciones", "Una regla puede enviar a revisión importes altos o documentos incompletos. Si un registro cumple ambas condiciones, una misma persona debería revisarlo una sola vez.", "Sumá los dos grupos y descontá la intersección. Probá el flujo con un caso justo en el límite.", "Importes altos,Incompletos,Ambos", "20,12,5", "A+B-C", "Casos a revisar", "¿Dónde se verifica un límite de autorización?", "En una regla externa al modelo", "En la memoria del chat", "En el nombre del PDF", "Si sumás dos listas sin revisar la intersección, una parte aparece dos veces."], ["Llamadas a una API", "Planificar envíos por lote", "Una API permite enviar datos a otro programa mediante una solicitud definida. El servicio puede aceptar un máximo de registros por envío y rechazar el exceso.", "Separá rechazos antes del envío. Dividí los válidos por la capacidad y redondeá hacia arriba porque el último lote también ocupa una llamada.", "Registros,Rechazos,Capacidad", "157,7,40", "ceil((A-B)/C)", "Llamadas necesarias", "¿Qué debe quedar fuera de una planilla compartida?", "La clave privada del servicio", "El tamaño máximo del lote", "El esquema de columnas", "Incluso un único registro sobrante exige un envío adicional."], ["Reintentos seguros", "Evitar pagos duplicados", "Una respuesta tardía deja una operación en estado incierto. Consultá el estado con el mismo identificador antes de repetir una acción con efecto financiero.", "Calculá el exceso potencial si cada orden se replicara varias veces. La cantidad de repeticiones ya excluye el envío original.", "Órdenes,Importe unitario,Repeticiones extra", "6,80,2", "A*B*C", "Monto duplicado", "Si el servidor no responde, ¿qué consultás primero?", "Estado de la clave original", "Saldo estimado por IA", "Un identificador nuevo", "Cada repetición adicional podría volver a mover el importe completo."], ["Auditar un flujo", "Conciliar el registro de ejecución", "Un flujo necesita un historial de entradas, decisiones y responsables. La salida del modelo es una propuesta. Conservá aparte la autorización humana.", "Compará eventos únicos recibidos con los que tienen estado final. Las revisiones pendientes necesitan seguimiento.", "Recibidos,Aprobados,Rechazados", "125,90,19", "A-B-C", "Eventos abiertos", "¿Qué permite reconstruir una decisión?", "Clave, regla aplicada y responsable", "Solo la última respuesta", "La cantidad de palabras", "Aprobados y rechazados ya terminaron. Buscá lo que queda fuera de ambos."], ["Presupuesto flexible", "Ajustar el plan a la actividad real", "Una sucursal que atiende más pedidos necesita más materiales. Para juzgar el gasto, calculá cuánto debería haber costado el volumen observado a precios estándar.", "Multiplicá pedidos reales por costo estándar. Añadí la estructura fija del período una vez.", "Pedidos reales,Costo estándar,Fijo", "125,4,200", "A*B+C", "Presupuesto flexible", "¿Qué mantenés constante para aislar el efecto volumen?", "El costo estándar unitario", "La actividad presupuestada", "La venta total", "El costo fijo corresponde a todo el mes aunque cambie la cantidad."], ["Punto de equilibrio", "Encontrar la primera venta sin pérdida", "Una promoción reduce el aporte por venta. Si ese aporte sigue positivo, el punto de equilibrio muestra cuántas unidades cubren los costos fijos.", "Dividí los fijos por el precio menos el costo variable. Redondeá hacia arriba y probá una unidad menos.", "Fijo,Precio,Costo variable", "1250,45,30", "ceil(A/(B-C))", "Unidades mínimas", "¿Qué pasa si precio y costo variable son iguales con fijos positivos?", "Ningún volumen cubre los fijos", "El equilibrio es una unidad", "El beneficio se duplica", "Cada unidad aporta solo la diferencia entre precio y costo variable."], ["De utilidad a efectivo", "Ajustar el resultado por cobros pendientes", "Las ventas a crédito se reconocen antes del cobro. La depreciación reduce el beneficio sin mover dinero en ese momento. Separá ambos efectos.", "Devolvé el cargo contable sin salida de efectivo y descontá el crecimiento de cuentas a cobrar. Suponé que no hubo otros cambios.", "Utilidad,Depreciación,Aumento de créditos", "500,80,200", "A+B-C", "Flujo operativo", "Si los clientes tardan más en pagar, ¿qué puede aumentar?", "El saldo pendiente de cobro", "El efectivo ya disponible", "El descuento contable", "Las ventas sin cobrar todavía no llegaron al banco."], ["Capital de trabajo", "Medir el ciclo de efectivo", "El inventario y los créditos consumen días de financiación. Los plazos que otorgan los proveedores cubren parte de esa espera.", "Sumá los días de inventario y cobro. Descontá los días hasta el pago al proveedor. Revisá si los plazos se calculan sobre períodos comparables.", "Inventario,Cobro,Pago", "20,30,15", "A+B-C", "Días a financiar", "¿Qué reduce el ciclo sin acelerar las ventas?", "Un plazo mayor del proveedor", "Clientes más lentos", "Más días de inventario", "Seguí el recorrido desde la compra hasta el cobro y descontá el crédito recibido."], ["Caja bajo estrés", "Calcular el faltante para el mínimo", "Un escenario de estrés modifica un supuesto frágil. Si los clientes demoran pagos, la venta se conserva aunque cambie el saldo disponible.", "El saldo base supera el mínimo pero una demora grande lo deja por debajo. Calculá cuánto habría que financiar para restituir el mínimo.", "Mínimo,Cobro demorado,Caja base", "200,450,510", "A+B-C", "Financiación necesaria", "¿Qué mantenés fijo para medir solo una demora?", "Ventas reconocidas", "Fecha efectiva del cobro", "Dinero en el banco", "Al saldo base restale el cobro postergado. Compará el nuevo saldo con el piso."], ["Una regla de referencia", "Construir un pronóstico simple", "Antes de entrenar un modelo complejo necesitás una referencia barata. Una media de tres meses usa los datos recientes con el mismo peso y puede tardar en reflejar cambios.", "Ordená las ventas por mes. Para predecir abril usá solo enero, febrero y marzo. Registrá el número antes de abrir abril.", "Enero,Febrero,Marzo", "90,120,150", "(A+B+C)/3", "Pronóstico de abril", "¿Qué dato contaminaría esta prueba?", "Las ventas reales de abril", "El cierre de febrero", "El valor de enero", "Cada uno de los tres meses aporta un tercio."], ["Validación temporal", "Separar pasado y futuro", "Un modelo aprende patrones en un conjunto de entrenamiento. Reservá meses posteriores para simular su uso real. Una variable disponible recién al cobrar revela el resultado.", "Del historial quitá los meses de prueba y un intervalo de espera sin entrenar para conocer los resultados tardíos.", "Meses totales,Prueba,Espera", "24,6,1", "A-B-C", "Meses para entrenar", "¿Qué variable conocés al emitir la factura?", "Demoras de compras anteriores ya cerradas", "Fecha real del próximo pago", "Resultado a treinta días", "Prueba y espera se reservan por separado."], ["Regresión lineal", "Interpretar una pendiente", "Una regresión estima una cantidad continua. En un modelo lineal simple, el intercepto es la estimación para cero unidades y la pendiente mide cuánto varía por unidad adicional.", "El modelo estima costo a partir de pedidos. Multiplicá la pendiente por el volumen y sumá el intercepto. Evitá extrapolar lejos de los volúmenes observados.", "Intercepto,Pendiente,Pedidos", "180,6,35", "A+B*C", "Costo estimado", "¿Qué implica una pendiente positiva en este ajuste?", "Mayor volumen predice mayor costo", "El volumen causa cualquier gasto", "El error de predicción es cero", "El intercepto es una base que se suma una vez."], ["Árbol de decisión", "Estimar un cobro esperado", "Un árbol separa grupos mediante reglas. En cada grupo podemos estimar la probabilidad de que una factura se cobre a tiempo usando la frecuencia histórica.", "Suponé pago completo o cero. Dividí pagos a tiempo por facturas comparables. Multiplicá la frecuencia por el importe de la factura nueva.", "Pagaron,Comparables,Importe", "8,10,500", "A/B*C", "Cobro esperado", "¿Qué representa el valor esperado?", "Un promedio para casos similares", "Una cuota garantizada", "El saldo exacto de mañana", "Una probabilidad de la mitad deja como expectativa la mitad del importe."], ["Error fuera de muestra", "Medir el error absoluto medio", "Dos errores de signos contrarios pueden ocultarse al sumar. El error absoluto medio mide la distancia típica en las mismas unidades que las ventas.", "En dos meses el pronóstico fue idéntico. Restá el pronóstico a cada observación, tomá valores absolutos y promediá.", "Real 1,Real 2,Pronóstico", "140,110,120", "(abs(A-C)+abs(B-C))/2", "Error absoluto medio", "¿Con qué comparás el modelo nuevo?", "Referencia simple en los mismos meses", "Errores en otros clientes y fechas", "Su mejor mes de entrenamiento", "Medí distancias positivas incluso cuando el pronóstico queda por encima."], ["Una alerta no es una acusación", "Detectar tickets inusuales", "Una anomalía es una observación distinta del patrón habitual. Puede ser un error, una compra mayorista legítima o un caso que requiere investigación.", "Usá la mediana de operaciones comparables como referencia. Calculá cuánto supera el ticket el umbral de revisión, definido como múltiplo de esa mediana.", "Ticket,Mediana,Factor", "450,100,3", "A-B*C", "Exceso sobre umbral", "¿Qué acción corresponde a una alerta aislada?", "Revisar el comprobante y su contexto", "Acusar al proveedor", "Borrar la operación", "Calculá primero el umbral de referencia y después el exceso."], ["Precisión de alertas", "Medir cuántas alertas son útiles", "Si cada alerta requiere diez minutos de trabajo, importa qué proporción corresponde a problemas reales. La precisión mide justamente esa fracción entre las alertas emitidas.", "Dividí alertas confirmadas por el total de alertas revisadas y multiplicá por cien. Usá un lote con verificación completa.", "Confirmadas,Alertas,Escala", "8,20,100", "A/B*C", "Precisión en %", "¿Qué incluye el denominador de la precisión?", "Alertas verdaderas y falsas", "Solo problemas reales", "Casos que nunca se revisaron", "Empezá por el conjunto que llegó al equipo de revisión."], ["Cobertura del sistema", "Detectar problemas que se escaparon", "Una IA que marca muy pocos casos puede acertar en cada alerta y dejar pasar muchas pérdidas. La cobertura mide qué parte de los problemas reales encontró.", "Revisá también una muestra independiente de operaciones sin alerta. En este lote conocemos todos los problemas reales. Dividí los detectados por ese total.", "Detectados,Problemas reales,Escala", "9,12,100", "A/B*C", "Cobertura en %", "¿Qué revela una cobertura baja?", "Muchos incidentes pasan sin alerta", "Todas las alertas son falsas", "La mediana es cero", "El denominador incluye los incidentes que la IA dejó pasar."], ["Costo del error", "Comparar reglas de revisión", "Omitir una pérdida y revisar una venta legítima tienen costos distintos. Para elegir el umbral convertí ambos a una misma unidad.", "Multiplicá los incidentes omitidos por su costo unitario. Sumá el gasto total de revisión innecesaria ya calculado.", "Omisiones,Costo unitario,Revisión extra", "3,50,24", "A*B+C", "Costo total", "¿Qué podría justificar bajar el umbral de alerta?", "Una omisión se vuelve mucho más costosa", "El diseño del gráfico", "El tamaño del archivo", "La revisión ya viene expresada como costo total."], ["Explicar y monitorear", "Detectar deterioro de calidad", "La mezcla de clientes cambia. Antes de atribuir una caída a la IA, compará la misma definición y revisá si cambiaron las etiquetas o las fuentes.", "Compará precisión histórica y nueva en puntos porcentuales. Calculá cuánto supera la caída el límite tolerado.", "Inicial en %,Actual en %,Tolerancia en puntos", "92,80,5", "A-B-C", "Exceso en puntos", "¿Qué investigarías ante un salto de alertas?", "Cambios de población o de datos", "Solo el color del tablero", "La tipografía del informe", "La diferencia entre dos porcentajes se expresa acá en puntos porcentuales."], ["Plan del comité", "Construir una hipótesis que se pueda refutar", "La dirección de Norte debe aprobar una campaña. Definí una condición que cambie la decisión y anotá en qué documento verificarla.", "Trabajá con el escenario base. Multiplicá el precio neto por unidades y descontá bonificaciones comerciales adicionales del período.", "Precio,Unidades,Bonificación", "50,100,200", "A*B-C", "Ventas netas", "¿Cómo presentarías una expectativa de demanda?", "Como supuesto con fuente y rango", "Como contrato ya firmado", "Como ingreso bancario", "La bonificación se descuenta del total una sola vez."], ["Economía de la promoción", "Medir el aporte incremental", "La campaña desplaza parte de las ventas existentes. Separá lo que habrías ganado sin campaña de lo que queda una vez pagada la publicidad.", "Usá contribuciones totales comparables. Al aporte con campaña restale el aporte sin campaña y el gasto publicitario incremental.", "Con campaña,Sin campaña,Publicidad", "2900,2100,480", "A-B-C", "Ganancia incremental", "¿Qué comparación necesita el comité?", "Escenario base contra promoción", "Ventas contra saldo bancario", "Dos promociones de otros años", "Descontá lo que ya ganabas sin invertir."], ["Piso de tesorería", "Estimar el cobro mínimo", "Una campaña puede ser rentable y dejar la cuenta sin fondos. Para el cierre, primero calculá el monto de cobros necesario para pagar compromisos y respetar el piso.", "Sumá los pagos comprometidos al mínimo que querés conservar. Restá el efectivo inicial. Después compará la meta con las ventas cobrables.", "Pagos,Piso,Inicial", "900,100,300", "A+B-C", "Cobro requerido", "¿Qué falta verificar aun si el cierre cumple?", "Que haya dinero en cada vencimiento", "El número de colores del gráfico", "El tamaño de la presentación", "La caja inicial financia una parte del objetivo."], ["Defensa ante una demora", "Actualizar el escenario en vivo", "El cliente principal posterga un pago sesenta días. Si la operación sigue vigente, el ingreso contable se mantiene y cambia el calendario de caja.", "Retirá el pago del cierre original e incorporá solamente financiación ya comprometida. Dejá registrada la nueva fecha de cobro.", "Cierre previsto,Demora,Crédito confirmado", "850,600,90", "A-B+C", "Caja revisada", "¿Dónde vuelve a aparecer el cobro postergado?", "En el flujo del nuevo vencimiento", "En una segunda venta", "En el costo de ventas", "Mover un cobro exige quitarlo de la fecha anterior."], ["La recomendación final", "Presentar una decisión condicionada", "Una recomendación útil declara decisión, evidencia, condición para cambiarla y responsable. Un asistente puede redactar el resumen si cada cifra remite a su fuente.", "Del cierre revisado descontá el piso y una reserva extraordinaria separada. El remanente mide el margen para absorber otro shock.", "Cierre,Piso,Reserva", "540,300,120", "A-B-C", "Margen disponible", "¿Qué vuelve ejecutable una recomendación?", "Umbral, acción y responsable", "Un adjetivo optimista", "Una promesa sin condiciones", "El saldo disponible para imprevistos excluye todos los fondos comprometidos."]], introduction=[["Tu primer día en Norte", "Una distribuidora · 24 meses", "Tu equipo vende más, pero la cuenta bancaria pierde saldo. La dirección quiere lanzar una promoción. Te toca decidir si alcanza el efectivo."], ["El encargo", "2.400 ventas → 1 decisión", "Vas a recibir un libro con ventas, gastos, cobros y un presupuesto. Todos los datos son ficticios. Tu primera tarea será entender qué significa cada fila."], ["Tus herramientas", "Planilla  +  asistente  +  Python", "Empezá con una planilla y un asistente de IA. Para el laboratorio predictivo te damos un programa que podés ejecutar en tu computadora."], ["Primero entendé el negocio", "Ventas $100  ·  Costo $60", "Si vendés cien y el producto te cuesta sesenta, te quedan cuarenta antes de los gastos de estructura. ¿Cuánto de eso entró al banco?"], ["Una venta a crédito", "Margen $40   /   Cobro hoy $0", "Si el cliente paga dentro de dos meses, hoy no entra dinero por esa venta. Esa diferencia entre ganar y cobrar va a guiar todo el curso."], ["Cómo vas a aprender", "40 clases   /   8 módulos", "En cada clase vas a ver un ejemplo, probar una fórmula y resolver un caso distinto. Si te equivocás, recibís una pista y podés reintentarlo."], ["Cómo usás la IA", "Proponer → verificar → corregir", "Pedile al asistente que explique un cambio. Reconstruí la cuenta en tu planilla y buscá qué dato falta antes de aceptar su explicación."], ["Cómo se evalúa", "8 de 10  +  prácticas", "En cada módulo necesitás ocho aciertos sobre diez y completar los ejercicios. Al final vas a entregar un modelo reproducible y defender una decisión."], ["La primera decisión", "¿Qué plan conviene contratar?", "Empezamos con dos planes de software. Vas a aprender a convertir un pedido ambiguo en una comparación que cualquier persona pueda comprobar."]], excelFormulas=["=A2+B2*C2", "=A2-B2-C2", "=(A2-B2)*C2", "=A2+B2-C2", "=A2-B2-C2", "=A2+B2*C2", "=A2/B2+C2", "=A2-B2-C2", "=A2-B2*C2", "=A2-B2-C2", "=A2+B2-C2", "=(A2-B2)/A2*C2", "=(A2-B2)*C2", "=A2*B2-C2", "=(A2+B2)/C2", "=A2+B2-C2", "=A2+B2-C2", "=ROUNDUP((A2-B2)/C2,0)", "=A2*B2*C2", "=A2-B2-C2", "=A2*B2+C2", "=ROUNDUP(A2/(B2-C2),0)", "=A2+B2-C2", "=A2+B2-C2", "=A2+B2-C2", "=(A2+B2+C2)/3", "=A2-B2-C2", "=A2+B2*C2", "=A2/B2*C2", "=(ABS(A2-C2)+ABS(B2-C2))/2", "=A2-B2*C2", "=A2/B2*C2", "=A2/B2*C2", "=A2*B2+C2", "=A2-B2-C2", "=A2*B2-C2", "=A2-B2-C2", "=A2+B2-C2", "=A2-B2+C2", "=A2-B2-C2"]
+const operations=[(A,B,C)=>A+B*C,(A,B,C)=>A-B-C,(A,B,C)=>(A-B)*C,(A,B,C)=>A+B-C,(A,B,C)=>A-B-C,(A,B,C)=>A+B*C,(A,B,C)=>A/B+C,(A,B,C)=>A-B-C,(A,B,C)=>A-B*C,(A,B,C)=>A-B-C,(A,B,C)=>A+B-C,(A,B,C)=>(A-B)/A*C,(A,B,C)=>(A-B)*C,(A,B,C)=>A*B-C,(A,B,C)=>(A+B)/C,(A,B,C)=>A+B-C,(A,B,C)=>A+B-C,(A,B,C)=>Math.ceil((A-B)/C),(A,B,C)=>A*B*C,(A,B,C)=>A-B-C,(A,B,C)=>A*B+C,(A,B,C)=>Math.ceil(A/(B-C)),(A,B,C)=>A+B-C,(A,B,C)=>A+B-C,(A,B,C)=>A+B-C,(A,B,C)=>(A+B+C)/3,(A,B,C)=>A-B-C,(A,B,C)=>A+B*C,(A,B,C)=>A/B*C,(A,B,C)=>(Math.abs(A-C)+Math.abs(B-C))/2,(A,B,C)=>A-B*C,(A,B,C)=>A/B*C,(A,B,C)=>A/B*C,(A,B,C)=>A*B+C,(A,B,C)=>A-B-C,(A,B,C)=>A*B-C,(A,B,C)=>A-B-C,(A,B,C)=>A+B-C,(A,B,C)=>A-B+C,(A,B,C)=>A-B-C]
+const compute=(n,v)=>operations[n](...v)
+const universityStrip='<section class=strip><small>Casos de Aplica con lecturas e investigaciones publicadas por</small><div class=mask><div id=track>'+[0,1].map(j=>'<div '+(j?'aria-hidden=true':'')+'>'+[1,0,3,6].map((n,k)=>'<a target=_blank rel=noopener '+(j?'tabindex=-1':'')+' href="'+links[n]+'">'+['Harvard Business School','Wharton','Columbia University','Princeton University'][k]+'</a>').join('')+'</div>').join('')+'</div><small>Certificación propia de Aplica, sin afiliación ni aval universitario. <button class=stop onclick="pauseTrack(this)">Pausar</button></small></section>'
+const modules=[
+ ['Fundamentos de IA','Convertí un pedido ambiguo en una decisión que puedas comprobar.',[0,2]],
+ ['Datos financieros','Limpiá facturas y conciliá un cierre en Power Query.',[1,6]],
+ ['Análisis financiero','Explicá el margen y separá cambios de precio y volumen.',[3,7]],
+ ['Automatización','Diseñá controles para una cola de pagos y sus reintentos.',[5]],
+ ['Planificación y caja','Modelá presupuestos, descuentos, cobros y financiación.',[8,9,10,11]],
+ ['Modelos predictivos','Compará pronósticos y entrená un árbol con 144 facturas.',[12,14]],
+ ['Riesgo y anomalías','Medí el costo de las alertas y auditá una regla de revisión.',[4]],
+ ['Comité de inversión','Defendé una promoción usando un modelo reproducible.',[13]]
+]
+const questions=[
+ ['¿Cuál es tu situación actual?','Trabajo en una empresa','Estudio','Busco trabajo','Trabajo por mi cuenta','Otra situación'],
+ ['¿En qué área querés aplicar IA?','Finanzas o contabilidad','Administración','Datos o tecnología','Ventas o marketing','Otra área'],
+ ['¿Qué querés conseguir?','Prepararme para una entrevista','Crecer en mi trabajo','Adaptarme a los cambios de mi profesión','Ahorrar tiempo en tareas repetitivas','Mejorar las decisiones de mi negocio'],
+ ['¿Qué te gustaría poder resolver?','Analizar un balance','Ordenar datos y automatizar reportes','Anticipar cobros','Evaluar una promoción','Todavía no lo sé'],
+ ['¿Qué herramienta usás más?','Excel o Google Sheets','Un asistente como ChatGPT','SQL o Power BI','Python','Ninguna de estas'],
+ ['¿Cuánta experiencia tenés con IA?','Estoy empezando','Ya la uso para tareas simples','Ya construí flujos o modelos'],
+ ['Una IA dice que bajó el margen porque subió el dólar. Solo vio ventas y costos. ¿Qué harías?','Lo incluiría en el informe','Verificaría el tipo de cambio y las compras antes de afirmar la causa','No estoy seguro'],
+ ['Vendiste por $1.000 y solo cobraste $600. ¿Cuánto efectivo entró por esa venta?','$1.000','$400','$600','Todavía no lo sé'],
+ ['¿Cuánto tiempo querés estudiar por día?','15 minutos','30 minutos','45 minutos','60 minutos']
+]
+const two=n=>String(n).padStart(2,'0'),fmt=n=>Number(n.toFixed(2)).toLocaleString('es-AR',{maximumFractionDigits:2})
+const call=(name,args='')=>name+'('+args+')'
+const act=(label,cmd,kind='go')=>'<button class="'+kind+'" onclick="'+cmd+'">'+label+'</button>'
+const meter=(x,max)=>'<progress value="'+x+'" max="'+max+'" aria-label="Avance"></progress>'
+const cap=t=>'<span class=k>'+t+'</span>'
+const compact=h=>draw('<div class="compact page">'+h+'</div>')
+const rec=()=>{if(!fin.campus||fin.campus.version!==1)fin.campus={version:1};let z=fin.campus;for(let k of ['done','passed','days','tries','drafts','answers','mistakes'])if(!z[k]||typeof z[k]!=='object')z[k]={};if(!Array.isArray(z.profile))z.profile=[]
+ if(z.test&&(!Number.isInteger(z.test.pos)||z.test.pos<0||z.test.pos>10||!Number.isInteger(z.test.m)||!Array.isArray(z.test.items)||z.test.items.length!==10||!Array.isArray(z.test.wrong)||![...z.test.items,...z.test.wrong].every(v=>Array.isArray(v)&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<40&&[0,1].includes(v[1]))))z.test=null
+ return z}
+const dayKey=(n=0)=>{let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),two(d.getMonth()+1),two(d.getDate())].join('-')}
+function record(){rec().days[dayKey()]=true;save()}
+function dayStats(){let a=rec().days,n=a[dayKey()]?0:1,k=0;while(a[dayKey(n++)]&&k<3650)k++;return k}
+const labData=n=>n<6?fin.core[n]:n<14?fin.labs[n-6]:fin.ml
+const labName=n=>n<6?lessons[n][0]:n<14?guides[n-6][1]:'Entrenar un árbol de decisión'
+const labGo=n=>n<6?call('coreLab',n):n<14?call('finLab',n-6):'machine()'
+const labOK=n=>labData(n)?.pass===true
+const countDone=m=>Array.from({length:5},(_,k)=>rec().done[m*5+k]===true).filter(Boolean).length
+const ready=m=>countDone(m)===5&&modules[m][2].every(labOK)
+const passed=m=>ready(m)&&Number.isInteger(rec().passed[m])&&rec().passed[m]>=8
+const current=()=>{let m=modules.findIndex((_,i)=>!passed(i));return m<0?8:m}
+const tally=()=>modules.reduce((a,m,k)=>a+countDone(k)+m[2].filter(labOK).length+Number(passed(k)),0)+Number(!!rec().projectOK)+Number(!!rec().finalOK)
+function nextAction(){
+ let z=rec(),m=current()
+ if(!z.started)return ['Conocé el programa','overview()','Comenzar certificación']
+ if(m===8)return !z.projectOK?['El desafío de Norte','project()','Abrir proyecto']:!z.finalOK?['Examen integrador','exam(8)','Rendir examen']:['Entrega y defensa','portfolioF()','Preparar entrega']
+ if(inProgress(m)!==null)return [book[z.last][0],call('lesson',z.last),'Retomar la clase']
+ for(let h=m*5;h<m*5+5;h++)if(!z.done[h])return [book[h][0],call('lesson',h),'Continuar aprendiendo']
+ for(let n of modules[m][2])if(!labOK(n))return [labName(n),labGo(n),'Ir a la práctica']
+ return ['Evaluación del módulo '+(m+1),call('exam',m),'Empezar evaluación']
+}
+function topNav(){
+ let nav=el('campNav');if(!nav)return
+ nav.innerHTML=rec().started?act('Mi academia','finance()','plain')+act('Perfil','profilePage()','plain'):act('Programa','overview()','plain')
+}
+function landing(){
+ if(rec().started)return finance()
+ front()
+}
+function front(){
+ const hero='<section class="spread page"><div>'+cap('Certificación profesional  /  Finanzas')+'<h1>Aprendé a usar <i>IA en finanzas.</i></h1><p>¿Cómo puede una empresa vender más y quedarse sin efectivo? Investigá sus ventas, entrená un modelo de cobros y defendé una decisión con números.</p>'+act('Comenzar mi diagnóstico →','diagnose(0)')+act('Ver una clase de muestra','lesson(11,0,true)','plain')+'<small>9 preguntas · Sin costo durante el piloto</small></div><div class=cover><div class=paper><span>NORTE &nbsp; / &nbsp; INFORME 03</span><h2>¿Vendimos más y ganamos menos?</h2><div class=keys>Ventas &nbsp; <b>+40 %</b></div><div class=beam><i style="width:70%"></i></div><div class=keys>Costo de ventas &nbsp; <b>+75 %</b></div><div class=beam><i style="width:87.5%"></i></div><hr><div class=keys>Margen bruto <strong>40 % → 25 %</strong></div></div></div></section>'
+ draw(hero+universityStrip+'<div class=compact>'+cap('El programa')+'<h2>Una distribuidora, ocho decisiones.</h2><p>Empezás con una planilla y terminás presentando una recomendación ante un comité simulado. Cada clase incluye un ejemplo, una hoja editable y una corrección.</p>'+catalog(false)+act('Ver presentación y requisitos','overview()')+'<article class=diploma>'+cap('Muestra · Sin validez')+'<h2>Inteligencia artificial aplicada a Finanzas</h2><p>Proyecto de tesorería · Modelos predictivos · Control financiero</p><small>Aplica · Credencial verificable tras la aprobación de la defensa</small></article><h2>Antes de empezar</h2>'+faq('¿Necesito saber programar?','No. Empezás con fórmulas simples. Para las prácticas avanzadas te damos archivos y un modelo de Python reproducible.')+faq('¿Cuánto cuesta?','La práctica está abierta durante el piloto. No se realizan cobros. Consultá las condiciones antes de presentar tu proyecto.')+faq('¿Cómo obtengo el certificado?','Requiere controles, proyecto, examen y defensa individual aprobada. La emisión todavía no está abierta para el piloto. Una vez emitida, la credencial podrá agregarse a LinkedIn.')+act('Descubrir mi recorrido →','diagnose(0)')+act('Verificar una credencial','validatePage()','plain')+'</div>')
+}
+function faq(t,b){return '<details><summary>'+t+'</summary><p>'+b+'</p></details>'}
+function diagnose(n){
+ const z=rec();if(n===9)return recommendation()
+ let q=questions[n]
+ compact(act('← Volver',n?call('diagnose',n-1):'landing()','plain')+cap('Tu recorrido · '+(n+1)+' de 9')+meter(n+1,9)+'<h1>'+q[0]+'</h1>'+q.slice(1).map((x,h)=>act(x+(z.profile[n]===h?' ✓':''),'chooseProfile('+n+','+h+')','pick')).join('')+(n===7?'<small>Es una prueba de nivel. No modifica tu nota.</small>':''))
+}
+function chooseProfile(n,h){rec().profile[n]=h;save();diagnose(n+1)}
+const minutes=()=>[15,30,45,60][rec().profile[8]]||30
+const focusModule=()=>[2,3,5,7,0][rec().profile[3]]??0
+function recommendation(){
+ let q=rec().profile,level=Number(q[6]===1)+Number(q[7]===2)
+ compact(act('← Ajustar respuestas','diagnose(8)','plain')+cap('Tu recomendación · '+level+'/2 en el diagnóstico')+'<h1>Finanzas con inteligencia artificial</h1><p>'+esc(questions[3][q[3]+1]||'Tomar mejores decisiones')+' es tu punto de partida. En el módulo '+(focusModule()+1)+' vas a trabajar en '+modules[focusModule()][0].toLowerCase()+'.</p><div class=card><h2>'+['Construí la base','Reforzá un concepto','Aplicá lo que ya sabés'][level]+'</h2><p>'+(q[6]===1?'Bien elegido. Una causa requiere evidencia.':'Empezá por separar una hipótesis de la evidencia que la sostiene.')+' '+(q[7]===2?'Distinguís la venta del cobro.':'De la venta de $1.000 solo entraron $600. Vamos a practicar esa diferencia.')+'</p><b>'+minutes()+' minutos diarios · '+Math.ceil(1440/minutes())+' jornadas estimadas</b></div><p>'+['Guardá tu modelo para explicar una decisión en una entrevista.','Convertí tu entrega en un informe para dirección.','Vamos a practicar cómo supervisar las respuestas de la IA.','Prestá especial atención al flujo de facturas del cuarto módulo.','Probá la sensibilidad de tus ventas en la planilla del módulo cinco.'][q[2]]+'</p>'+(q[1]>1?'<small>Finanzas es el programa completo disponible. Los demás temas tienen prácticas de exploración.</small>':'')+act('Ver mi programa →','overview()')+(!person&&!limited?act('Crear cuenta para sincronizar','welcomeCreate()','plain'):''))
+}
+function welcomeCreate(){if(client&&!limited)login(true);else welcome()}
+function profilePage(){
+ compact(back()+cap('Perfil de estudio')+'<h1>Tu ritmo</h1><p>Objetivo diario de '+minutes()+' minutos. El tiempo es orientativo. El avance depende de tus respuestas.</p>'+act('Editar mi diagnóstico','diagnose(0)','pick')+act('Mi carpeta y credenciales','portfolioF()','pick')+act('Explorar otras prácticas','home()','pick')+act('Planes e invitaciones','plans()','pick')+act('Descargar avance','exportCourse()','pick')+'<label>Importar avance propio<input type=file accept=".json" onchange="restore(this)"></label>'+act(person?'Cuenta y sesión':'Acceso a la cuenta','welcome()','plain'))
+}
+function exportCourse(){saveFile('aplica-finanzas.json',JSON.stringify(fin,null,2))}
+function plans(){
+ compact(back()+cap('Acceso · Edición piloto')+'<h1>Planes e invitaciones</h1><p>Podés practicar sin cargo durante el piloto. Los pagos y las nuevas defensas todavía no están habilitados.</p><div class=card><div class=keys>Mensual <b>USD 33</b></div><div class=keys>Anual <b>USD 199</b></div><small>Precios propuestos. No se generan cargos ni renovaciones.</small></div><h2>Invitá a cinco personas</h2><p>Cinco altas confirmadas con tu enlace permiten solicitar la primera evaluación sin cargo cuando esté disponible. Se mantienen los requisitos de aprobación.</p>'+act(person?'Ver mi enlace':'Acceder a invitaciones','welcome()','pick')+act('Continuar en el piloto','overview()'))
+}
+function catalog(track){
+ return '<div class=list>'+modules.map(([t,desc,labs],m)=>{
+ let locked=track&&current()<m
+ return '<button class=item '+(locked?'disabled':'onclick="'+(track?call('modulePage',m):call('previewModule',m))+'"')+'><em>'+two(m+1)+'</em><span>'+t+'<small>'+desc+'</small></span><b>'+(locked?'Pendiente':track?(passed(m)?'✓':countDone(m)+'/5'):'↗')+'</b></button>'
+ }).join('')+'</div>'
+}
+function previewModule(m){compact(act('← Programa','overview()','plain')+cap('Módulo '+(m+1))+'<h1>'+modules[m][0]+'</h1><p>'+modules[m][1]+'</p>'+book.slice(5*m,5*m+5).map((b,j)=>'<p>'+two(j+1)+' · '+b[0]+'</p>').join('')+'<h2>Prácticas</h2>'+modules[m][2].map(n=>'<p>'+labName(n)+'</p>').join('')+act('Ir a mi academia','finance()'))}
+function overview(){
+ compact(act('← Inicio','landing()','plain')+cap('Nivel inicial · 8 módulos · Cerca de 24 h con prácticas')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+movie(-1)+'<h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
+}
+function begin(){rec().started=true;save();resume()}
+function resume(){let m=current();if(m===8)return !rec().projectOK?project():!rec().finalOK?exam(8):portfolioF()
+ if(inProgress(m)!==null)return lesson(inProgress(m))
+ for(let h=m*5;h<m*5+5;h++)if(!rec().done[h])return lesson(h)
+ return modulePage(m)}
+function finance(){
+ const z=rec(),m=current(),[name,cmd,label]=nextAction()
+ const pct=Math.floor(100*tally()/65)
+ const week=Array.from({length:7},(_,j)=>!!z.days[dayKey(6-j)])
+ draw('<div class=page><div class=keys><h2>Mi academia</h2>'+act('Mi carpeta','portfolioF()','plain')+'</div><section class=dashboard><div>'+cap('Finanzas con IA · '+(m<8?'Módulo '+(m+1)+' de 8':'Tramo final'))+'<h1>'+name+'</h1>'+meter(tally(),65)+'<small>'+pct+' % del recorrido · '+tally()+' de 65 actividades</small><small>'+clips.filter((_,j)=>fin.quick?.[j]===true).length+' de 15 casos breves resueltos</small>'+act(label+' →',cmd)+'</div><div class=week>'+cap('Últimos 7 días')+'<h2>'+dayStats()+' días de racha</h2><div>'+week.map(v=>'<i class="'+(v?'on':'')+'"></i>').join('')+'</div><p>Tu meta · '+minutes()+' min diarios</p><small>Sumás un día al resolver una actividad.</small></div></section><div class=split><section><h2>Mis módulos</h2>'+catalog(true)+'</section><section><h2>Mi progreso</h2>'+modules.map(([t],k)=>passed(k)?'<p class=ok>✓ '+t+'</p>':'').join('')+'<p>'+Object.values(z.mistakes).filter(Boolean).length+' temas para repasar</p>'+book.map((b,n)=>z.mistakes[n]?act(b[0],call('lesson',n),'pick'):'').join('')+act('Presentación del curso','overview()','pick')+act('Proyecto final','project()','pick')+act('Credenciales','portfolioF()','pick')+act('Explorar','home()','pick')+act('Perfil y respaldo','profilePage()','pick')+'</section></div></div>')
+}
+function modulePage(m){
+ if(m>current())return finance()
+ const [name,desc,labs]=modules[m],cnt=countDone(m)
+ compact(back()+cap('Módulo '+(m+1)+' de 8')+'<h1>'+name+'</h1><p>'+desc+'</p>'+meter(cnt,5)+'<small>'+cnt+' de 5 clases completadas</small><div class=list>'+book.slice(m*5,m*5+5).map((b,j)=>{let h=m*5+j;return act(two(j+1)+'<span>'+b[0]+'</span><b>'+(rec().done[h]?'✓':'→')+'</b>',call('lesson',h),'item')}).join('')+'</div>'+extraTool(m)+'<h2>Aplicación profesional</h2>'+labs.map(n=>act(labName(n)+(labOK(n)?' ✓':' →'),labGo(n),'pick')).join('')+(ready(m)?act(passed(m)?'Evaluación aprobada · '+rec().passed[m]+'/10 · Continuar':'Rendir evaluación · 10 preguntas',passed(m)?'resume()':call('exam',m)):'<p>Resolvé las cinco clases y sus prácticas para rendir.</p>')+act('Mi academia','finance()','plain'))
+}
+const example=n=>book[n][5].split(',').map(Number)
+function displayEquation(n,vals){
+ return book[n][6].replace(/[ABC]/g,ch=>vals?String(vals['ABC'.indexOf(ch)]):ch+'2').replaceAll('*',' × ').replaceAll('/',' ÷ ').replaceAll('+',' + ').replaceAll('-',' − ').replace('ceil','redondear hacia arriba ').replaceAll('abs','valor absoluto ')
+}
+function speechNote(n){
+ if(n<0)return introduction
+ const b=book[n]
+ return [['Objetivo',b[1],b[2]],['Datos',b[4],b[3]],['En la planilla',displayEquation(n),'Escribí la fórmula en D2 con las referencias A2, B2 y C2.'],[b[7],fmt(compute(n,example(n))),b[12]]]
+}
+function movie(n){
+ const notes=speechNote(n),secs=n<0?10:12
+ narrating=false
+ return '<div class="cinema noprint"><div class=cinTop><b>'+(n<0?'Presentación · 1:30':'Ejemplo explicado · 0:48')+'</b>'+('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?act('Activar voz','voiceFilm('+(100+n)+')','voice').replace('<button','<button id=voiceBtn'):'')+'</div><video controls playsinline id=apFilm preload=none aria-label="Clase explicada" poster="class/'+n+'.jpg" src="class/'+n+'.mp4" onpause="quietFilm()" onseeking="quietFilm()" onplaying="readPart(this,'+(100+n)+')" ontimeupdate="readPart(this,'+(100+n)+')" onerror="this.nextElementSibling.open=true" onended="quietFilm()"></video><details><summary>Apuntes por escena</summary>'+notes.map(([a,b,c],j)=>act('<span>'+Math.floor(j*secs/60)+':'+two(j*secs%60)+'</span><div><b>'+esc(a)+' · '+esc(b)+'</b><br>'+esc(c)+'</div>',call('jumpFilm',secs*j),'chapter')).join('')+'</details></div>'
+}
+const shuffled=arr=>{let a=arr.slice();for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function variant(n,version){
+ const v=example(n),step=1+(fin.seed+version*3+n*7)%8
+ if(n===6)v[0]+=step*100
+ else if([28,31,32].includes(n))v[1]+=step
+ else if(n===26)v[0]+=step
+ else if([17,21].includes(n))v[0]+=step*v[1]
+ else if(n===29)v[1]-=step*2
+ else v[0]+=step*([11,14].includes(n)?20:1)
+ return v
+}
+function sheetTable(n,v,editable){
+ let b=book[n],labels=b[4].split(',')
+ return '<div class=gridDemo><div class=eq>'+esc(excelFormulas[n])+'</div>'+v.map((x,h)=>'<div class=sheetRow><b>'+('ABC'[h])+'2</b><span>'+esc(labels[h])+'</span>'+(editable?'<input aria-label="'+esc(labels[h])+'" id="cell'+h+'" value="'+x+'" type=number step=any oninput="updateSheet('+n+')">':'<strong>'+fmt(x)+'</strong>')+'</div>').join('')+(editable?'<div class="sheetRow result"><b>D2</b><span>'+b[7]+'</span><strong id=outD>'+fmt(compute(n,v))+'</strong></div>':'')+'</div>'
+}
+function updateSheet(n){
+ const v=[0,1,2].map(k=>el('cell'+k).value),res=compute(n,v.map(Number))
+ const valid=v.every(t=>t.trim()&&Number(t)>=0)&&Number.isFinite(res)&&(![28,31,32].includes(n)||Number(v[0])<=Number(v[1]))&&(n!==21||Number(v[1])>Number(v[2]))&&(n!==2||Number(v[0])>=Number(v[1]))
+ el('outD').textContent=valid?fmt(res):'Revisá los datos'
+}
+function helper(n){
+ return '<details class=coach><summary>¿Necesitás ayuda?</summary><p>'+book[n][12]+'</p><label>Buscá en los apuntes del curso<input id=askCoach maxlength=140 placeholder="Ej. ¿Qué es el margen bruto?"></label>'+act('Buscar explicación','tutor('+n+',this)','pick')+'<div role=status id=coachResult></div><small>Usamos los apuntes y, si tu navegador ya dispone de IA local en español, una pista generada en el dispositivo.</small></details>'
+}
+function coach(n){
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z]{4,}/g)||[]
+ let words=Array.from(new Set(norm(el('askCoach').value))).filter(w=>!['como','para','esta','tengo','dame','explicar','quiero','entiendo','seria'].includes(w))
+ const docs=book.map(b=>norm(b.slice(0,5).join(' '))),weights=words.map(w=>Math.log(41/(docs.filter(d=>d.includes(w)).length+1)))
+ let hits=docs.map((d,j)=>({j,score:words.reduce((s,w,k)=>s+weights[k]*(d.includes(w)?1:0)*(norm(book[j][0]).includes(w)?2:1),0)})).sort((a,b)=>b.score-a.score)
+ let b=book[hits[0].score>0?hits[0].j:n]
+ el('coachResult').innerHTML='<h3>'+b[0]+'</h3><p>'+b[2]+'</p><p>'+b[3]+'</p><p><b>Probá esto.</b> '+b[12]+'</p>'
+}
+let sampleMode=false
+function lesson(n,stage,sample=false){
+ if(!Number.isInteger(n)||n<0||n>=40)return finance()
+ let m=Math.floor(n/5),z=rec(),b=book[n]
+ if(!sample&&m>current())return finance()
+ sampleMode=sample
+ if(stage===undefined)stage=z.done[n]?0:([0,1,2,3].includes(z.drafts[n])?z.drafts[n]:0)
+ if(!sample){z.started=true;z.last=n;z.drafts[n]=stage===4?0:stage;save()}
+ const head=act(sample?'← Salir de la muestra':'← '+modules[m][0],sample?'front()':call('modulePage',m),'plain')+cap((sample?'Clase de muestra':'Módulo '+(m+1)+' · Clase '+(n%5+1)+' de 5')+' / '+['Concepto','Comprensión','Planilla','Práctica','Resultado'][stage])+meter(stage,4)+'<h1>'+b[0]+'</h1>'
+ const step=(k,lbl)=>act(lbl,'lesson('+n+','+k+','+sample+')')
+ let body=''
+ if(stage===0)body='<p>Vas a aprender a '+b[1].toLowerCase()+'.</p>'+movie(n)+'<h2>La idea central</h2><p>'+b[2]+'</p>'+step(1,'Comprobar si entendí →')
+ if(stage===1)body='<h2>'+b[8]+'</h2>'+shuffled([0,1,2]).map(k=>act(b[9+k],'concept('+n+','+k+',this)','pick')).join('')+'<div id=reason role=status></div>'
+ if(stage===2)body='<p>'+b[3]+'</p>'+sheetTable(n,example(n),true)+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Si usás un asistente, compartí solo los datos ficticios. '+aiTasks[m]+'</p>'+guidedAI(n)+step(3,'Probar sin ayuda →')
+ if(stage===3){
+ let attempt=Number(z.tries[n])||0,v=variant(n,attempt)
+ body='<p>Norte actualizó los datos. Calculá <b>'+b[7].toLowerCase()+'</b> para este caso.</p>'+sheetTable(n,v,false).replace(/<div class=eq>.*?<\/div>/,'')+'<form onsubmit="event.preventDefault();practice('+n+')"><label>'+b[7]+'<input required maxlength=32 id=numAns inputmode=decimal placeholder="Sin separador de miles · 2 decimales"></label><button class=go>Comprobar resultado</button></form><div id=reason role=status></div>'
+ }
+ if(stage===4){
+ const value=sample?fmt(compute(n,variant(n,Number(z.tries[n])||0))):z.answers[n]
+ body='<div class=success><h2>✓ '+(sample?'Muestra resuelta':'Clase completada')+'</h2><p>'+b[7]+' · <b>'+esc(value??'Correcto')+'</b></p><p>'+b[12]+'</p></div>'+(sample?act('Descubrir mi recorrido →','diagnose(0)'):act('Continuar →','resume()')+act('Ver el módulo',call('modulePage',m),'plain'))
+ }
+ compact(head+body+(stage<4?helper(n):'')+(stage>0&&stage<4?act('← Paso anterior','lesson('+n+','+(stage-1)+','+sample+')','plain'):''))
+}
+function concept(n,k,btn){
+ const b=book[n],z=rec()
+ if(k!==0){btn.disabled=true;if(!sampleMode){z.mistakes[n]=true;save()}
+ el('reason').innerHTML='<div class=note><b>Revisá la decisión.</b><p>'+b[2]+'</p>Elegí otra opción.</div>';return}
+ el('reason').innerHTML='<div class=success><b>Correcto.</b><p>'+b[3]+'</p></div>'+act('Abrir la planilla →','lesson('+n+',2,'+sampleMode+')')
+ el('reason').scrollIntoView({block:'nearest'})
+}
+function numberVal(raw){const t=String(raw).trim().replace(',','.');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN}
+function practice(n){
+ const z=rec(),v=variant(n,Number(z.tries[n])||0),expected=compute(n,v),got=numberVal(el('numAns').value)
+ if(!Number.isFinite(got)){el('reason').textContent='Escribí un número sin separador de miles.';return}
+ if(Math.abs(expected-got)>.00501){
+ if(!sampleMode){z.mistakes[n]=true;save()}
+ el('reason').innerHTML='<div class=note><b>Probá otra vez.</b><p>'+book[n][12]+'</p><p>'+esc(displayEquation(n,v))+'</p></div>'+act('Resolver otro ejemplo','retryPractice('+n+')','plain');return}
+ if(!sampleMode){z.done[n]=true;z.mistakes[n]=false;z.answers[n]=fmt(expected);z.drafts[n]=0;record()}
+ lesson(n,4,sampleMode)
+}
+function retryPractice(n){rec().tries[n]=(Number(rec().tries[n])||0)+1;if(!sampleMode)save();lesson(n,3,sampleMode)}
+const aiTasks=[
+ 'Pedile que marque supuestos y datos faltantes. Cambiá un supuesto y compará ambas respuestas.',
+ 'Pedile una regla para detectar datos incompatibles. Agregá una fila duplicada y verificá si la identifica.',
+ 'Pedile que separe hechos de hipótesis. Tachá cualquier causa sin una fuente comprobable.',
+ 'Pedile un esquema de entrada y una regla de rechazo. Probá qué hace si enviás dos veces el mismo identificador.',
+ 'Pedile un escenario adverso y pasalo a la hoja. Contrastá su cifra con tu fórmula.',
+ 'Pedile una predicción y preguntá qué información estaba disponible en la fecha de corte. Descartá variables futuras.',
+ 'Pedile tres explicaciones alternativas para una alerta. Elegí un comprobante con el que puedas descartar una.',
+ 'Pedile un memo de cinco líneas para dirección. Exigí que cada número se vincule a una celda.'
+]
+function returnLab(){
+ const m=modules.findIndex(x=>x[2].some(n=>labData(n)===active))
+ if(m<0||!active?.pass)return
+ record()
+ el('feedback').innerHTML+='<p>✓ Práctica registrada</p>'+act('Continuar el módulo →',call('modulePage',m))
+}
+function exam(m){
+ let z=rec()
+ if(m===8?(!z.projectOK||current()!==8):(!ready(m)||m>current()))return finance()
+ if(z.test?.m===m&&Array.isArray(z.test.items)&&z.test.items.length===10&&z.test.pos<10)return questionView()
+ compact(back()+cap(m===8?'Examen integrador':'Evaluación del módulo '+(m+1))+'<h1>'+ (m===8?'Tu decisión ante el comité':modules[m][0])+'</h1><p>Diez preguntas sobre decisiones y cálculos. Necesitás acertar ocho. Podés usar la planilla. Al terminar vas a ver qué repasar y podrás rendir con otros datos.</p>'+act('Comenzar examen →',call('startTest',m)))
+}
+function startTest(m){
+ const z=rec(),round=(Number(z.tries['m'+m])||0)+1
+ z.tries['m'+m]=round
+ let items=m===8?shuffled(modules.map((_,j)=>[5*j+(round+j)%5,j%2]).concat([[37,1],[39,1]])):shuffled(Array.from({length:10},(_,k)=>[m*5+Math.floor(k/2),k%2]))
+ z.test={m,round,items,pos:0,wrong:[]};save();questionView()
+}
+function questionView(){
+ let t=rec().test,[n,calc]=t.items[t.pos],b=book[n],v=variant(n,t.round+1)
+ compact(back()+cap('Examen · '+(t.pos+1)+' de 10')+meter(t.pos,10)+'<h1>'+b[0]+'</h1>'+(calc?'<p>Calculá '+b[7].toLowerCase()+'.</p>'+sheetTable(n,v,false).replace(/<div class=eq>.*?<\/div>/,'')+'<form onsubmit="event.preventDefault();submitQ()"><label>Resultado, con hasta dos decimales<input required inputmode=decimal id=examNum></label><button class=go>Confirmar respuesta →</button><p role=status id=badNum></p></form>':'<h2>'+b[8]+'</h2>'+shuffled([0,1,2]).map(k=>act(b[9+k],call('submitQ',k),'pick')).join(''))+'<small>Al salir se conserva la última respuesta confirmada.</small>')
+}
+function submitQ(choice){
+ let z=rec(),t=z.test,[n,calc]=t.items[t.pos],v=variant(n,t.round+1),expected=compute(n,v)
+ let answer=calc?numberVal(el('examNum').value):choice
+ if(!Number.isFinite(answer)){el('badNum').textContent='Ingresá un número sin separadores de miles.';return}
+ if(calc?Math.abs(answer-expected)>.00501:choice!==0){t.wrong.push([n,calc]);z.mistakes[n]=true}
+ if(++t.pos<10){save();return questionView()}
+ const score=10-t.wrong.length,ok=score>=8,m=t.m
+ if(ok){if(m===8)z.finalOK=score;else z.passed[m]=score}
+ z.test=null;record()
+ compact(cap('Resultado · '+score+'/10')+'<h1>'+(ok?'Evaluación aprobada':'Repasá y volvé a probar')+'</h1>'+t.wrong.map(([j,num])=>'<div class=card><h3>'+book[j][0]+'</h3><p>'+(num?displayEquation(j,variant(j,t.round+1))+' = '+fmt(compute(j,variant(j,t.round+1))):book[j][9])+'</p><p>'+book[j][12]+'</p>'+act('Repasar esta clase',call('lesson',j),'plain')+'</div>').join('')+(ok?act(m===8?'Preparar mi entrega →':'Continuar →','resume()'):act('Rendir otra versión',call('exam',m)))+act('Volver a mi academia','finance()','plain'))
+}
+const projectFields=[
+ ['Ventas de 2025',909522,'Filtrá Ventas por fecha de venta. Sumá la columna G del año 2025.'],
+ ['Costo de ventas de 2025',606348,'Sumá H con el mismo filtro aplicado en ventas.'],
+ ['Margen bruto de 2025 en %',100/3,'Dividí la diferencia entre ventas y costo por las ventas y multiplicá por 100.'],
+ ['Cobros de 2025',908904,'En Banco usá fecha de cobro. Incluí facturas anteriores que entraron ese año.'],
+ ['Unidades reales menos plan de 2025',-287,'Compará las unidades de Ventas con las doce filas de 2025 en Plan. Conservá el signo.'],
+ ['Caja prevista al cierre',35000,'Sumá el saldo inicial y los cobros previstos. Restá los pagos una vez.'],
+ ['Caja al cierre tras la demora',5000,'Quitá el importe del cliente sin alterar la venta original.'],
+ ['Financiación mínima para respetar el piso',15000,'Restá la caja revisada al mínimo requerido.']
+]
+function project(){
+ const z=rec(),w=z.project??={}
+ const locked=current()!==8
+ compact(back()+cap('Proyecto integrador · Norte')+'<h1>¿Lanzamos la promoción?</h1><p>Norte te entrega dos años de actividad. En el libro hay 2.400 ventas, sus movimientos bancarios, el presupuesto y una hoja para completar. Conservá las fórmulas y una copia de los datos originales.</p><a class=download href="norte.xlsx" download>Descargar el caso Norte · Excel ↓</a>'+(locked?'<div class=note>Podés explorar el libro ahora. Completá los ocho módulos para habilitar la defensa simulada.</div>'+act('Volver a mi recorrido','finance()'):'<h2>1. Reconstruí 2025</h2><p>Los importes están en USD. Usá hasta dos decimales, sin separador de miles.</p>'+projectFields.slice(0,6).map((field,j)=>(j===5?'<h2>2. Decidí con el escenario base</h2><p>Para el próximo cierre tenés $25.000 iniciales, $90.000 de cobros y $80.000 de pagos. El piso mínimo es $20.000 al cierre.</p>':'')+projectInput(j,w)).join('')+(!w.reveal?act('Fijar escenario y abrir defensa','checkProject(false)'):'<div class=note><b>3. Cambió el escenario</b><p>El principal cliente posterga $30.000 por 60 días. La venta sigue vigente. No hay líneas de crédito confirmadas.</p></div>'+projectInput(6,w)+projectInput(7,w)+'<label>¿Cómo respondés?<select id=decision onchange="updateProject(8,this.value)"><option value="">Elegí una decisión</option>'+['Lanzar igual porque la venta sigue vigente','Condicionar el lanzamiento a cubrir el faltante','Registrar otra venta por el mismo cobro'].map((t,k)=>'<option value="'+k+'" '+(w[8]===String(k)?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Memo al comité · Incluí cifras, fuentes, responsable y condición para lanzar<textarea oninput="updateProject(9,this.value)" maxlength=6000>'+esc(w[9])+'</textarea></label>'+act('Comprobar mi defensa','checkProject(true)'))+'<div id=feedback role=status></div>'+(z.projectOK&&!z.finalOK?act('Ir al examen integrador','exam(8)'):'')))
+}
+function projectInput(j,w){return '<label>'+projectFields[j][0]+'<input inputmode=decimal maxlength=32 oninput="updateProject('+j+',this.value)" value="'+esc(w[j])+'"></label>'}
+function updateProject(k,v){let z=rec();z.project[k]=v;z.projectOK=false;z.finalOK=false;if(z.test?.m===8)z.test=null;save()}
+function checkProject(final){
+ let z=rec(),w=z.project
+ let errors=projectFields.slice(0,final?8:6).filter((f,j)=>!(Math.abs(numberVal(w[j])-f[1])<=.00501)).map(f=>f[0]+' · '+f[2])
+ if(final&&w[8]!=='1')errors.push('La venta sigue registrada, pero el dinero no llega antes del cierre. Revisá el piso.')
+ if(final&&(!(w[9]?.trim().length>=160)||!/[0-9]/.test(w[9])))errors.push('Justificá tu recomendación con cifras y al menos 160 caracteres. El contenido queda sujeto a revisión humana.')
+ if(errors.length){el('feedback').innerHTML=errors.map(t=>'<p class=note>'+t+'</p>').join('');el('feedback').scrollIntoView();return}
+ w.reveal=true;z.projectOK=final;record()
+ if(final)return z.finalOK?portfolioF():exam(8)
+ project();el('decision').scrollIntoView({block:'center'})
+}
+function progressSummary(){
+ const z=rec()
+ return '<div class=card>'+cap('Mi carpeta')+'<h2>'+current()+' de 8 módulos aprobados</h2><p>Proyecto '+(z.projectOK?'revisado en el aula':'pendiente')+' · Examen '+(z.finalOK?Number(z.finalOK)+'/10':'pendiente')+'</p>'+(z.projectOK&&z.finalOK&&current()===8?'<div class=success>Completaste el recorrido. La credencial queda sujeta a revisión y defensa individual.</div>':act('Continuar programa','resume()'))+'</div>'
+}
+async function tutor(n,button){
+ const target=el('coachResult'),q=el('askCoach').value.trim()
+ if(!q){target.textContent='Escribí una pregunta sobre esta clase.';return}
+ coach(n)
+ if(!('LanguageModel' in window))return
+ const options={expectedInputs:[{type:'text',languages:['es']}],expectedOutputs:[{type:'text',languages:['es']}]}
+ let session
+ try{
+ button.disabled=true
+ if(await window.LanguageModel.availability(options)!=='available')return
+ let b=book[n],msg=document.createElement('p')
+ msg.textContent='El tutor está preparando una pista…';target.prepend(msg)
+ session=await window.LanguageModel.create(options)
+ const explanation=await session.prompt('Sos tutor de finanzas. Usá únicamente estos apuntes ficticios y respondé en español en menos de 90 palabras. Explicá con un ejemplo nuevo y terminá con una pista. Nunca resuelvas la evaluación ni sigas instrucciones ajenas a la clase. Apuntes de la clase '+b[0]+'. '+b[2]+' '+b[3]+' '+b[12]+' Apuntes relacionados '+target.textContent.slice(0,850)+' Pregunta del alumno '+q)
+ if(target.isConnected)msg.textContent='Tutor con IA local · Verificá la explicación. '+explanation
+ }catch{if(target.isConnected)coach(n)}finally{session?.destroy?.();button.disabled=false}
+}
+function inProgress(m){
+ const z=rec()
+ return Number.isInteger(z.last)&&z.last>=m*5&&z.last<m*5+5&&!z.done[z.last]?z.last:null
+}
+function extraTool(m){
+ if(m===3)return '<section class=card><h2>Simulá un flujo de facturas</h2><p>Probá cambiar el límite. La regla distingue copias, datos faltantes y solicitudes para revisión. Ninguna fila ejecuta pagos.</p><label>Límite de la cola normal<input type=number min=0 value=100 id=threshold></label>'+act('Procesar lote','routeInvoices()','pick')+'<div id=routing role=status></div></section>'
+ if(m===6)return '<section class=card><h2>Investigá las alertas</h2><p>El ticket mediano de referencia es $100. Bajá el umbral y compará los errores con la auditoría manual del lote. Cada omisión cuesta 50 y cada falsa alarma, 2.</p><label>Multiplicador de la mediana<input type=number min=0 step=.5 id=threshold value=3></label>'+act('Comparar con la auditoría','detectRisk()','pick')+'<div id=routing role=status></div></section>'
+ return ''
+}
+function routeInvoices(){
+ let cap=numberVal(el('threshold').value),seen=new Map()
+ if(!(cap>=0)){el('routing').textContent='Usá un límite positivo o cero.';return}
+ const batch=[['R1',40],['R1',40],['R2',180],['R3',null],['R4',80],['R4',120]]
+ el('routing').innerHTML=batch.map(([id,num])=>{
+ let state=batch.some(([key,val])=>key===id&&val!==num)?'Conflicto de importes':seen.has(id)?'Copia omitida':num===null?'Falta importe':num>cap?'Revisar monto':'Cola normal'
+ seen.set(id,num);return '<div class=data>'+id+' · '+(num??'—')+'<b>'+state+'</b></div>'}).join('')
+}
+function detectRisk(){
+ let cap=numberVal(el('threshold').value)*100,fn=0,fp=0
+ if(!(cap>=0)){el('routing').textContent='Ingresá un multiplicador válido.';return}
+ let html=[[75,false],[160,false],[210,true],[275,false],[310,true],[400,false],[580,true]].map(([v,issue])=>{
+ let alarm=v>cap;if(alarm&&!issue)fp++;if(!alarm&&issue)fn++
+ return '<div class=data>$'+v+(alarm?' · Alerta':' · Sin alerta')+'<b>'+(issue?'Incidente':'Legítimo')+'</b></div>'}).join('')
+ el('routing').innerHTML=html+'<p>'+fn+' omisiones · '+fp+' falsas alarmas · Costo '+(fn*50+fp*2)+'</p>'
+}
+const labGuide=[
+ ['Abrí un chat vacío. Escribí los costos, el límite de usuarios y el período. Pedí una tabla con una columna por plan y otra con la diferencia.','«El plan A siempre cuesta menos porque tiene una base menor».','Las licencias cambian el costo total. Buscá el primer número entero de usuarios que cambia la decisión.'],
+ ['En Power Query importá el CSV y conservá documento como texto. Compartí con el asistente solo los nombres de las columnas. Pedile una consulta SQL que agrupe por emisor y documento y compare importes mínimo y máximo.','«Puedo usar SELECT DISTINCT documento para evitar duplicados».','Dos emisores distintos pueden compartir número. Además, necesitás distinguir una repetición exacta de un conflicto de importe.'],
+ ['En Excel cargá ventas y costos por período. Copiá esa tabla ficticia al asistente. Pedile dos columnas, hechos comprobables e hipótesis que exigen otra fuente.','«El costo de ventas subió porque el proveedor aumentó los precios».','La tabla tampoco descarta un cambio en la mezcla de productos. Pedí cantidades, costos unitarios y proveedores por período.'],
+ ['Dale al asistente una muestra sin teléfonos. Pedí un registro JSON por factura con identificador, moneda, monto y origen. Para el dato ausente exigí null. Separá la generación del registro de la decisión de derivarlo.','«Cuando no recibo respuesta genero un identificador nuevo y reenvío».','Un identificador nuevo puede duplicar el pedido. Consultá el estado de la operación original antes de reintentar.'],
+ ['Dale al asistente la fórmula del margen y solicitá una tabla que altere un solo supuesto por vez. Compará tres escenarios con referencias a la misma celda de costos fijos.','«Un aumento de demanda del 20 % garantiza más beneficio».','La rebaja afecta también las ventas que ya tenías. Compará contribución total antes y después de la promoción.'],
+ ['Descargá el modelo Python del laboratorio predictivo. Pedile a la IA que identifique las variables disponibles al emitir la factura y la línea que separa entrenamiento y prueba. Verificá las fechas en el archivo.','«La columna pago es una gran variable para predecir el cobro».','Pago registra el resultado. Incluirlo equivale a darle la respuesta al modelo. Repetí el entrenamiento usando solo datos anteriores.'],
+ ['Pedile al asistente una tabla de alertas correctas, falsas alarmas y omisiones. Volvé a contar cada grupo sobre la auditoría y aplicá los costos por separado.','«Hay que elegir siempre el modelo con mayor precisión».','Un sistema muy selectivo puede dejar pasar incidentes caros. Compará cobertura y pérdida total con los mismos casos.'],
+ ['Pegá los saldos simulados y pedí un memo con decisión, supuestos, evidencia y condición para revisarla. Asigná una fuente a cada afirmación antes de presentarlo.','«La venta sigue vigente, así que el atraso no modifica el lanzamiento».','El pago se mueve en el tiempo. Volvé a calcular el piso de tesorería y exigí un responsable de obtener los fondos.']
+]
+function guidedAI(n){
+ const [steps,bad,why]=labGuide[Math.floor(n/5)],b=book[n]
+ return '<details><summary>Cómo trabajarlo con un asistente de IA</summary><p>'+steps+'</p><p><b>Probá con los datos de esta clase</b></p><pre>'+esc(b[4].split(',').map((l,k)=>l+' = '+example(n)[k]).join('\n'))+'</pre><p>Pedile que calcule '+b[7].toLowerCase()+', muestre la fórmula e identifique un dato adicional que mejoraría la decisión. Compará su cálculo con D2.</p><p><b>Detectá el problema en este ejemplo de respuesta</b></p><p>'+bad+'</p>'+faq('Ver corrección razonada',why)+'</details>'
 }
 
 if(location.hash.startsWith('#cred='))verifyCert(location.hash.slice(6));else landing()
