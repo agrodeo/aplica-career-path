@@ -24,7 +24,16 @@ for(let m=0;m<8;m++){
  assert.equal(run('current()'),m)
  run('modulePage('+m+')');inspect()
  for(let n=m*5;n<m*5+5;n++){
-  for(let k=0;k<=3;k++){run('lesson('+n+','+k+')');inspect()}
+  run('lesson('+n+',0);lesson('+n+',1)');inspect()
+ assert(run('app.innerHTML').includes('aiReply'))
+ run('demoStep('+n+',1);demoStep('+n+',2);el("aiReply").value="A: -99";checkAI('+n+')')
+ assert(!run('aiRecord('+n+').checked'))
+ const ans=run('(()=>{let n='+n+',v=example(n);return [...v,compute(n,v).toFixed(2),exercises[n][1]]})()')
+ node('aiReply').value=['A','B','C','TOTAL','CITA'].map((a,j)=>a+': '+ans[j]).join('\n')
+ run('checkAI('+n+')')
+ assert(run('aiRecord('+n+').checked'),n+' '+node('aiFeedback').innerHTML)
+ run('revealAI('+n+')')
+ for(let k=1;k<=3;k++){run('lesson('+n+','+k+')');inspect()}
   run('finance();resume()');assert(run('app.innerHTML').includes('numAns'))
   run('el("numAns").value="1234567";practice('+n+')');assert(!run('rec().done['+n+']'))
   run('el("numAns").value=compute('+n+',variant('+n+',0)).toFixed(2);practice('+n+')');inspect()
