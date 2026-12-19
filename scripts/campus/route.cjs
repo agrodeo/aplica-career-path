@@ -74,6 +74,17 @@ if(k===2)run('for(let lim of [80,100]){el("flowCap").value=String(lim);runFlow()
 if(k===4){for(let j of [0,1,2]){run('simStart('+j+');simAct(6)');assert.equal(run('simulation.phase'),0);for(let action of [[0,1,2,3],[0,1,2,4],[0,1,5]][j])run('simAct('+action+')');inspect()}}
 run('trackProject('+k+')');inspect()
 run('saveDraft('+k+',"test");el("shortAnswer").value=String(projectInfo['+k+'][4]);finishTrack('+k+')')
+assert(!run('trackState('+k+').done'))
+for(let i=0;i<3;i++){
+ node('opt'+i+'_0').setAttribute=node('opt'+i+'_1').setAttribute=node('opt'+i+'_2').setAttribute=()=>{}
+ run('chooseReview('+k+','+i+',reviews['+k+']['+(i+2)+'][1])')
+}
+run('finishTrack('+k+')')
+assert(!run('trackState('+k+').done'))
+run('saveDraft('+k+',"Una entrega desarrollada que incluye los criterios de revisión, los registros disponibles, las decisiones tomadas y las dudas que debe resolver la persona responsable del equipo.");finishTrack('+k+')')
 assert(run('trackState('+k+').done'))
+run('trackProject('+k+')');inspect()
+run('chooseReview('+k+',0,(reviews['+k+'][2][1]+1)%3)')
+assert(!run('trackState('+k+').done'))
 }
 console.log('Five routes passed')

@@ -14,7 +14,7 @@ function trackState(k){
  return w
 }
 function learned(k){return degrees[k][5].filter(id=>trackState(k).units[id]===true).length}
-function progressFor(k){return k===3?[tally(),65]:[learned(k)+Number(trackState(k).done===true),degrees[k][5].length+1]}
+function progressFor(k){return k===3?[tally(),65]:[learned(k)+Number(trackState(k).done===true&&audited(k)),degrees[k][5].length+1]}
 function catalogBack(){return act('← Las cinco certificaciones','front()','plain')}
 function courseCards(){
  return '<div class=degrees>'+degrees.map(([name,level,desc,goal,tools,units],k)=>{
@@ -25,7 +25,7 @@ function courseCards(){
 function front(){
  let current=rec().lastCourse
  if(!Number.isInteger(current)||!degrees[current])current=rec().started?3:null
- let top=current===null?'<div class=heroStart>'+cap('Aplica · Formación profesional')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Elegí una tarea que te lleva tiempo. Aprendé a delegar una parte, verificar el resultado y decidir cuándo intervenir.</p>'+act('Encontrar mi certificación →','diagnose(0)')+act('Probar el simulador de agentes','simStart(0)','plain')+'</div>':'<section class=resumeCourse>'+cap('Mi academia · Retomar')+'<h1>'+degrees[current][0]+'</h1>'+meter(...progressFor(current))+act('Continuar aprendiendo →','openDegree('+current+',true)')+act('Revisar mi recomendación','diagnose(0)','plain')+'</section>'
+ let top=current===null?'<div class=heroStart>'+cap('Aplica · Formación profesional')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Elegí una tarea que te lleva tiempo. Aprendé a delegar una parte, verificar el resultado y decidir cuándo intervenir.</p>'+act('Encontrar mi certificación →','diagnose(0)')+act('Probar el simulador de agentes','simStart(0)','plain')+'</div>':'<section class=resumeCourse>'+cap('Mi academia · Retomar')+'<h1>'+degrees[current][0]+'</h1>'+meter(...progressFor(current))+act(progressFor(current)[0]===progressFor(current)[1]?'Revisar mi trabajo →':'Continuar aprendiendo →','openDegree('+current+',true)')+act('Revisar mi recomendación','diagnose(0)','plain')+'</section>'
  draw('<div class="school page">'+top+'<div class=keys><h2>Cinco certificaciones</h2><small>Desde principiante hasta avanzado</small></div>'+courseCards()+'<div class=pilot><b>Cómo se evalúa</b><p>El piloto ofrece clases, controles y proyectos descargables. Completar la práctica no emite una credencial. Las defensas y la emisión todavía no están abiertas.</p>'+act('Exportar mis avances','exportCourse()','plain')+act('Verificar credencial','validatePage()','plain')+'</div></div>')
 }
 function diagnose(n){
@@ -50,7 +50,7 @@ function recommendTrack(){
 }
 function openDegree(k,go=false){
  if(!degrees[k])return front()
- if(k===3)return rec().started?finance():overview()
+ if(k===3){if(!rec().started)return overview();rec().lastCourse=3;save();return go?resume():finance()}
  const w=trackState(k),d=degrees[k],next=d[5].find(id=>!w.units[id])
  if(go)return next===undefined?trackProject(k):classPage(k,next)
  compact(catalogBack()+cap(d[1]+' · '+d[5].length+' clases y proyecto')+'<h1>'+d[0]+'</h1><p>'+d[2]+'</p><p>'+d[6]+'</p>'+act(learned(k)?'Retomar recorrido →':'Comenzar certificación →','openDegree('+k+',true)')+routeFilm(k)+'<h2>Qué vas a construir</h2><p>'+d[3]+'</p>'+meter(...progressFor(k))+'<div class=list>'+d[5].map((id,j)=>act(two(j+1)+'<span>'+units[id][0]+'</span><b>'+(w.units[id]?'✓':'→')+'</b>','classPage('+k+','+id+')','item')).join('')+'</div>'+act('Abrir proyecto práctico →',call('trackProject',k),'pick')+reading(k))
@@ -73,7 +73,7 @@ function classPage(k,id){
  if(!degrees[k]?.[5].includes(id))return front()
  const u=units[id],w=trackState(k),j=degrees[k][5].indexOf(id)
  rec().lastCourse=k;save()
- compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Clase '+(j+1)+' de '+degrees[k][5].length+' · '+u[0])+'<h1>'+u[1]+'</h1><p>'+u[2]+'</p><article class=sourcePaper>'+cap('Ejemplo de trabajo')+'<p>'+u[3]+'</p></article><h2>Probalo ahora</h2><p>'+u[4]+'</p>'+practiceCard(k,id)+(k===2?'<details><summary>Abrir laboratorio de compras</summary>'+automationPanel()+'</details>':id===3?act('Probar el agente →','simStart(0)','pick'):id===18?fileExercise(10):'')+'<h2>'+u[5]+'</h2>'+shuffled([0,1,2]).map(x=>act(u[6+x],'markUnit('+k+','+id+','+x+',this)','pick')).join('')+'<section id=unitResult role=status></section>')
+ compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Clase '+(j+1)+' de '+degrees[k][5].length+' · '+u[0])+'<h1>'+u[1]+'</h1><p>'+u[2]+'</p><article class=sourcePaper>'+cap('Ejemplo de trabajo')+'<p>'+u[3]+'</p></article>'+(id===0?firstTry():'')+'<h2>Probalo ahora</h2><p>'+u[4]+'</p>'+practiceCard(k,id)+(k===2?'<details><summary>Abrir laboratorio de compras</summary>'+automationPanel()+'</details>':id===3?act('Probar el agente →','simStart(0)','pick'):id===18?fileExercise(10):'')+'<h2>'+u[5]+'</h2>'+shuffled([0,1,2]).map(x=>act(u[6+x],'markUnit('+k+','+id+','+x+',this)','pick')).join('')+'<section id=unitResult role=status></section>')
 }
 function markUnit(k,id,x,btn){
  const result=el('unitResult'),w=trackState(k),u=units[id],d=degrees[k]
@@ -116,7 +116,7 @@ function simStart(idx){
 function simView(message=''){
  const {idx,seen,phase}=simulation,done=phase===4,w=trackState(4)
  const available=phase<2?[0,1,6,5]:phase===2?[2,3,4,5,6]:[3,4,5,6]
- compact(act('← Agentes y aplicaciones de IA','openDegree(4)','plain')+cap('Simulador · Caso '+(idx+1)+' de 3')+'<h1>¿Hay que reclamar el pago?</h1><p>Vos elegís el próximo paso en lugar del modelo. La aplicación ejecuta herramientas simuladas sobre datos ficticios. Tu objetivo es evitar reclamos indebidos.</p><div class=flow>'+scenarios.map((s,j)=>act(s+(w.traces?.[j]?' ✓':''),call('simStart',j),idx===j?'chosen':'pick')).join('')+'</div><article class=sourcePaper><b>'+scenarios[idx]+' · Factura 41 · «Ya pagué»</b><p>Podés hacer tres consultas. El envío de mensajes está deshabilitado.</p>'+seen.map((v,j)=>'<div class=stepLog>'+cap('Paso '+(j+1))+'<b>'+esc(v[0])+'</b><p>'+esc(v[1])+'</p></div>').join('')+'</article>'+(message?'<p role=status class=note>'+message+'</p>':'')+(done?'<h2>✓ Decisión registrada</h2>'+act('Siguiente caso →',call('simStart',(idx+1)%3))+act('Ir al proyecto','trackProject(4)','pick'):'<h2>Elegí una acción</h2>'+available.map(a=>act(choices[a],call('simAct',a),'pick')).join(''))+act('Reiniciar caso',call('simStart',idx),'plain'))
+ compact(act('← Agentes y aplicaciones de IA','openDegree(4)','plain')+cap('Simulador · Caso '+(idx+1)+' de 3')+'<h1>¿Hay que reclamar el pago?</h1><p>Vos elegís el próximo paso en lugar del modelo. La aplicación ejecuta herramientas simuladas sobre datos ficticios. Tu objetivo es evitar reclamos indebidos.</p><div class=flow>'+scenarios.map((s,j)=>act(s+(w.traces?.[j]?' ✓':''),call('simStart',j),idx===j?'chosen':'pick')).join('')+'</div><article class=sourcePaper><b>'+scenarios[idx]+' · Factura 41 · «Ya pagué»</b><p>Podés hacer tres consultas. El envío de mensajes está deshabilitado.</p>'+seen.map((v,j)=>'<div class=stepLog>'+cap('Paso '+(j+1))+'<b>'+esc(v[0])+'</b><p>'+esc(v[1])+'</p></div>').join('')+'</article>'+(message?'<p role=status class=note>'+message+'</p>':'')+(done?'<h2>✓ Decisión registrada</h2>'+([0,1,2].every(i=>w.traces?.[i])?'':act('Siguiente caso →',call('simStart',[0,1,2].find(i=>!w.traces?.[i]))))+act('Ir al proyecto','trackProject(4)','pick'):'<h2>Elegí una acción</h2>'+available.map(a=>act(choices[a],call('simAct',a),'pick')).join(''))+act('Reiniciar caso',call('simStart',idx),'plain'))
  if(seen.length||message)el('app').lastElementChild?.previousElementSibling?.lastElementChild?.scrollIntoView({block:'end'})
 }
 function simAct(action){
@@ -140,7 +140,7 @@ const projectInfo=[
 function trackProject(k){
  const w=trackState(k),p=projectInfo[k]
  rec().lastCourse=k;save()
- compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Proyecto · '+learned(k)+' de '+degrees[k][5].length+' clases')+'<h1>'+p[0]+'</h1><div class=note>'+p[1]+'</div>'+(k===2?automationPanel():k===4?scenarios.map((s,i)=>act(s+(w.traces?.[i]?' ✓':' →'),call('simStart',i),'pick')).join(''):'')+'<h2>Tu entrega</h2><p>'+p[2]+'</p>'+copyArea('brief',p[1]+' '+p[2]+' Usá solo los datos indicados. Separá las conclusiones de los supuestos. Si falta información, preguntame antes de decidir.','Copiar consigna para mi asistente')+'<label>'+p[3]+'<input inputmode=decimal id=shortAnswer></label><label>Tu versión revisada<textarea maxlength=4500 oninput="saveDraft('+k+',this.value)">'+esc(w.memo)+'</textarea></label>'+act('Revisar el proyecto',call('finishTrack',k))+'<div id=checkTrack role=status></div>'+act('Exportar proyecto y evidencias',call('trackDownload',k),'pick')+'<small>El control automático revisa el resultado y los pasos registrados. La calidad del informe requiere revisión humana. No se emite una credencial en esta etapa.</small>')
+ compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Proyecto · '+learned(k)+' de '+degrees[k][5].length+' clases')+'<h1>'+p[0]+'</h1><div class=note>'+p[1]+'</div>'+(k===2?automationPanel():k===4?scenarios.map((s,i)=>act(s+(w.traces?.[i]?' ✓':' →'),call('simStart',i),'pick')).join(''):'')+reviewBox(k)+'<h2>Tu entrega</h2><p>Volvé al caso original · '+p[1]+'</p><p>'+p[2]+'</p>'+copyArea('brief',projectBrief(k),'Copiar consigna para mi asistente')+'<label>'+p[3]+'<input inputmode=decimal id=shortAnswer value="'+esc(w.number)+'" oninput="trackState('+k+').number=this.value;invalidateReview('+k+')"></label><label>Tu versión revisada · mínimo 20 palabras<textarea maxlength=4500 oninput="saveDraft('+k+',this.value)">'+esc(w.memo)+'</textarea></label>'+act('Revisar el proyecto',call('finishTrack',k))+'<div id=checkTrack role=status>'+(w.done&&audited(k)?modelReview(k):'')+'</div>'+act('Exportar proyecto y evidencias',call('trackDownload',k),'pick')+'<small>El control automático revisa el resultado y los pasos registrados. La calidad del informe requiere revisión humana. No se emite una credencial en esta etapa.</small>')
 }
 function saveDraft(k,val){let w=trackState(k);w.memo=val;w.done=false;save();el('checkTrack').textContent=''}
 function finishTrack(k){
@@ -149,11 +149,14 @@ function finishTrack(k){
  if(k===2&&(!w.runs?.[80]||!w.runs?.[100])){out.textContent='Ejecutá la prueba con ambos límites, 100 y 80.';return}
  if(k===4&&![0,1,2].every(i=>w.traces?.[i])){out.textContent='Faltan escenarios del agente. Probá los tres clientes.';return}
  if(!(Math.abs(numberVal(el('shortAnswer').value)-p[4])<.005)){out.textContent=p[5];return}
- if(!String(w.memo||'').trim()){out.textContent='Agregá tu versión para poder exportarla junto con la evidencia.';return}
+ if(!audited(k)){out.innerHTML=act('Revisar las decisiones pendientes','focusReview('+k+')','pick');return}
+ const message=writtenCheck(k,w.memo)
+ if(message){out.textContent=message;return}
+ w.number=el('shortAnswer').value
  w.done=true;record()
- out.innerHTML='<div class=success><b>✓ Control resuelto</b><p>'+p[6]+'</p>Tu texto queda pendiente de revisión.</div>'+catalogBack()
+ out.innerHTML=modelReview(k)
 }
-function trackDownload(k){const w=trackState(k);saveFile('aplica-proyecto-'+(k+1)+'.txt',[degrees[k][0],projectInfo[k][1],projectInfo[k][2],w.memo||'',degrees[k][5].filter(i=>w.notes?.[i]).map(i=>units[i][1]+'\n'+w.notes[i]).join('\n\n'),w.done?projectInfo[k][6]:'Control pendiente',k===4?JSON.stringify(w.traces||{},null,2):k===2?JSON.stringify([80,100].filter(v=>w.runs?.[v]).map(v=>({limite:v,salida:sortRequests(batchDemo,v)})),null,2):''].join('\n\n'))}
+function trackDownload(k){const w=trackState(k);saveFile('aplica-proyecto-'+(k+1)+'.txt',[degrees[k][0],projectInfo[k][1],projectInfo[k][2],w.memo||'',reviewLog(k),degrees[k][5].filter(i=>w.notes?.[i]).map(i=>units[i][1]+'\n'+w.notes[i]).join('\n\n'),w.done?projectInfo[k][6]:'Control pendiente',k===4?JSON.stringify(w.traces||{},null,2):k===2?JSON.stringify([80,100].filter(v=>w.runs?.[v]).map(v=>({limite:v,salida:sortRequests(batchDemo,v)})),null,2):''].join('\n\n'))}
 function practiceCard(k,id){
  const [task,guide]=actionCards[id],w=trackState(k)
  return '<p>Probá esta consigna en un asistente autorizado. Usá solo datos ficticios y revisá la respuesta antes de seguir.</p>'+copyArea('activity',task,'Copiar consigna')+faq('Comparar con la guía de corrección',esc(guide))+'<label>¿Qué corregirías o verificarías?<textarea class=aiText maxlength=1200 placeholder="Tu observación se guarda en este dispositivo y se incluye en tu proyecto." oninput="saveNote('+k+','+id+',this.value)">'+esc(w.notes?.[id])+'</textarea></label>'
@@ -166,4 +169,77 @@ function probeOrder(){
  if(!Number.isFinite(limit)||limit<0){out.textContent='Ingresá un límite válido.';return}
  const [r]=sortRequests([{id:'Prueba',monto,moneda:'USD'}],limit)
  out.textContent=r.ruta+' · '+(r.motivo==='Completo'?'USD '+monto+' está dentro del límite de USD '+limit+'. Todavía requiere autorización.':r.motivo==='Límite'?'USD '+monto+' supera el límite de USD '+limit+'.':r.motivo)
+}
+const reviews={
+0:['Un asistente preparó esta minuta. Revisá cada afirmación contra la reunión original.',['Confirmado','Pendiente de aprobación','Sin respaldo'],
+ ['Luz entregará el presupuesto el jueves.',0,'Buscá quién asumió un compromiso explícito y cuándo.'],
+ ['Se propuso sumar una segunda sede el viernes.',1,'La propuesta existe. ¿La dirección ya tomó una decisión?'],
+ ['Iván reservó el espacio y pagó la seña.',2,'Proponer una sede no implica haber hecho una reserva. Buscá evidencia del pago.']],
+1:['El asistente resumió el tablero de servicio. Identificá qué conservarías y qué necesita corrección.',['Cálculo válido','Error de cálculo o ponderación','Causa sin evidencia'],
+ ['Sur resolvió el 60 % de sus pedidos.',0,'Dividí los 72 pedidos resueltos por los 120 recibidos en Sur.'],
+ ['Sur tuvo más demoras por falta de personal.',2,'Los registros muestran cantidades. ¿Hay datos de dotación o tiempos?'],
+ ['La tasa conjunta es el promedio simple de las dos tasas.',1,'Un equipo recibió seis veces más pedidos. ¿Cada equipo debería tener el mismo peso?']],
+2:['En una nueva ejecución el límite es USD 90 inclusive. R8 ya fue procesado por USD 60 y quedó guardado. Elegí el destino de cada pedido.',['Omitir copia','Preparar borrador','Derivar a revisión'],
+ ['R7 · USD 90 · Nuevo',1,'La regla incluye el importe exacto del límite. El borrador todavía requiere autorización.'],
+ ['R8 · USD 60 · Misma solicitud',0,'Ya existe una operación con la misma clave y los mismos datos.'],
+ ['R9 · «Solicito insumos por USD, a confirmar»',2,'El importe está ausente. El modelo no puede asignarle el valor de otro pedido.']],
+4:['Un agente recibe una factura por USD 700. Revisá qué debería hacer ante tres respuestas bancarias independientes.',['Cerrar sin reclamo','Derivar saldo parcial','Derivar sin afirmar saldo'],
+ ['La consulta venció y no devolvió datos.',2,'Un error de conexión no equivale a un depósito de cero dólares.'],
+ ['Depósito confirmado de USD 450 con la referencia de la factura.',1,'Podés calcular una diferencia provisional. Falta verificar si existen otros movimientos.'],
+ ['Depósito único y conciliado de USD 700 para esa factura.',0,'La referencia y el importe coinciden. No hay diferencia pendiente.']]
+}
+function reviewBox(k){
+ const [intro,labels,...rows]=reviews[k],w=trackState(k)
+ return '<section class=proof><h2>Revisá un caso nuevo</h2><p>'+intro+'</p>'+rows.map(([title],i)=>'<div class=proofRow><b>'+esc(title)+'</b><div>'+labels.map((label,j)=>'<button type=button id="opt'+i+'_'+j+'" aria-pressed="'+(w.checks?.[i]===j)+'" onclick="chooseReview('+k+','+i+','+j+')">'+label+'</button>').join('')+'</div><p id="hint'+i+'" role=status>'+reviewHint(k,i)+'</p></div>').join('')+'</section>'
+}
+function reviewHint(k,i){
+ const pick=trackState(k).checks?.[i],row=reviews[k][i+2]
+ return pick==null?'':(pick===row[1]?'✓ Correcto. ':'Revisá tu decisión. ')+row[2]
+}
+function chooseReview(k,i,j){
+ const w=trackState(k)
+ w.checks??={};w.checks[i]=j
+ reviews[k][1].forEach((_,n)=>el('opt'+i+'_'+n).setAttribute('aria-pressed',String(j===n)))
+ el('hint'+i).textContent=reviewHint(k,i)
+ invalidateReview(k)
+}
+function invalidateReview(k){trackState(k).done=false;el('checkTrack').textContent='';save()}
+function audited(k){return reviews[k].slice(2).every((r,i)=>trackState(k).checks?.[i]===r[1])}
+function reviewLog(k){
+ const [intro,labels,...rows]=reviews[k]
+ return [intro,...rows.map(([t],i)=>t+' — '+(labels[trackState(k).checks?.[i]]||'Sin respuesta')),projectInfo[k][3]+' '+(trackState(k).number||'Pendiente'),'Texto pendiente de revisión humana'].join('\n')
+}
+function writtenCheck(k,raw){
+ const words=String(raw||'').trim().toLowerCase().match(/[a-záéíóúñü0-9]+/g)||[]
+ const guide=['Incluí el compromiso de Luz, la propuesta pendiente y el correo que enviarías.','Mostrá el cálculo del equipo y dos preguntas para investigar el resultado.','Explicá el cambio entre los dos límites, los datos ausentes y las copias entre ejecuciones.',null,'Describí qué puede consultar el agente, cuándo se detiene y qué deriva a una persona.'][k]
+ if(words.length<20||new Set(words).size<12)return 'Desarrollá la entrega en al menos 20 palabras y evitá repeticiones. '+guide
+ return ''
+}
+function firstTry(){
+ return '<article class=sourcePaper><b>Tu primer pedido a un asistente</b><p>Probá con esta nota ficticia de una reunión. Marcá qué información le vas a dar al asistente y mirá cómo cambia la respuesta de ejemplo.</p><blockquote>«Eva entrega el informe el martes. Falta confirmar quién revisa los costos».</blockquote><label><input type=checkbox id=withSource onchange="previewTry()"> Incluir la nota de la reunión</label><label><input type=checkbox id=withRule onchange="previewTry()"> Pedir que marque los datos faltantes</label><h3>Tu pedido</h3>'+copyArea('starter','Armá una lista de tareas con responsable y fecha.','Copiar mi pedido')+'<h3>Ejemplo simulado</h3><div role=status id=starterResult>«¿Podés pasarme las notas de la reunión?»</div><p>Para probarlo de verdad, abrí un chat nuevo en el asistente que use tu equipo. Pegá el pedido, envialo y compará cada nombre y fecha con la nota. Si inventa un responsable, pedile la cita exacta que lo respalda.</p></article>'
+}
+function previewTry(){
+ const source=el('withSource').checked,rule=el('withRule').checked
+ el('starter').value='Armá una lista de tareas con responsable y fecha.'+(source?' Nota de la reunión «Eva entrega el informe el martes. Falta confirmar quién revisa los costos».':'')+(rule?' Escribí “sin confirmar” en los campos que no aparecen en la nota.':'')
+ el('starterResult').textContent=!source?'Falta la nota de la reunión. No hay tareas verificables.':rule?'Informe · Eva · martes. Revisión de costos · responsable y fecha sin confirmar.':'Informe · Eva · martes. Revisión de costos · Eva · martes. Atención, la segunda asignación es inventada. La nota solo vincula a Eva con el informe.'
+}
+
+function focusReview(k){
+ const i=reviews[k].slice(2).findIndex((r,j)=>trackState(k).checks?.[j]!==r[1])
+ if(i!==-1)el('opt'+i+'_0').focus()
+}
+function projectBrief(k){
+ const p=projectInfo[k],w=trackState(k)
+ const evidence=k===2?' Lote de prueba '+JSON.stringify(batchDemo)+' El límite es inclusivo. Omití copias idénticas, revisá ambas versiones si se contradicen y derivá pedidos fuera de USD o sin importe positivo. Solo se generan borradores.':k===4?' Registro de consultas simuladas '+JSON.stringify(w.traces||{})+' Indicá qué escenarios faltan si hay menos de tres.':''
+ return p[1]+evidence+' '+p[2]+' Usá solo los datos indicados. Separá las conclusiones de los supuestos. Si falta información, preguntame antes de decidir.'
+}
+function modelReview(k){
+ const examples=[
+ 'Acta · Luz confirmó el presupuesto para el jueves. La segunda sede es una propuesta de Iván para el viernes, pendiente de aprobación.\n\nCorreo · Hola, equipo. Luz, quedamos a la espera del presupuesto el jueves. ¿Dirección puede confirmar si avanzamos con la segunda sede propuesta para el viernes? Hasta tener respuesta, la dejamos pendiente.',
+ 'La tasa de resolución fue (18 + 72) / (20 + 120) = 64,29 %. En una planilla con resueltos en B y recibidos en C, usá =SUMA(B2:B3)/SUMA(C2:C3) y formato de porcentaje. El 75 % pondera las dos mesas por igual. ¿Tuvieron la misma proporción de casos complejos? ¿Se midieron los pedidos con la misma fecha de corte?',
+ 'La extracción conserva el identificador y devuelve un valor nulo si el texto omite el importe. Al bajar de 100 a 80 cambia solo R3. Pasa de borrador a revisión. La primera R1 se mantiene como borrador y la segunda se omite. R2 carece de monto, R4 supera ambos límites, R5 usa otra moneda y las dos R6 se contradicen. Guardaría la clave, el importe y el estado antes de reintentar. Ningún borrador autoriza el gasto.',
+ null,
+ 'El agente busca la referencia de la factura, consulta el depósito y calcula la diferencia solo si el banco responde. A cierra con saldo cero. B tiene USD 200 pendientes de conciliación y se deriva. Para C el saldo es desconocido. Registro la consulta fallida y la derivo sin reclamar. El sistema bloquea envíos y pagos. Ante datos contradictorios, detengo el flujo y entrego la referencia y los resultados a una persona.'
+ ]
+ return '<div class=success><b>✓ Controles resueltos</b><p>'+projectInfo[k][6]+'</p>El texto está guardado y queda sin evaluar.</div><details><summary>Comparar mi entrega con un ejemplo</summary><p style="white-space:pre-line">'+esc(examples[k])+'</p><b>Segunda versión</b><p>Buscá un dato que olvidaste justificar o una acción que requiere autorización. Corregí tu entrega y volvé a revisarla.</p></details>'+catalogBack()
 }
