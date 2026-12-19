@@ -54,7 +54,7 @@ run('projectFields.forEach((f,j)=>updateProject(j,String(f[1])));checkProject(fa
 answerTest(false)
 assert.equal(run('tally()'),65)
 run('finance()');inspect()
-assert(run('app.innerHTML').includes('100 %'))
+assert(run('app.innerHTML').includes('98 %'))
 run('portfolioF()');inspect()
 console.log('Full path OK, 40 lessons, 15 labs, 8 fail/retry tests, capstone and final exam')
 run('lesson(0,2); el("cell0").value="40"; el("cell1").value="20"; el("cell2").value="3";updateSheet(0)')
@@ -73,6 +73,9 @@ run('markUnit('+k+','+id+',1,{});markUnit('+k+','+id+',0,{})')
 if(k===2)run('for(let lim of [80,100]){el("flowCap").value=String(lim);runFlow()}')
 if(k===4){for(let j of [0,1,2]){run('simStart('+j+');simAct(6)');assert.equal(run('simulation.phase'),0);for(let action of [[0,1,2,3],[0,1,2,4],[0,1,5]][j])run('simAct('+action+')');inspect()}}
 run('trackProject('+k+')');inspect()
+const files=['diseño;Lara;confirmado\npublicación;Teo;propuesto\nrevisión;sin asignar;pendiente','Norte;50;40;80%\nSur;100;60;60%',run('JSON.stringify(sortRequests(batchDemo,80))'),null,'[{"id":"G1","saldo":0,"accion":"cerrar"},{"id":"G2","saldo":240,"accion":"derivar"},{"id":"G3","saldo":null,"accion":"consultar"}]']
+node('labPaste').value='invalid';run('checkArtifact('+k+')');assert(!run('trackState('+k+').artifact'))
+node('labPaste').value=files[k];run('checkArtifact('+k+')');assert(run('trackState('+k+').artifact'))
 run('saveDraft('+k+',"test");el("shortAnswer").value=String(projectInfo['+k+'][4]);finishTrack('+k+')')
 assert(!run('trackState('+k+').done'))
 for(let i=0;i<3;i++){
@@ -84,7 +87,48 @@ assert(!run('trackState('+k+').done'))
 run('saveDraft('+k+',"Una entrega desarrollada que incluye los criterios de revisión, los registros disponibles, las decisiones tomadas y las dudas que debe resolver la persona responsable del equipo.");finishTrack('+k+')')
 assert(run('trackState('+k+').done'))
 run('trackProject('+k+')');inspect()
+testCase(k)
 run('chooseReview('+k+',0,(reviews['+k+'][2][1]+1)%3)')
 assert(!run('trackState('+k+').done'))
 }
 console.log('Five routes passed')
+function testCase(k){
+ run('challenge('+k+');gradeCase('+k+')');inspect()
+ assert(node('caseError').textContent.includes('Completá'))
+ for(let i=2;i<5;i++)for(let j=1;j<=3;j++)node('c'+i+'_'+j).setAttribute=()=>{}
+ const v=run('trackState('+k+').assessment.v')
+ run('for(let i=0;i<5;i++)answerCase('+k+',i,i<2?"-1":2);gradeCase('+k+')')
+ assert.equal(run('trackState('+k+').assessment.score'),0)
+ run('challenge('+k+',true)')
+ assert.notEqual(v,run('trackState('+k+').assessment.v'))
+ run('freshCase('+k+',trackState('+k+').assessment.v).slice(2).forEach((q,i)=>answerCase('+k+',i,i<2?String(q[1]):1));gradeCase('+k+')')
+ inspect();assert.equal(run('trackState('+k+').assessment.score'),5)
+ assert(run('app.innerHTML').includes('Descargar carpeta'))
+ if(process.env.QA_TMP){
+ run('(()=>{const original=saveFile;saveFile=(n,s)=>el("pack").textContent=s;downloadPack('+k+');saveFile=original})()')
+ fs.writeFileSync(process.env.QA_TMP+'/'+k+'.json',node("pack").textContent)
+ }
+}
+testCase(3)
+run('finance()');assert(run('app.innerHTML').includes('100 %'))
+for(let k=0;k<5;k++)assert(run('localReview('+k+',"hola")').includes('Lista'))
+console.log('Five exams, saved artifacts, retries and tutor checks OK')
+async function verifyWorkshop(){
+ const original=run('saveFile')
+ env.fetch=async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(require('path').join(__dirname,fs.existsSync(__dirname+'/aplica-compras.json')?'aplica-compras.json':'../../public/aplica-compras.json'),'utf8'))})
+ run('saveFile=(n,s)=>el("generated").value=s;el("parsedOrders").value=JSON.stringify(batchDemo)')
+ await run('fromExtraction({})')
+ const flow=JSON.parse(node('generated').value)
+ const got=new Function('$input',flow.nodes[2].parameters.jsCode)({all:new Function(flow.nodes[1].parameters.jsCode)})
+ assert.equal(got.filter(r=>r.json.ruta==='Revisar').length,6)
+ await run('el("parsedOrders").value=JSON.stringify(batchDemo).replace("null","0");fromExtraction({})')
+ assert(node('extractionStatus').textContent.includes('Fila 3'))
+ env.window.LanguageModel={availability:async()=>'available',create:async()=>({prompt:async()=>'Respuesta de prueba',destroy(){}})}
+ await run('writingCoach(1,{})')
+ assert(node('writingResult').textContent.includes('Respuesta de prueba'))
+ delete env.window.LanguageModel
+ await run('writingCoach(1,{})')
+ assert(node('writingResult').textContent.includes('Lista de control'))
+ console.log('n8n code, extraction validation, mock tutor and fallback OK')
+}
+verifyWorkshop().catch(e=>{console.error(e);process.exitCode=1})
