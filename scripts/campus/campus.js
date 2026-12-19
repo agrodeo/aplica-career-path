@@ -32,6 +32,7 @@ const tally=()=>modules.reduce((a,m,k)=>a+countDone(k)+m[2].filter(labOK).length
 function nextAction(){
  let z=rec(),m=current()
  if(!z.started)return ['Conocé el programa','overview()','Comenzar certificación']
+ if(eligible(3))return [nextPlace(3)[0],'challenge(3)',trackState(3).assessment?.score>=4?'Ver mi carpeta':'Ir al caso final']
  if(m===8)return !z.projectOK?['El desafío de Norte','project()','Abrir proyecto']:!z.finalOK?['Examen integrador','exam(8)','Rendir examen']:['Entrega y defensa','portfolioF()','Preparar entrega']
  if(inProgress(m)!==null)return [exercises[z.last][0],call('lesson',z.last),'Retomar la clase']
  for(let h=m*5;h<m*5+5;h++)if(!z.done[h])return [exercises[h][0],call('lesson',h),'Continuar aprendiendo']
@@ -59,15 +60,17 @@ function catalog(track){
 }
 function previewModule(m){compact(act('← Programa','overview()','plain')+cap('Módulo '+(m+1))+'<h1>'+modules[m][0]+'</h1><p>'+modules[m][1]+'</p>'+book.slice(5*m,5*m+5).map((b,j)=>'<p>'+two(j+1)+' · '+exercises[5*m+j][0]+'</p>').join('')+'<h2>Prácticas</h2>'+modules[m][2].map(n=>'<p>'+labName(n)+'</p>').join('')+act('Ir a mi academia','finance()'))}
 function overview(){
- compact(catalogBack()+cap('Intermedio a avanzado · 8 módulos · 40 clases con IA')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+movie(-1)+'<h2>Cómo se trabaja con IA</h2><p>Abrí un chat junto al aula. En cada clase vas a recibir un documento ficticio y un pedido editable. Copiá el pedido al chat, traé la respuesta y contrastala con el documento. Si falla, practicá cómo corregirla. Aplica evalúa los datos y los cálculos. No accede a tu cuenta externa.</p><h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
+ compact(catalogBack()+cap('Intermedio a avanzado · 8 módulos · 40 clases con IA')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+pathway(3)+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+movie(-1)+'<h2>Cómo se trabaja con IA</h2><p>Abrí un chat junto al aula. En cada clase vas a recibir un documento ficticio y un pedido editable. Copiá el pedido al chat, traé la respuesta y contrastala con el documento. Si falla, practicá cómo corregirla. Aplica evalúa los datos y los cálculos. No accede a tu cuenta externa.</p><h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
 }
 function begin(){rec().started=true;rec().lastCourse=3;save();resume()}
-function resume(){let m=current();if(m===8)return !rec().projectOK?project():!rec().finalOK?exam(8):portfolioF()
+function resume(){rec().lastCourse=3;save();let m=current();if(m===8)return !rec().projectOK?project():!rec().finalOK?exam(8):challenge(3)
  if(inProgress(m)!==null)return lesson(inProgress(m))
  for(let h=m*5;h<m*5+5;h++)if(!rec().done[h])return lesson(h)
- return modulePage(m)}
+ const n=modules[m][2].find(n=>!labOK(n))
+ if(n===undefined)return exam(m)
+ return n<6?coreLab(n):n<14?finLab(n-6):machine()}
 function finance(){
- if(rec().started&&rec().lastCourse!==3){rec().lastCourse=3;save()}
+ 
  const z=rec(),m=current(),[name,cmd,label]=nextAction()
  const pct=Math.floor(100*progressFor(3)[0]/66)
  const week=Array.from({length:7},(_,j)=>!!z.days[dayKey(6-j)])
@@ -135,7 +138,7 @@ function lesson(n,stage,sample=false){
  sampleMode=sample
  if(stage===undefined)stage=z.done[n]?0:([0,1,2,3,5].includes(z.drafts[n])?z.drafts[n]:0)
  if(stage>=1&&stage<=3&&!z.done[n]&&!aiRecord(n).checked)stage=5
- if(!sample){z.started=true;z.last=n;z.drafts[n]=stage===4?0:stage;save()}
+ if(!sample){z.started=true;z.lastCourse=3;z.last=n;z.drafts[n]=stage===4?0:stage;save()}
  const head=act(sample?'← Salir de la muestra':'← '+modules[m][0],sample?'front()':call('modulePage',m),'plain')+cap((sample?'Clase de muestra':'Módulo '+(m+1)+' · Clase '+(n%5+1)+' de 5')+' / '+['El encargo','Comprensión','Planilla','Práctica','Resultado','Trabajá con IA'][stage])+meter([0,2,3,4,5,1][stage],5)+'<h1>'+esc(stage===0||stage===5?exercises[n][0]:b[0])+'</h1>'
  const step=(k,lbl)=>act(lbl,'lesson('+n+','+k+','+sample+')')
  let body=''
@@ -149,10 +152,10 @@ function lesson(n,stage,sample=false){
  }
  if(stage===4){
  const value=sample?fmt(compute(n,variant(n,Number(z.tries[n])||0))):z.answers[n]
- body='<div class=success><h2>✓ '+(sample?'Muestra resuelta':'Clase completada')+'</h2><p>'+b[7]+' · <b>'+esc(value??'Correcto')+'</b></p><p>'+b[12]+'</p></div>'+(sample?act('Descubrir mi recorrido →','diagnose(0)'):act('Continuar →','resume()')+act('Ver el módulo',call('modulePage',m),'plain'))
+ body='<div class=success><h2>✓ '+(sample?'Muestra resuelta':'Clase completada')+'</h2><p>'+b[7]+' · <b>'+esc(value??'Correcto')+'</b></p><p>'+b[12]+'</p></div>'+(sample?act('Descubrir mi recorrido →','diagnose(0)'):act(nextAction()[2]+' →','resume()')+act('Ver el módulo',call('modulePage',m),'plain'))
  }
  compact(head+body+(stage<4?helper(n):'')+(stage>0&&stage!==4?act('← Paso anterior','lesson('+n+','+([0,5,1,2,3,0][stage])+','+sample+')','plain'):''))
- if(stage===5)demoStep(n,0)
+ if(stage===5)demoStep(n,[0,1,2].includes(aiRecord(n).walk)?aiRecord(n).walk:0)
  if(stage===2&&el('cell0')?.value)updateSheet(n)
 }
 function concept(n,k,btn){
@@ -178,7 +181,7 @@ function returnLab(){
  const m=modules.findIndex(x=>x[2].some(n=>labData(n)===active))
  if(m<0||!active?.pass)return
  record()
- el('feedback').innerHTML+='<p>✓ Práctica registrada</p>'+act('Continuar el módulo →',call('modulePage',m))
+ el('feedback').innerHTML+='<p>✓ Práctica registrada</p>'+act('Continuar →','resume()')
 }
 function exam(m){
  let z=rec()
@@ -205,7 +208,7 @@ function submitQ(choice){
  const score=10-t.wrong.length,ok=score>=8,m=t.m
  if(ok){if(m===8)z.finalOK=score;else z.passed[m]=score}
  z.test=null;record()
- compact(cap('Resultado · '+score+'/10')+'<h1>'+(ok?'Evaluación aprobada':'Repasá y volvé a probar')+'</h1>'+t.wrong.map(([j,num])=>'<div class=card><h3>'+book[j][0]+'</h3><p>'+(num?displayEquation(j,variant(j,t.round+1))+' = '+fmt(compute(j,variant(j,t.round+1))):book[j][9])+'</p><p>'+book[j][12]+'</p>'+act('Repasar esta clase',call('lesson',j),'plain')+'</div>').join('')+(ok?act(m===8?'Preparar mi entrega →':'Continuar →','resume()'):act('Rendir otra versión',call('exam',m)))+act('Volver a mi academia','finance()','plain'))
+ compact(cap('Resultado · '+score+'/10')+'<h1>'+(ok?'Evaluación aprobada':'Repasá y volvé a probar')+'</h1>'+t.wrong.map(([j,num])=>'<div class=card><h3>'+book[j][0]+'</h3><p>'+(num?displayEquation(j,variant(j,t.round+1))+' = '+fmt(compute(j,variant(j,t.round+1))):book[j][9])+'</p><p>'+book[j][12]+'</p>'+act('Repasar esta clase',call('lesson',j),'plain')+'</div>').join('')+(ok?act(m===8?'Ir al caso final →':'Continuar →','resume()'):act('Rendir otra versión',call('exam',m)))+act('Volver a mi academia','finance()','plain'))
 }
 const projectFields=[
  ['Ventas de 2025',909522,'Filtrá Ventas por fecha de venta. Sumá la columna G del año 2025.'],

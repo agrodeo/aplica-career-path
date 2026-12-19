@@ -65,23 +65,39 @@ assert(run('app.innerHTML').includes('value="20"'))
 console.log('Saved values restored')
 run('front()');inspect();assert.equal((run("app.innerHTML").match(/class=degree /g)||[]).length,5)
 for(let k of [0,1,2,4]){
+const before=run('rec().lastCourse')
 run('openDegree('+k+')');inspect()
+run('trackProject('+k+')');inspect()
+assert(run('app.innerHTML').includes('Vista previa'))
+assert.equal(run('rec().lastCourse'),before)
+run('follow('+k+')');inspect()
+assert(run('app.innerHTML').includes('Ir a la práctica'))
 for(let id of run('degrees['+k+'][5]')){
-run('classPage('+k+','+id+')');inspect()
+for(let stage=0;stage<3;stage++){
+ run('classPage('+k+','+id+','+stage+')');inspect()
+ run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')');inspect()
+ assert.equal(run('trackState('+k+').pages['+id+']'),stage)
+ assert(run('app.innerHTML').includes(['Ir a la práctica','Comprobar lo aprendido','Elegí una respuesta'][stage]))
+}
 run('markUnit('+k+','+id+',1,{});markUnit('+k+','+id+',0,{})')
 }
+run('follow('+k+')');inspect()
+assert(run('app.innerHTML').includes('Proyecto · Paso 1'))
 if(k===2)run('for(let lim of [80,100]){el("flowCap").value=String(lim);runFlow()}')
 if(k===4){for(let j of [0,1,2]){run('simStart('+j+');simAct(6)');assert.equal(run('simulation.phase'),0);for(let action of [[0,1,2,3],[0,1,2,4],[0,1,5]][j])run('simAct('+action+')');inspect()}}
 run('trackProject('+k+')');inspect()
+assert(run('app.innerHTML').includes('Comprobar archivo'))
 const files=['diseño;Lara;confirmado\npublicación;Teo;propuesto\nrevisión;sin asignar;pendiente','Norte;50;40;80%\nSur;100;60;60%',run('JSON.stringify(sortRequests(batchDemo,80))'),null,'[{"id":"G1","saldo":0,"accion":"cerrar"},{"id":"G2","saldo":240,"accion":"derivar"},{"id":"G3","saldo":null,"accion":"consultar"}]']
 node('labPaste').value='invalid';run('checkArtifact('+k+')');assert(!run('trackState('+k+').artifact'))
 node('labPaste').value=files[k];run('checkArtifact('+k+')');assert(run('trackState('+k+').artifact'))
+run('follow('+k+')');inspect();assert(run('app.innerHTML').includes('Revisá un caso nuevo'))
 run('saveDraft('+k+',"test");el("shortAnswer").value=String(projectInfo['+k+'][4]);finishTrack('+k+')')
 assert(!run('trackState('+k+').done'))
 for(let i=0;i<3;i++){
  node('opt'+i+'_0').setAttribute=node('opt'+i+'_1').setAttribute=node('opt'+i+'_2').setAttribute=()=>{}
  run('chooseReview('+k+','+i+',reviews['+k+']['+(i+2)+'][1])')
 }
+run('follow('+k+')');inspect();assert(run('app.innerHTML').includes('Tu entrega'))
 run('finishTrack('+k+')')
 assert(!run('trackState('+k+').done'))
 run('saveDraft('+k+',"Una entrega desarrollada que incluye los criterios de revisión, los registros disponibles, las decisiones tomadas y las dudas que debe resolver la persona responsable del equipo.");finishTrack('+k+')')
@@ -104,6 +120,8 @@ function testCase(k){
  run('freshCase('+k+',trackState('+k+').assessment.v).slice(2).forEach((q,i)=>answerCase('+k+',i,i<2?String(q[1]):1));gradeCase('+k+')')
  inspect();assert.equal(run('trackState('+k+').assessment.score'),5)
  assert(run('app.innerHTML').includes('Descargar carpeta'))
+run('front();follow('+k+')');inspect()
+assert(run('app.innerHTML').includes('Recorrido completado'))
  if(process.env.QA_TMP){
  run('(()=>{const original=saveFile;saveFile=(n,s)=>el("pack").textContent=s;downloadPack('+k+');saveFile=original})()')
  fs.writeFileSync(process.env.QA_TMP+'/'+k+'.json',node("pack").textContent)

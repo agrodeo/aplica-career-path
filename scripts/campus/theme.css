@@ -78,3 +78,27 @@ progress::-moz-progress-bar{background:#6446e1}
 .stepLog{border-top:1px solid #e4e0ef;padding-top:14px}.stepLog .k{margin:0}.sourcePaper h3{margin-top:20px}
 @media(max-width:620px){.degree{grid-template-columns:28px 1fr 17px;padding:21px 0;gap:10px}.degree .num,.degree .arrow{font-size:19px}.heroStart,.resumeCourse{padding:12px 0 18px;margin-bottom:28px}.heroStart p{font-size:16px}.heroStart button,.resumeCourse button{margin-right:0}.flow button{font-size:13px;padding:8px}}
 .proof{margin:34px 0}.proofRow{padding:18px 0;border-bottom:1px solid #e4dff0}.proofRow>div{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}.proofRow button{width:auto;background:#fff;border:1px solid #d9d4e9;color:#302647;padding:10px 13px;border-radius:12px;font:inherit;font-size:14px;cursor:pointer;text-align:left}.proofRow button[aria-pressed=true]{background:#512bb4;color:white;border-color:#512bb4}.proofRow p{font-size:14px;margin:9px 0 0}.proofRow p:empty{display:none}.sourcePaper input[type=checkbox]{display:inline-block;vertical-align:middle;accent-color:#5525bb;width:19px;height:19px;margin:6px 8px 6px 0}.sourcePaper blockquote{margin:18px 0;padding-left:16px;border-left:3px solid #8256d9}.sourcePaper label:has(input[type=checkbox]){display:block;cursor:pointer}.proofRow button:focus-visible{outline:3px solid #9b81ef;outline-offset:2px}
+.pathMap,.pathSteps{display:flex;align-items:stretch;gap:6px;margin:24px 0 28px}
+.pathMap>div,.pathSteps button{flex:1;min-width:0;padding:12px 0;border:0;border-radius:0;border-top:3px solid #dedbe6;background:none;line-height:1.35;color:#6d687e}
+.pathMap>div{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:3px;align-content:start}
+.pathMap span,.pathSteps button span{width:23px;height:23px;border-radius:50%;font-size:12px;font-weight:600;background:#ece9f2;color:#504968;display:inline-grid;place-items:center;flex-shrink:0}
+.pathMap small{grid-column:2;font-size:13px}.pathMap b{font-size:16px;align-self:center}
+.pathMap .past,.pathMap .here,.pathSteps button:not(:disabled),.pathSteps button[aria-current]{border-color:#6241d3;color:#5032ae}
+.pathSteps button{width:auto;display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:15px;min-height:46px;margin:0}
+.pathSteps button:disabled{opacity:1;color:#716c7c}.pathSteps button[aria-current]{color:#512fbe}
+.pathMap .here span,.pathMap .past span,.pathSteps button[aria-current] span,.pathSteps button:not(:disabled) span{background:#6141ce;color:white}
+.pathSteps button:not(:disabled):hover{background:#f1eefe}
+.firstMove,.returnBox{padding:25px 28px;background:#f1edff;border-radius:18px;margin:12px 0 28px}
+.firstMove b{display:block;font-size:22px;line-height:1.28;letter-spacing:-.025em}
+.returnBox{padding:clamp(22px,4vw,44px);margin-top:0}.returnBox h1{font-size:clamp(32px,4.4vw,48px);margin:12px 0;letter-spacing:-.045em}
+.returnBox p{margin:10px 0 16px}.returnBox .k,.firstMove .k{margin:0 0 10px;color:#5134af}
+.pace,.actions{display:flex;align-items:center;gap:16px}.pace b{white-space:nowrap;font-size:14px;color:#5839be}.pace progress{margin:0;max-width:430px}.actions{gap:22px;flex-wrap:wrap}
+.actions .go,.firstMove .go{width:fit-content;padding:15px 24px;justify-content:center}.firstMove small{display:block;color:#615875}
+.lessonList{border-top:1px solid #ddd8e6;margin:20px 0}
+.lessonRow{display:grid;width:100%;align-items:center;grid-template-columns:32px 1fr auto;gap:10px;border:0;border-bottom:1px solid #e3dfeb;border-radius:0;background:none;color:#28243b;margin:0;text-align:left;padding:17px 12px;font-size:16px}
+.lessonRow .ordinal{font-size:14px;color:#756e86;font-weight:500;font-variant-numeric:tabular-nums}.lessonRow small{font-size:13px;color:#5837c1}
+.lessonRow.currentRow,.lessonRow:hover{background:#f2effc;color:#532fb7}.stepTip{font-size:15px;color:#5e5772}
+#projectNext,#checkTrack,#unitResult{scroll-margin-top:100px}
+.compact .go{justify-content:center}.compact .pick{overflow-wrap:anywhere}
+@media(max-width:580px){.pathMap,.pathSteps{gap:4px;margin:14px 0 22px}.pathMap>div,.pathSteps button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;letter-spacing:-.025em;padding:10px 0}.pathMap b{font-size:14px;align-self:flex-start}.pathMap small{font-size:11px;line-height:1.25}.firstMove{padding:20px}.firstMove b{font-size:19px}.actions{gap:0;flex-direction:column;align-items:center}.actions .go,.firstMove .go{width:100%;padding-inline:12px}.actions .plain{padding:7px}.lessonRow{grid-template-columns:22px 1fr auto;padding:14px 5px;gap:6px;font-size:15px}.compact h1{font-size:32px}.pathSteps button span{width:21px;height:21px}.compact .go{min-height:48px}}
+@media(max-width:370px){.pathSteps button{font-size:11px}.pathMap small{font-size:10px}}

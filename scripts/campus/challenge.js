@@ -45,6 +45,7 @@ function examEntry(k){
 }
 function challenge(k,retry=false){
  if(!eligible(k))return k===3?portfolioF():trackProject(k)
+ rec().lastCourse=k;save()
  const w=trackState(k),prev=w.assessment
  if(!prev||retry&&prev.score<4){
  let v=1+Math.floor(Math.random()*18)
@@ -52,7 +53,7 @@ function challenge(k,retry=false){
  w.assessment={v,answers:{},order:[2,3,4].map(()=>shuffled([1,2,3])),attempt:(prev?.attempt||0)+1};save()
  }
  const a=w.assessment,[title,context,...qs]=freshCase(k,a.v),done=a.score!=null
- compact(act('← Mi carpeta',k===3?'portfolioF()':call('trackProject',k),'plain')+cap('Caso final · Intento '+a.attempt)+'<h1>'+title+'</h1><p>'+context+'</p>'+(done?'<h2>'+a.score+' de 5 · '+(a.score>=4?'Aprobado':'Para repasar')+'</h2>':'<p>Ingresá los números sin símbolos ni separadores de miles. Tus respuestas se guardan al escribir.</p>')+qs.map((q,i)=>'<section class=proofRow><b>'+(i+1)+' · '+q[0]+'</b>'+(done?'<p>'+esc(i<2?a.answers[i]:q[a.answers[i]])+'</p><p>'+(a.correct[i]?'✓ Correcto':'Revisá · '+esc(q[1]))+' · '+q.at(-1)+'</p>':i<2?'<input aria-label="'+q[0]+'" inputmode=decimal value="'+esc(a.answers[i])+'" oninput="answerCase('+k+','+i+',this.value)">':'<div>'+a.order[i-2].map(j=>'<button id=c'+i+'_'+j+' aria-pressed="'+(a.answers[i]===j)+'" onclick="answerCase('+k+','+i+','+j+')">'+esc(q[j])+'</button>').join('')+'</div>')+'</section>').join('')+(done?a.score>=4?defensePack(k):act('Nuevo intento con otros datos','challenge('+k+',true)'):act('Entregar examen',call('gradeCase',k))+'<p id=caseError role=status></p>'))
+ compact(act(k===3?'← Mi carpeta':'← Mi proyecto',k===3?'portfolioF()':call('trackProject',k),'plain')+cap('Caso final · Intento '+a.attempt)+(done&&a.score>=4?'<h1>Recorrido completado</h1><p>'+degrees[k][0]+' · '+a.score+' de 5 aciertos</p>'+defensePack(k)+'<details><summary>Ver mis respuestas</summary><h2>'+title+'</h2>':'<h1>'+title+'</h1>')+'<p>'+context+'</p>'+(done?'<h2>'+a.score+' de 5 · '+(a.score>=4?'Aprobado':'Para repasar')+'</h2>':'<p>Ingresá los números sin símbolos ni separadores de miles. Tus respuestas se guardan al escribir.</p>')+qs.map((q,i)=>'<section class=proofRow><b>'+(i+1)+' · '+q[0]+'</b>'+(done?'<p>'+esc(i<2?a.answers[i]:q[a.answers[i]])+'</p><p>'+(a.correct[i]?'✓ Correcto':'Revisá · '+esc(q[1]))+' · '+q.at(-1)+'</p>':i<2?'<input aria-label="'+q[0]+'" inputmode=decimal value="'+esc(a.answers[i])+'" oninput="answerCase('+k+','+i+',this.value)">':'<div>'+a.order[i-2].map(j=>'<button id=c'+i+'_'+j+' aria-pressed="'+(a.answers[i]===j)+'" onclick="answerCase('+k+','+i+','+j+')">'+esc(q[j])+'</button>').join('')+'</div>')+'</section>').join('')+(done?a.score>=4?'</details>'+catalogBack():act('Nuevo intento con otros datos','challenge('+k+',true)'):act('Entregar examen',call('gradeCase',k))+'<p id=caseError role=status></p>'))
 }
 function answerCase(k,i,x){
  const a=trackState(k).assessment
@@ -127,7 +128,7 @@ const labSources=[
 ]
 function toolLab(k){
  const l=labSources[k],w=trackState(k)
- return '<section class=card>'+cap('Taller con archivos · '+(w.artifact?'Validado':'Pendiente'))+'<h2>Trabajá con un archivo</h2><p>'+l[2]+'</p>'+act('Descargar '+l[0],'saveFile(labSources['+k+'][0],labSources['+k+'][1])','pick')+faq('Ver datos sin descargar','<code style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(l[1])+'</code>')+'<label>Importar resultado del taller · Solo datos ficticios<input type=file accept=".csv,.txt,.json,.tsv" onchange="readWorkshopFile('+k+',this)"></label><label>'+l[3]+'<textarea class=aiText maxlength=12000 id=labPaste placeholder="Pegá solo tu resultado con los datos ficticios del taller">'+esc(w.artifact||'')+'</textarea></label>'+act('Comprobar archivo',call('checkArtifact',k),'pick')+'<p id=artifactResult role=status>'+(w.artifact?'✓ Última versión válida guardada.':'')+'</p></section>'
+ return '<section class=card>'+cap('Taller con archivos · '+(w.artifact?'Validado':'Pendiente'))+'<h2>Trabajá con un archivo</h2><p>'+l[2]+'</p>'+act('Descargar '+l[0],'saveFile(labSources['+k+'][0],labSources['+k+'][1])','pick')+faq('Ver datos sin descargar','<code style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(l[1])+'</code>')+'<label>Importar resultado del taller · Solo datos ficticios<input type=file accept=".csv,.txt,.json,.tsv" onchange="readWorkshopFile('+k+',this)"></label><label>'+l[3]+'<textarea class=aiText maxlength=12000 id=labPaste oninput="trackState('+k+').fileDraft=this.value;save()" placeholder="Pegá solo tu resultado con los datos ficticios del taller">'+esc(w.fileDraft??w.artifact??'')+'</textarea></label>'+act('Comprobar archivo',call('checkArtifact',k),'pick')+'<p id=artifactResult role=status>'+(w.artifact?'✓ Última versión válida guardada.':'')+'</p></section>'
 }
 function artifactError(k,raw){
  const clean=x=>String(x).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -160,7 +161,7 @@ function checkArtifact(k){
  const raw=el('labPaste').value.trim(),error=artifactError(k,raw),w=trackState(k)
  el('artifactResult').textContent=error||'✓ Archivo validado y guardado en tu carpeta.'
  if(error)return
- if(w.artifact!==raw){w.artifact=raw;invalidateReview(k)}
+ delete w.fileDraft;save();if(w.artifact!==raw){w.artifact=raw;invalidateReview(k)}else refreshProject(k)
 }
 async function readWorkshopFile(k,input){
  const file=input.files?.[0],out=el('artifactResult'),box=el('labPaste')

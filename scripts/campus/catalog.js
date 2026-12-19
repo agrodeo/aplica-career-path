@@ -19,13 +19,13 @@ function catalogBack(){return act('← Las cinco certificaciones','front()','pla
 function courseCards(){
  return '<div class=degrees>'+degrees.map(([name,level,desc,goal,tools,units],k)=>{
  const [count,total]=progressFor(k)
- return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+'</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span><small>'+tools+'</small>'+(count?meter(count,total)+'<small>'+count+' de '+total+' actividades</small>':'')+'</span><span class=arrow>↗</span></button>'
+ return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+'</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span><small>'+tools+'</small>'+(hasStarted(k)?meter(count,total)+'<small>'+(count===total?'✓ Recorrido completado':count+' de '+total+' actividades · En curso')+'</small>':'')+'</span><span class=arrow>↗</span></button>'
  }).join('')+'</div>'
 }
 function front(){
  let current=rec().lastCourse
- if(!Number.isInteger(current)||!degrees[current])current=rec().started?3:null
- let top=current===null?'<div class=heroStart>'+cap('Aplica · Formación profesional')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Elegí una tarea que te lleva tiempo. Aprendé a delegar una parte, verificar el resultado y decidir cuándo intervenir.</p>'+act('Encontrar mi certificación →','diagnose(0)')+act('Probar el simulador de agentes','simStart(0)','plain')+'</div>':'<section class=resumeCourse>'+cap('Mi academia · Retomar')+'<h1>'+degrees[current][0]+'</h1>'+meter(...progressFor(current))+act(progressFor(current)[0]===progressFor(current)[1]?'Revisar mi trabajo →':'Continuar aprendiendo →','openDegree('+current+',true)')+act('Revisar mi recomendación','diagnose(0)','plain')+'</section>'
+ if(!Number.isInteger(current)||!degrees[current]||!hasStarted(current))current=[0,1,2,3,4].find(hasStarted)
+ let top=current===undefined?'<div class=heroStart>'+cap('Aplica · Formación profesional')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Elegí una de las cinco certificaciones o respondé cuatro preguntas para encontrar la que mejor se adapta a tu trabajo.</p>'+act('Encontrar mi certificación →','diagnose(0)')+act('Empezar desde cero','openDegree(0)','plain')+'</div>':continueBox(current)+act('Revisar mi recomendación','diagnose(0)','plain')
  draw('<div class="school page">'+top+'<div class=keys><h2>Cinco certificaciones</h2><small>Desde principiante hasta avanzado</small></div>'+courseCards()+'<div class=pilot><b>Cómo se evalúa</b><p>Cada ruta incluye prácticas, un proyecto y un caso final independiente. La credencial requiere evaluación humana y defensa. Las defensas y la emisión todavía no están abiertas.</p>'+act('Exportar mis avances','exportCourse()','plain')+act('Verificar credencial','validatePage()','plain')+'</div></div>')
 }
 function diagnose(n){
@@ -50,10 +50,12 @@ function recommendTrack(){
 }
 function openDegree(k,go=false){
  if(!degrees[k])return front()
- if(k===3){if(!rec().started)return overview();rec().lastCourse=3;save();return go?resume():finance()}
- const w=trackState(k),d=degrees[k],next=d[5].find(id=>!w.units[id])
- if(go&&eligible(k)&&w.assessment)return challenge(k);if(go)return next===undefined?trackProject(k):classPage(k,next)
- compact(catalogBack()+cap(d[1]+' · '+d[5].length+' clases, proyecto y examen')+'<h1>'+d[0]+'</h1><p>'+d[2]+'</p><p>'+d[6]+'</p>'+act(learned(k)?'Retomar recorrido →':'Comenzar certificación →','openDegree('+k+',true)')+routeFilm(k)+'<h2>Qué vas a construir</h2><p>'+d[3]+'</p>'+meter(...progressFor(k))+'<div class=list>'+d[5].map((id,j)=>act(two(j+1)+'<span>'+units[id][0]+'</span><b>'+(w.units[id]?'✓':'→')+'</b>','classPage('+k+','+id+')','item')).join('')+'</div>'+act('Abrir proyecto práctico →',call('trackProject',k),'pick')+examEntry(k)+reading(k))
+ if(k===3)return go?follow(3):rec().started?finance():overview()
+ if(!go)return initialCourse(k)
+ const w=trackState(k),ids=degrees[k][5]
+ if(eligible(k))return challenge(k)
+ const id=ids.includes(w.last)&&!w.units[w.last]?w.last:ids.find(i=>!w.units[i])
+ return id===undefined?trackProject(k):classPage(k,id)
 }
 function reading(k){
  const sources=[
@@ -69,22 +71,7 @@ function routeFilm(k){
  narrating=false
  return '<div class="cinema noprint"><div class=cinTop><b>Demostración · '+(k===4?'2:00':'1:00')+'</b>'+('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window?'<button id=voiceBtn onclick="voiceFilm('+(200+k)+')">Activar voz</button>':'')+'</div><video aria-label="Demostración del curso" playsinline controls preload=none poster="class/'+f+'.jpg" src="class/'+f+'.mp4" id=apFilm onpause="quietFilm()" onseeking="quietFilm()" onplaying="readPart(this,'+(200+k)+')" ontimeupdate="readPart(this,'+(200+k)+')" onended="quietFilm()"></video><details><summary>Apuntes del video</summary>'+trackVideos[k].map((v,j)=>act('<span>'+Math.floor(j/4)+':'+two(j*15%60)+'</span><div><b>'+esc(v[2])+'</b><br>'+esc(v[6])+'</div>',call('jumpFilm',15*j),'chapter')).join('')+'</details></div>'
 }
-function classPage(k,id){
- if(!degrees[k]?.[5].includes(id))return front()
- const u=units[id],w=trackState(k),j=degrees[k][5].indexOf(id)
- rec().lastCourse=k;save()
- compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Clase '+(j+1)+' de '+degrees[k][5].length+' · '+u[0])+'<h1>'+u[1]+'</h1><p>'+u[2]+'</p><article class=sourcePaper>'+cap('Ejemplo de trabajo')+'<p>'+u[3]+'</p></article>'+(id===0?firstTry():'')+'<h2>Probalo ahora</h2><p>'+u[4]+'</p>'+practiceCard(k,id)+(k===2?'<details><summary>Abrir laboratorio de compras</summary>'+automationPanel()+'</details>':id===3?act('Probar el agente →','simStart(0)','pick'):id===18?fileExercise(10):'')+'<h2>'+u[5]+'</h2>'+shuffled([0,1,2]).map(x=>act(u[6+x],'markUnit('+k+','+id+','+x+',this)','pick')).join('')+'<section id=unitResult role=status></section>')
-}
-function markUnit(k,id,x,btn){
- const result=el('unitResult'),w=trackState(k),u=units[id],d=degrees[k]
- if(x!==0){btn.disabled=true;result.innerHTML='<div class=note><b>Revisá el criterio</b><p>'+u[9]+'</p>Volvé a elegir.</div>'}
- else{
- w.units[id]=true;record()
- let next=d[5].find(i=>!w.units[i])
- result.innerHTML='<div class=success><b>✓ Control resuelto</b><p>'+u[9]+'</p></div>'+act(next===undefined?'Ir al proyecto →':'Siguiente clase →','openDegree('+k+',true)')
- }
- result.scrollIntoView({block:'nearest'})
-}
+
 const batchDemo=[{id:'R1',monto:80,moneda:'USD'},{id:'R1',monto:80,moneda:'USD'},{id:'R2',monto:null,moneda:'USD'},{id:'R3',monto:100,moneda:'USD'},{id:'R4',monto:180,moneda:'USD'},{id:'R5',monto:45,moneda:'ARS'},{id:'R6',monto:90,moneda:'USD'},{id:'R6',monto:92,moneda:'USD'}]
 function sortRequests(rows,limit){
  const seen=new Set()
@@ -103,20 +90,20 @@ function runFlow(){
  if(!(limit>=0)){out.textContent='Usá un límite igual o mayor a cero.';return}
  const result=sortRequests(batchDemo,limit)
  out.innerHTML=result.map(r=>'<div class=data><span>'+r.id+' · '+r.moneda+' '+(r.monto??'—')+'</span><b>'+r.ruta+' · '+r.motivo+'</b></div>').join('')+'<p>'+['Borrador','Omitir','Revisar'].map(v=>v+' '+result.filter(x=>x.ruta===v).length).join(' · ')+'</p>'
- const w=trackState(2);w.runs??={};if([80,100].includes(limit))w.runs[limit]=true;save()
+ const w=trackState(2);w.runs??={};if([80,100].includes(limit))w.runs[limit]=true;save();refreshProject(2)
 }
 let simulation
 const scenarios=['Cliente A','Cliente B','Cliente C']
 const choices=['Leer factura','Consultar depósito','Verificar saldo','Cerrar sin reclamo','Derivar saldo parcial','Derivar por falta de datos','Enviar reclamo']
-function simStart(idx){
+function simStart(idx,practice=false){
  rec().lastCourse=4;save()
- simulation={idx,seen:[],phase:0}
+ simulation={idx,seen:[],phase:0,practice};trackState(4).simPending=structuredClone(simulation);save()
  simView()
 }
 function simView(message=''){
- const {idx,seen,phase}=simulation,done=phase===4,w=trackState(4)
+ const {idx,seen,phase,practice}=simulation,done=phase===4,w=trackState(4)
  const available=phase<2?[0,1,6,5]:phase===2?[2,3,4,5,6]:[3,4,5,6]
- compact(act('← Agentes y aplicaciones de IA','openDegree(4)','plain')+cap('Simulador · Caso '+(idx+1)+' de 3')+'<h1>¿Hay que reclamar el pago?</h1><p>Vos elegís el próximo paso en lugar del modelo. La aplicación ejecuta herramientas simuladas sobre datos ficticios. Tu objetivo es evitar reclamos indebidos.</p><div class=flow>'+scenarios.map((s,j)=>act(s+(w.traces?.[j]?' ✓':''),call('simStart',j),idx===j?'chosen':'pick')).join('')+'</div><article class=sourcePaper><b>'+scenarios[idx]+' · Factura 41 · «Ya pagué»</b><p>Podés hacer tres consultas. El envío de mensajes está deshabilitado.</p>'+seen.map((v,j)=>'<div class=stepLog>'+cap('Paso '+(j+1))+'<b>'+esc(v[0])+'</b><p>'+esc(v[1])+'</p></div>').join('')+'</article>'+(message?'<p role=status class=note>'+message+'</p>':'')+(done?'<h2>✓ Decisión registrada</h2>'+([0,1,2].every(i=>w.traces?.[i])?'':act('Siguiente caso →',call('simStart',[0,1,2].find(i=>!w.traces?.[i]))))+act('Ir al proyecto','trackProject(4)','pick'):'<h2>Elegí una acción</h2>'+available.map(a=>act(choices[a],call('simAct',a),'pick')).join(''))+act('Reiniciar caso',call('simStart',idx),'plain'))
+ compact(act(practice?'← Volver a practicar':'← Volver al proyecto',practice?'classPage(4,3,1)':'trackProject(4,0)','plain')+cap('Simulador · Caso '+(idx+1)+' de 3')+'<h1>¿Hay que reclamar el pago?</h1><p>Vos elegís el próximo paso en lugar del modelo. La aplicación ejecuta herramientas simuladas sobre datos ficticios. Tu objetivo es evitar reclamos indebidos.</p><div class=flow>'+scenarios.map((s,j)=>act(s+(w.traces?.[j]?' ✓':''),'simStart('+j+','+practice+')',idx===j?'chosen':'pick')).join('')+'</div><article class=sourcePaper><b>'+scenarios[idx]+' · Factura 41 · «Ya pagué»</b><p>Podés hacer tres consultas. El envío de mensajes está deshabilitado.</p>'+seen.map((v,j)=>'<div class=stepLog>'+cap('Paso '+(j+1))+'<b>'+esc(v[0])+'</b><p>'+esc(v[1])+'</p></div>').join('')+'</article>'+(message?'<p role=status class=note>'+message+'</p>':'')+(done?'<h2>✓ Decisión registrada</h2>'+(practice?act('Continuar mi clase →','classPage(4,3,2)'):[0,1,2].every(i=>w.traces?.[i])?'':act('Siguiente caso →',call('simStart',[0,1,2].find(i=>!w.traces?.[i]))))+(practice?'':act('Volver al proyecto','trackProject(4)','pick')):'<h2>Elegí una acción</h2>'+available.map(a=>act(choices[a],call('simAct',a),'pick')).join(''))+act('Reiniciar caso','simStart('+idx+','+practice+')','plain'))
  if(seen.length||message)el('app').lastElementChild?.previousElementSibling?.lastElementChild?.scrollIntoView({block:'end'})
 }
 function simAct(action){
@@ -126,8 +113,8 @@ function simAct(action){
  const plan=idx===2?[0,1,5]:[0,1,2,idx===0?3:4]
  if(action!==plan[phase])return simView(['El cliente dice que pagó. Necesitás primero la referencia que figura en la factura.','El registro contable no incluye los movimientos de hoy. Buscá la referencia en el banco.',idx===2?'Sin respuesta bancaria no podés concluir cuánto falta. Pedí ayuda indicando el error.':'Todavía falta comparar el importe facturado con lo acreditado.',idx===0?'El saldo es cero. Evitá generar una gestión innecesaria.':'Queda un saldo provisional. Una persona debe comprobar si hay otro depósito.'][phase])
  const steps=[['leerFactura(41)','USD 500 · Referencia N41 · Sin movimientos de hoy'],['buscarDepósito("N41")',idx===2?'Tiempo de espera agotado. Sin datos confirmados.':'Acreditados USD '+(idx?300:500)],['calcularSaldo()','USD 500 − USD '+(idx?300:500)+' = USD '+(idx?200:0)],[choices[3],'Saldo en cero. No se envía reclamo.'],[choices[4],'Quedan USD 200 por conciliar. Revisar otros pagos antes de contactar.'],[choices[5],'El banco no respondió. Solicitar revisión sin asumir falta de pago.']]
- s.seen.push(steps[action]);s.phase++
- if(s.phase===plan.length){s.phase=4;let w=trackState(4);w.traces??={};w.traces[idx]=s.seen;record()}
+ s.seen.push(steps[action]);s.phase++;trackState(4).simPending=structuredClone(s);save()
+ if(s.phase===plan.length){s.phase=4;let w=trackState(4);delete w.simPending;w.traces??={};w.traces[idx]=s.seen;record()}
  simView()
 }
 const projectInfo=[
@@ -137,10 +124,8 @@ const projectInfo=[
  null,
  ['Diseño de un agente de cobranzas','Resolvé los tres escenarios. Una consulta bancaria fallida y una respuesta que indica saldo cero tienen efectos distintos.','Definí objetivo, herramientas permitidas, límites, criterio de parada, registro de acciones y condición de intervención humana. Incluí qué harías si cliente y banco discrepan.','¿Cuántos casos se cierran sin derivación a una persona?',1,'Solo cerrá cuando la información esté completa y no quede saldo.','El pago total se cierra. El parcial y el fallo bancario se derivan.']
 ]
-function trackProject(k){
- const w=trackState(k),p=projectInfo[k]
- rec().lastCourse=k;save()
- compact(act('← '+degrees[k][0],call('openDegree',k),'plain')+cap('Proyecto · '+learned(k)+' de '+degrees[k][5].length+' clases')+'<h1>'+p[0]+'</h1><div class=note>'+p[1]+'</div>'+(k===2?automationPanel():k===4?scenarios.map((s,i)=>act(s+(w.traces?.[i]?' ✓':' →'),call('simStart',i),'pick')).join(''):'')+toolLab(k)+reviewBox(k)+'<h2>Tu entrega</h2><p>Volvé al caso original · '+p[1]+'</p><p>'+p[2]+'</p>'+copyArea('brief',projectBrief(k),'Copiar consigna para mi asistente')+'<label>'+p[3]+'<input inputmode=decimal id=shortAnswer value="'+esc(w.number)+'" oninput="trackState('+k+').number=this.value;invalidateReview('+k+')"></label><label>Tu versión revisada · mínimo 20 palabras<textarea maxlength=4500 oninput="saveDraft('+k+',this.value)">'+esc(w.memo)+'</textarea></label>'+reviewTutor(k)+act('Revisar el proyecto',call('finishTrack',k))+'<div id=checkTrack role=status>'+(eligible(k)?modelReview(k):'')+'</div>'+act('Exportar proyecto y evidencias',call('trackDownload',k),'pick')+'<small>El control automático revisa el resultado y los pasos registrados. La calidad del informe requiere revisión humana. No se emite una credencial en esta etapa.</small>')
+function deliveryForm(k,w,p){
+ return ''+'<h2>Tu entrega</h2><p>'+p[1]+'</p><p>'+p[2]+'</p>'+ '<details><summary>Preparar un borrador con mi asistente</summary>'+copyArea('brief',projectBrief(k),'Copiar consigna para mi asistente')+'</details>'+'<label>'+p[3]+'<input inputmode=decimal id=shortAnswer value="'+esc(w.number)+'" oninput="trackState('+k+').number=this.value;invalidateReview('+k+')"></label><label>Tu versión revisada · mínimo 20 palabras<textarea maxlength=4500 oninput="saveDraft('+k+',this.value)">'+esc(w.memo)+'</textarea></label>'+reviewTutor(k)+act('Revisar el proyecto',call('finishTrack',k))+'<div id=checkTrack role=status>'+(eligible(k)?modelReview(k):'')+'</div>'
 }
 function saveDraft(k,val){let w=trackState(k);w.memo=val;invalidateReview(k);el('writingResult').textContent=''}
 function finishTrack(k){
@@ -155,12 +140,12 @@ function finishTrack(k){
  if(message){out.textContent=message;return}
  w.number=el('shortAnswer').value
  w.done=true;record()
- out.innerHTML=modelReview(k)
+ out.innerHTML=modelReview(k);out.scrollIntoView?.({block:'start'})
 }
 function trackDownload(k){const w=trackState(k);saveFile('aplica-proyecto-'+(k+1)+'.txt',[degrees[k][0],projectInfo[k][1],projectInfo[k][2],w.memo||'',w.artifact||'',reviewLog(k),degrees[k][5].filter(i=>w.notes?.[i]).map(i=>units[i][1]+'\n'+w.notes[i]).join('\n\n'),w.done?projectInfo[k][6]:'Control pendiente',k===4?JSON.stringify(w.traces||{},null,2):k===2?JSON.stringify([80,100].filter(v=>w.runs?.[v]).map(v=>({limite:v,salida:sortRequests(batchDemo,v)})),null,2):''].join('\n\n'))}
 function practiceCard(k,id){
  const [task,guide]=actionCards[id],w=trackState(k)
- return '<p>Probá esta consigna en un asistente autorizado. Usá solo datos ficticios y revisá la respuesta antes de seguir.</p>'+copyArea('activity',task,'Copiar consigna')+faq('Comparar con la guía de corrección',esc(guide))+'<label>¿Qué corregirías o verificarías?<textarea class=aiText maxlength=1200 placeholder="Tu observación se guarda en este dispositivo y se incluye en tu proyecto." oninput="saveNote('+k+','+id+',this.value)">'+esc(w.notes?.[id])+'</textarea></label>'
+ return '<p>Probá esta consigna en un asistente autorizado. Usá solo datos ficticios y revisá la respuesta antes de seguir.</p>'+copyArea('activity',w.activity?.[id]??task,'Copiar consigna').replace('id="activity"','id="activity" oninput="preserveStep('+k+','+id+',this.value)"')+faq('Comparar con la guía de corrección',esc(guide))+'<label>¿Qué corregirías o verificarías? · Nota opcional<textarea class=aiText maxlength=1200 placeholder="Tu observación se guarda en este dispositivo y se incluye en tu proyecto." oninput="saveNote('+k+','+id+',this.value)">'+esc(w.notes?.[id])+'</textarea></label>'
 }
 function saveNote(k,id,value){const w=trackState(k);w.notes??={};w.notes[id]=value;save()}
 
@@ -199,12 +184,12 @@ function reviewHint(k,i){
 }
 function chooseReview(k,i,j){
  const w=trackState(k)
- w.checks??={};w.checks[i]=j
+ w.checks??={};if(w.checks[i]===j)return;w.checks[i]=j
  reviews[k][1].forEach((_,n)=>el('opt'+i+'_'+n).setAttribute('aria-pressed',String(j===n)))
  el('hint'+i).textContent=reviewHint(k,i)
  invalidateReview(k)
 }
-function invalidateReview(k){trackState(k).done=false;delete trackState(k).assessment;el('checkTrack').textContent='';save()}
+function invalidateReview(k){trackState(k).done=false;delete trackState(k).assessment;if(el('checkTrack'))el('checkTrack').textContent='';save();refreshProject(k)}
 function audited(k){return reviews[k].slice(2).every((r,i)=>trackState(k).checks?.[i]===r[1])}
 function reviewLog(k){
  const [intro,labels,...rows]=reviews[k]
