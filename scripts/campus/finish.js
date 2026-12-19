@@ -53,7 +53,7 @@ function downloadSummary(k){
  const w=trackState(k),a=w.assessment
  if(!eligible(k)||!(a?.score>=4))return
  const [title,context,...qs]=freshCase(k,a.v)
- const sections=['APLICA  /  '+degrees[k][0],degrees[k][1],'Recorrido completado · Examen '+a.score+'/5','Resumen personal. La credencial requiere una defensa y revisión independiente.','MI PROYECTO',k===3?rec().project[9]:w.memo,k===3?projectFields.map((f,i)=>f[0]+' · '+rec().project[i]).join('\n'):reviewLog(k),'EXAMEN · '+title,context,...qs.map((q,i)=>[q[0],'Mi respuesta · '+(i<2?a.answers[i]:q[a.answers[i]]),a.correct[i]?'Correcto':'Respuesta esperada · '+q[1],q.at(-1)].join('\n'))]
+ const sections=['APLICA  /  '+degrees[k][0],degrees[k][1],'Recorrido completado · Examen '+a.score+'/5','Resumen personal. La credencial requiere una defensa y revisión independiente.','TALLERES',labSummary(k),'MI PROYECTO',k===3?rec().project[9]:w.memo,k===3?projectFields.map((f,i)=>f[0]+' · '+rec().project[i]).join('\n'):reviewLog(k),'EXAMEN · '+title,context,...qs.map((q,i)=>[q[0],'Mi respuesta · '+(i<2?a.answers[i]:q[a.answers[i]]),a.correct[i]?'Correcto':'Respuesta esperada · '+q[1],q.at(-1)].join('\n'))]
  saveFile('resumen-'+courseCodes[k]+'.txt',sections.join('\n\n'))
 }
 function courseShelf(skip){

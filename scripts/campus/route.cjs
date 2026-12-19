@@ -19,6 +19,26 @@ function answerTest(bad){
  }
  inspect()
 }
+function completeSeminar(k,id){
+ const j=run('seminarIndex('+k+','+id+')')
+ if(j<0)return
+ inspect()
+ assert(run('app.innerHTML').includes('Verificar los resultados'))
+ run('verifyLab('+k+','+j+')')
+ assert(!run('labRecord('+k+','+j+').checked'))
+ run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')')
+ inspect();assert(run('app.innerHTML').includes('Verificar los resultados'))
+ run('(()=>{const k='+k+',j='+j+',s=seminars[k][j];editLab(k,j,"a",String(s[7][1]));editLab(k,j,"b",String(s[8][1]));editLab(k,j,"reason","Comparé los datos de la fuente original y revisé cada cifra en la planilla para detectar errores antes de enviar mi recomendación.");verifyLab(k,j)})()')
+ assert(run('labRecord('+k+','+j+').checked'))
+ run('editLab('+k+','+j+',"change","Al modificar el supuesto se requiere un nuevo cálculo independiente y verificar si las condiciones de aprobación siguen siendo válidas.");verifyLab('+k+','+j+',true)')
+ assert(run('labRecord('+k+','+j+').passed'))
+ run(k===3?'lesson('+id+',3)':'classPage('+k+','+id+',2)')
+ inspect()
+}
+for(let k=0;k<5;k++){
+ assert.equal(run('workload('+k+').hours'),[8,10,11,26,12][k])
+ for(let j=0;j<4;j++){run('seminar('+k+','+j+',true)');inspect()}
+}
 run('begin()')
 for(let m=0;m<8;m++){
  assert.equal(run('current()'),m)
@@ -34,6 +54,7 @@ for(let m=0;m<8;m++){
  assert(run('aiRecord('+n+').checked'),n+' '+node('aiFeedback').innerHTML)
  run('revealAI('+n+')')
  for(let k=1;k<=3;k++){run('lesson('+n+','+k+')');inspect()}
+  completeSeminar(3,n)
   run('finance();resume()');assert(run('app.innerHTML').includes('numAns'))
   run('el("numAns").value="1234567";practice('+n+')');assert(!run('rec().done['+n+']'))
   run('el("numAns").value=compute('+n+',variant('+n+',0)).toFixed(2);practice('+n+')');inspect()
@@ -77,7 +98,8 @@ for(let stage=0;stage<3;stage++){
  run('classPage('+k+','+id+','+stage+')');inspect()
  run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')');inspect()
  assert.equal(run('trackState('+k+').pages['+id+']'),stage)
- assert(run('app.innerHTML').includes(['Ir a la práctica','Comprobar lo aprendido','Elegí una respuesta'][stage]))
+ if(stage===2)completeSeminar(k,id)
+ assert(run('app.innerHTML').includes(['Ir a la práctica','Copiar consigna','Elegí una respuesta'][stage]))
 }
 run('markUnit('+k+','+id+',1,{});markUnit('+k+','+id+',0,{})')
 }

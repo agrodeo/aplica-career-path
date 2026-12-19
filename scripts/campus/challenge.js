@@ -40,11 +40,14 @@ function freshCase(k,v){
 }
 function examEntry(k){
  if(!eligible(k))return ''
+ if(requiredSeminar(k)>=0)return '<section class=card><h2>Antes del examen</h2><p>Conservamos tus clases aprobadas. Completá los talleres pendientes para rendir el caso final.</p>'+act('Abrir taller →',call('challenge',k))+'</section>'
  const a=trackState(k).assessment
  return '<section class=card>'+cap('Caso final independiente')+'<h2>'+(a?.score>=4?'Caso aprobado · '+a.score+'/5':'Resolvé un caso sin pistas')+'</h2><p>Dos cálculos y tres decisiones. Necesitás cuatro aciertos de cinco. Recibís las correcciones al entregar.</p>'+act(a?.score>=4?'Ver resultado y carpeta':a?.score!=null?'Ver corrección y reintentar':a?'Retomar examen':'Empezar examen',call('challenge',k))+'</section>'
 }
 function challenge(k,retry=false){
  if(!eligible(k))return k===3?portfolioF():trackProject(k)
+ const missing=requiredSeminar(k)
+ if(missing>=0)return seminar(k,missing)
  rec().lastCourse=k;save()
  const w=trackState(k),prev=w.assessment
  if(!prev||retry&&prev.score<4){

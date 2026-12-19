@@ -32,7 +32,7 @@ const tally=()=>modules.reduce((a,m,k)=>a+countDone(k)+m[2].filter(labOK).length
 function nextAction(){
  let z=rec(),m=current()
  if(!z.started)return ['Conocé el programa','overview()','Comenzar certificación']
- if(eligible(3))return [nextPlace(3)[0],'challenge(3)',trackState(3).assessment?.score>=4?'Ver mi carpeta':'Ir al caso final']
+ if(Number.isInteger(trackState(3).activeLab)||eligible(3)){const [what,label,cmd]=nextPlace(3);return [what,cmd,label]}
  if(m===8)return !z.projectOK?['El desafío de Norte','project()','Abrir proyecto']:!z.finalOK?['Examen integrador','exam(8)','Rendir examen']:['Entrega y defensa','portfolioF()','Preparar entrega']
  if(inProgress(m)!==null)return [exercises[z.last][0],call('lesson',z.last),'Retomar la clase']
  for(let h=m*5;h<m*5+5;h++)if(!z.done[h])return [exercises[h][0],call('lesson',h),'Continuar aprendiendo']
@@ -60,7 +60,7 @@ function catalog(track){
 }
 function previewModule(m){compact(act('← Programa','overview()','plain')+cap('Módulo '+(m+1))+'<h1>'+modules[m][0]+'</h1><p>'+modules[m][1]+'</p>'+book.slice(5*m,5*m+5).map((b,j)=>'<p>'+two(j+1)+' · '+exercises[5*m+j][0]+'</p>').join('')+'<h2>Prácticas</h2>'+modules[m][2].map(n=>'<p>'+labName(n)+'</p>').join('')+act('Ir a mi academia','finance()'))}
 function overview(){
- compact(catalogBack()+cap('Intermedio a avanzado · 8 módulos · 40 clases con IA')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+pathway(3)+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+movie(-1)+'<h2>Cómo se trabaja con IA</h2><p>Abrí un chat junto al aula. En cada clase vas a recibir un documento ficticio y un pedido editable. Copiá el pedido al chat, traé la respuesta y contrastala con el documento. Si falla, practicá cómo corregirla. Aplica evalúa los datos y los cálculos. No accede a tu cuenta externa.</p><h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
+ compact(catalogBack()+cap('Intermedio a avanzado · 26 h estimadas · 8 módulos · 40 clases con IA')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+pathway(3)+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+courseInfo(3)+seminarList(3)+movie(-1)+'<h2>Cómo se trabaja con IA</h2><p>Abrí un chat junto al aula. En cada clase vas a recibir un documento ficticio y un pedido editable. Copiá el pedido al chat, traé la respuesta y contrastala con el documento. Si falla, practicá cómo corregirla. Aplica evalúa los datos y los cálculos. No accede a tu cuenta externa.</p><h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
 }
 function begin(){rec().started=true;rec().lastCourse=3;save();resume()}
 function resume(){rec().lastCourse=3;save();let m=current();if(m===8)return !rec().projectOK?project():!rec().finalOK?exam(8):challenge(3)
@@ -138,14 +138,15 @@ function lesson(n,stage,sample=false){
  sampleMode=sample
  if(stage===undefined)stage=z.done[n]?0:([0,1,2,3,5].includes(z.drafts[n])?z.drafts[n]:0)
  if(stage>=1&&stage<=3&&!z.done[n]&&!aiRecord(n).checked)stage=5
- if(!sample){z.started=true;z.lastCourse=3;z.last=n;z.drafts[n]=stage===4?0:stage;save()}
+ if(!sample){delete trackState(3).activeLab;z.started=true;z.lastCourse=3;z.last=n;z.drafts[n]=stage===4?0:stage;save()}
+ if(!sample&&stage===3&&needsLab(3,n))return seminar(3,seminarIndex(3,n))
  const head=act(sample?'← Salir de la muestra':'← '+modules[m][0],sample?'front()':call('modulePage',m),'plain')+cap((sample?'Clase de muestra':'Módulo '+(m+1)+' · Clase '+(n%5+1)+' de 5')+' / '+['El encargo','Comprensión','Planilla','Práctica','Resultado','Trabajá con IA'][stage])+meter([0,2,3,4,5,1][stage],5)+'<h1>'+esc(stage===0||stage===5?exercises[n][0]:b[0])+'</h1>'
  const step=(k,lbl)=>act(lbl,'lesson('+n+','+k+','+sample+')')
  let body=''
- if(stage===0)body=aiOpen(n)
+ if(stage===0)body=(sample?'':readings(3,n))+aiOpen(n)
  if(stage===5)body=aiWorkshop(n)
  if(stage===1)body='<h2>'+b[8]+'</h2>'+shuffled([0,1,2]).map(k=>act(b[9+k],'concept('+n+','+k+',this)','pick')).join('')+'<div id=reason role=status></div>'
- if(stage===2)body='<p>Ahora comprobá el análisis sin depender del chat.</p>'+movie(n)+'<p>'+b[3]+'</p>'+sheetTable(n,storedSheet(n),true)+act('Restaurar ejemplo',call('resetSheet',n),'plain')+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Usá la fórmula sin copiar el valor que te dio el chat.</p>'+fileExercise(n)+step(3,'Probar sin ayuda →')
+ if(stage===2)body='<p>Ahora comprobá el análisis sin depender del chat.</p>'+movie(n)+'<p>'+b[3]+'</p>'+sheetTable(n,storedSheet(n),true)+act('Restaurar ejemplo',call('resetSheet',n),'plain')+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Usá la fórmula sin copiar el valor que te dio el chat.</p>'+fileExercise(n)+step(3,!sample&&needsLab(3,n)?'Abrir taller de Finanzas →':'Probar sin ayuda →')
  if(stage===3){
  let attempt=Number(z.tries[n])||0,v=variant(n,attempt)
  body='<p>Norte actualizó los datos. Calculá <b>'+b[7].toLowerCase()+'</b> para este caso.</p>'+sheetTable(n,v,false).replace(/<div class=eq>.*?<\/div>/,'')+'<form onsubmit="event.preventDefault();practice('+n+')"><label>'+b[7]+'<input required maxlength=32 id=numAns inputmode=decimal placeholder="Sin separador de miles · 2 decimales"></label><button class=go>Comprobar resultado</button></form><div id=reason role=status></div>'
@@ -167,6 +168,7 @@ function concept(n,k,btn){
 }
 function numberVal(raw){const t=String(raw).trim().replace(',','.');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN}
 function practice(n){
+ if(!sampleMode&&needsLab(3,n))return seminar(3,seminarIndex(3,n))
  if(!aiRecord(n).checked&&!rec().done[n])return lesson(n,5,sampleMode)
  const z=rec(),v=variant(n,Number(z.tries[n])||0),expected=compute(n,v),got=numberVal(el('numAns').value)
  if(!Number.isFinite(got)){el('reason').textContent='Escribí un número sin separador de miles.';return}

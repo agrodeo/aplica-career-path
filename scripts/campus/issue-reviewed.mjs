@@ -12,13 +12,17 @@ guard(Array.isArray(scores)&&scores.length===4&&scores.every(x=>Number.isInteger
 guard(pack.version===2&&course===pack.course,'Curso o versión incorrectos')
 const source=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8')
 const ctx=vm.createContext({pack,numberVal:x=>num(x)})
-const api=vm.runInContext(source('catalog.js')+'\n'+source('challenge.js')+`
+const api=vm.runInContext(source('catalog.js')+'\n'+source('challenge.js')+'\n'+source('depth.js')+`
 function rec(){return {routes:{[courseCodes.indexOf(pack.course)]:pack.work}}}
-;({courseCodes,degrees,artifactError,audited,projectInfo,writtenCheck,freshCase})`,ctx)
+;({courseCodes,seminars,degrees,artifactError,audited,projectInfo,writtenCheck,freshCase})`,ctx)
 const k=api.courseCodes.indexOf(course),w=pack.work,a=w.assessment
 guard(k>=0&&Number.isInteger(a.v)&&a.v>=1&&a.v<=18,'Examen incorrecto')
 const test=api.freshCase(k,a.v).slice(2)
 const num=x=>/^-?\d+([.,]\d+)?$/.test(String(x).trim())?Number(String(x).replace(',','.')):NaN
+guard(api.seminars[k].every((s,i)=>{
+ const l=w.labs?.[i]
+ return l?.passed===true&&Math.abs(num(l.a)-s[7][1])<.005&&Math.abs(num(l.b)-s[8][1])<.005&&l.reason?.trim().split(/\s+/).length>=20&&l.change?.trim().split(/\s+/).length>=15
+}),'Faltan talleres o los cálculos no coinciden')
 const hits=test.filter((q,i)=>i<2?Math.abs(num(a.answers[i])-q[1])<.005:a.answers[i]===1).length
 guard(hits>=4&&a.score===hits,'El examen no coincide con el resultado')
 if(k===3){

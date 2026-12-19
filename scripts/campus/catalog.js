@@ -19,7 +19,7 @@ function catalogBack(){return act('← Las cinco certificaciones','front()','pla
 function courseCards(){
  return '<div class=degrees>'+degrees.map(([name,level,desc,goal,tools,units],k)=>{
  const [count,total]=progressFor(k)
- return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+'</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span><small>'+tools+'</small>'+(hasStarted(k)?meter(count,total)+'<small>'+(count===total?'✓ Recorrido completado':count+' de '+total+' actividades · En curso')+'</small>':'')+'</span><span class=arrow>↗</span></button>'
+ return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+' · '+workload(k).hours+' h estimadas · 4 talleres</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span><small>'+tools+'</small>'+(hasStarted(k)?meter(count,total)+'<small>'+(count===total?'✓ Recorrido completado':count+' de '+total+' actividades · En curso')+'</small>':'')+'</span><span class=arrow>↗</span></button>'
  }).join('')+'</div>'
 }
 function front(){
@@ -46,7 +46,7 @@ function pickDegree(n,j){
 function recommendTrack(){
  const [task,experience,k]=rec().interests,d=degrees[k],pre=experience===0&&k>0?0:experience===1&&k===4?2:null
  const related=task!==k&&task!==pre?act('También para tu trabajo · '+degrees[task][0],call('openDegree',task),'pick'):''
- compact(catalogBack()+cap('Por tu objetivo · '+d[1])+'<h1>'+d[0]+'</h1><p>'+d[2]+'</p><div class=card><h2>Tu proyecto</h2><p>'+d[3]+'</p><small>'+d[6]+' Tu ritmo · '+minutes()+' minutos diarios.</small></div>'+(pre!==null?'<p>Por tu experiencia, te conviene construir primero una base en '+degrees[pre][0]+'. Podés entrar directamente a cualquiera de las dos.</p>'+act('Empezar por '+degrees[pre][0],call('openDegree',pre),'pick'):'')+act('Ver programa recomendado →',call('openDegree',k))+related)
+ compact(catalogBack()+cap('Por tu objetivo · '+d[1]+' · '+workload(k).hours+' h estimadas')+'<h1>'+d[0]+'</h1><p>'+outlines[k][1]+'</p><div class=card><h2>Tu proyecto</h2><p>'+d[3]+'</p><small>'+d[6]+' Tu ritmo · '+minutes()+' minutos diarios.</small></div>'+(pre!==null?'<p>Por tu experiencia, te conviene construir primero una base en '+degrees[pre][0]+'. Podés entrar directamente a cualquiera de las dos.</p>'+act('Empezar por '+degrees[pre][0],call('openDegree',pre),'pick'):'')+act('Ver programa recomendado →',call('openDegree',k))+related)
 }
 function openDegree(k,go=false){
  if(!degrees[k])return front()
