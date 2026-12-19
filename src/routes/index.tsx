@@ -39,7 +39,7 @@ const otherCompanies = coveredCompanies.filter((company) => !logoCompanies.has(c
 // __root.tsx, and ships no og:image so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Aplica · Finanzas con inteligencia artificial" }, { name: "description", content: "Modelá cobranzas, auditá cierres y defendé decisiones financieras con IA." }, { property: "og:title", content: "Aplica · Finanzas con inteligencia artificial" }, { property: "og:description", content: "Modelá cobranzas, auditá cierres y defendé decisiones financieras con IA." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Aplica · IA para el trabajo" }, { name: "description", content: "Cinco certificaciones prácticas de IA para el trabajo. Desde correos y planillas hasta automatizaciones y agentes." }, { property: "og:title", content: "Aplica · IA para el trabajo" }, { property: "og:description", content: "Cinco certificaciones prácticas de IA para el trabajo. Desde correos y planillas hasta automatizaciones y agentes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Index,
 });
 
@@ -54,7 +54,7 @@ function attachAcademy(frame: HTMLIFrameElement | null) {
 }
 function Index() {
   if (typeof window === "undefined" || new URLSearchParams(window.location.search).get("empleos") !== "1") {
-    return <iframe ref={attachAcademy} onLoad={(event) => attachAcademy(event.currentTarget)} title="Aplica · Finanzas con inteligencia artificial" src={import.meta.env.BASE_URL + "academia.html?v=taller-ia-1"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
+    return <iframe ref={attachAcademy} onLoad={(event) => attachAcademy(event.currentTarget)} title="Aplica · IA para el trabajo" src={import.meta.env.BASE_URL + "academia.html?v=cinco-1"} style={{ display: "block", border: 0, width: "100%", height: "100dvh" }} />;
   }
   return (
     <div className="home-continuum">

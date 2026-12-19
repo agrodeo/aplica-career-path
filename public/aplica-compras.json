@@ -1,0 +1,72 @@
+{
+  "name": "Aplica - Compras simuladas",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "c78fda89-13ae-4599-8d97-23cb00000000",
+      "name": "Iniciar prueba",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c78fda89-13ae-4599-8d97-23cb00000001",
+      "name": "Campos simulados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        290,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [\n  {\n    \"id\": \"R1\",\n    \"monto\": 80,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R1\",\n    \"monto\": 80,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R2\",\n    \"monto\": null,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R3\",\n    \"monto\": 100,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R4\",\n    \"monto\": 180,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R5\",\n    \"monto\": 45,\n    \"moneda\": \"ARS\"\n  },\n  {\n    \"id\": \"R6\",\n    \"monto\": 90,\n    \"moneda\": \"USD\"\n  },\n  {\n    \"id\": \"R6\",\n    \"monto\": 92,\n    \"moneda\": \"USD\"\n  }\n].map(json=>({json}));"
+      }
+    },
+    {
+      "id": "c78fda89-13ae-4599-8d97-23cb00000002",
+      "name": "Validar y clasificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        580,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const limite=100;\nfunction sortRequests(rows,limit){\n const seen=new Set()\n return rows.map(({id,monto,moneda})=>{\n const conflict=rows.some(r=>r.id===id&&(r.monto!==monto||r.moneda!==moneda))\n const reason=conflict?'Conflicto':seen.has(id)?'Copia':!Number.isFinite(monto)||monto<=0?'Falta monto válido':moneda!=='USD'?'Moneda':monto>limit?'Límite':'Completo'\n seen.add(id)\n return {id,monto,moneda,ruta:reason==='Completo'?'Borrador':reason==='Copia'?'Omitir':'Revisar',motivo:reason}\n })\n}\nreturn sortRequests($input.all().map(item=>item.json),limite).map(json=>({json}));"
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar prueba": {
+      "main": [
+        [
+          {
+            "node": "Campos simulados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos simulados": {
+      "main": [
+        [
+          {
+            "node": "Validar y clasificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

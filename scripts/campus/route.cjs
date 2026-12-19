@@ -9,7 +9,7 @@ function inspect(){
  assert(!html.includes('undefined'),html.slice(0,200))
 }
 run('front()');inspect()
-for(let j=0;j<9;j++){run('diagnose('+j+');chooseProfile('+j+',0)');inspect()}
+for(let j=0;j<4;j++){run('diagnose('+j+');pickDegree('+j+',0)');inspect()}
 run('overview()');inspect()
 run('lesson(11,0,true);lesson(11,3,true);el("numAns").value=String(compute(11,variant(11,0)));practice(11)');assert(!run('rec().done[11]'))
 function answerTest(bad){
@@ -53,7 +53,7 @@ run('project()');inspect()
 run('projectFields.forEach((f,j)=>updateProject(j,String(f[1])));checkProject(false);updateProject(8,"1");updateProject(9,"Simulación 1. ".repeat(25));checkProject(true);startTest(8)')
 answerTest(false)
 assert.equal(run('tally()'),65)
-run('landing()');inspect()
+run('finance()');inspect()
 assert(run('app.innerHTML').includes('100 %'))
 run('portfolioF()');inspect()
 console.log('Full path OK, 40 lessons, 15 labs, 8 fail/retry tests, capstone and final exam')
@@ -63,3 +63,17 @@ run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;lesson(0,2)')
 assert.equal(run('storedSheet(0)[1]'),20)
 assert(run('app.innerHTML').includes('value="20"'))
 console.log('Saved values restored')
+run('front()');inspect();assert.equal((run("app.innerHTML").match(/class=degree /g)||[]).length,5)
+for(let k of [0,1,2,4]){
+run('openDegree('+k+')');inspect()
+for(let id of run('degrees['+k+'][5]')){
+run('classPage('+k+','+id+')');inspect()
+run('markUnit('+k+','+id+',1,{});markUnit('+k+','+id+',0,{})')
+}
+if(k===2)run('for(let lim of [80,100]){el("flowCap").value=String(lim);runFlow()}')
+if(k===4){for(let j of [0,1,2]){run('simStart('+j+');simAct(6)');assert.equal(run('simulation.phase'),0);for(let action of [[0,1,2,3],[0,1,2,4],[0,1,5]][j])run('simAct('+action+')');inspect()}}
+run('trackProject('+k+')');inspect()
+run('saveDraft('+k+',"test");el("shortAnswer").value=String(projectInfo['+k+'][4]);finishTrack('+k+')')
+assert(run('trackState('+k+').done'))
+}
+console.log('Five routes passed')
