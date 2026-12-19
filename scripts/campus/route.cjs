@@ -113,13 +113,24 @@ function testCase(k){
  assert(node('caseError').textContent.includes('Completá'))
  for(let i=2;i<5;i++)for(let j=1;j<=3;j++)node('c'+i+'_'+j).setAttribute=()=>{}
  const v=run('trackState('+k+').assessment.v')
- run('for(let i=0;i<5;i++)answerCase('+k+',i,i<2?"-1":2);gradeCase('+k+')')
+ run('for(let i=0;i<5;i++)answerCase('+k+',i,i<2?"-1":2);gradeCase('+k+')');inspect()
+ assert(run('app.innerHTML').includes('Revisá tus respuestas'))
+ run('gradeCase('+k+')')
  assert.equal(run('trackState('+k+').assessment.score'),0)
  run('challenge('+k+',true)')
  assert.notEqual(v,run('trackState('+k+').assessment.v'))
- run('freshCase('+k+',trackState('+k+').assessment.v).slice(2).forEach((q,i)=>answerCase('+k+',i,i<2?String(q[1]):1));gradeCase('+k+')')
+ for(let i=0;i<5;i++){
+  run('answerCase('+k+','+i+','+(i<2?'String(freshCase('+k+',trackState('+k+').assessment.v)['+(i+2)+'][1])':'1')+');nextQuestion('+k+')')
+  run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')');inspect()
+  assert.equal(run('trackState('+k+').assessment.page'),i+1)
+ }
+ run('editQuestion('+k+',2);answerCase('+k+',2,2);nextQuestion('+k+')');inspect()
+ assert.equal(run('trackState('+k+').assessment.page'),5)
+ run('editQuestion('+k+',2);answerCase('+k+',2,1);nextQuestion('+k+');gradeCase('+k+')')
  inspect();assert.equal(run('trackState('+k+').assessment.score'),5)
  assert(run('app.innerHTML').includes('Descargar carpeta'))
+ run('(()=>{const fn=saveFile;saveFile=(n,s)=>el("txt").textContent=s;downloadSummary('+k+');saveFile=fn})()')
+ assert(node('txt').textContent.includes('MI PROYECTO'))
 run('front();follow('+k+')');inspect()
 assert(run('app.innerHTML').includes('Recorrido completado'))
  if(process.env.QA_TMP){
@@ -150,3 +161,17 @@ async function verifyWorkshop(){
  console.log('n8n code, extraction validation, mock tutor and fallback OK')
 }
 verifyWorkshop().catch(e=>{console.error(e);process.exitCode=1})
+;(async()=>{
+ run('backupPage()');inspect()
+ env.copy=run('JSON.stringify(fin)')
+ env.confirm=()=>false
+ await run('restore({files:[{text:async()=>copy}]})')
+ await run('restore({files:[{text:async()=>"{}"}]})')
+ assert(node('feedback').textContent.includes("No se pudo leer"))
+ env.confirm=()=>true
+ run('fin.campus.lastCourse=0')
+ await run('restore({files:[{text:async()=>copy}]})')
+ assert.equal(run('rec().lastCourse'),JSON.parse(env.copy).campus.lastCourse)
+ assert(run('app.innerHTML').includes('Mis otras certificaciones'))
+ console.log('Backup restoration OK')
+})()

@@ -17,7 +17,7 @@ function pendingProject(k){
 }
 function nextPlace(k){
  const w=trackState(k),ids=degrees[k][5],a=w.assessment
- if(eligible(k))return a?.score>=4?['Recorrido completado','Descargar mi carpeta',call('challenge',k)]:[a?.score!=null?'Repasá el resultado del caso final':'Caso final · 5 preguntas',a?.score!=null?'Ver resultado':a?'Retomar examen':'Empezar examen',call('challenge',k)]
+ if(eligible(k))return a?.score>=4?['Recorrido completado','Ver mi carpeta',call('challenge',k)]:[a?.score!=null?'Repasá el resultado del caso final':(a?(casePosition(a)===5?'Revisá tus respuestas':'Examen final · Pregunta '+(casePosition(a)+1)+' de 5'):'Caso final · 5 preguntas'),a?.score!=null?'Ver resultado':a?'Retomar examen':'Empezar examen',call('challenge',k)]
  if(k===3){
  if(!rec().started)return ['Clase 1 · '+exercises[0][0],'Comenzar certificación','begin()']
  const t=rec().test

@@ -102,3 +102,18 @@ progress::-moz-progress-bar{background:#6446e1}
 .compact .go{justify-content:center}.compact .pick{overflow-wrap:anywhere}
 @media(max-width:580px){.pathMap,.pathSteps{gap:4px;margin:14px 0 22px}.pathMap>div,.pathSteps button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:12px;letter-spacing:-.025em;padding:10px 0}.pathMap b{font-size:14px;align-self:flex-start}.pathMap small{font-size:11px;line-height:1.25}.firstMove{padding:20px}.firstMove b{font-size:19px}.actions{gap:0;flex-direction:column;align-items:center}.actions .go,.firstMove .go{width:100%;padding-inline:12px}.actions .plain{padding:7px}.lessonRow{grid-template-columns:22px 1fr auto;padding:14px 5px;gap:6px;font-size:15px}.compact h1{font-size:32px}.pathSteps button span{width:21px;height:21px}.compact .go{min-height:48px}}
 @media(max-width:370px){.pathSteps button{font-size:11px}.pathMap small{font-size:10px}}
+.examMeta,.shelfRow,.reviewList button{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.examMeta{margin:12px 0}.examPage h1{font-size:clamp(29px,4vw,43px);line-height:1.14}.examPage .sourcePaper{padding:19px 22px;margin:22px 0}.examPage .sourcePaper p{font-size:16px;margin:8px 0 0}
+.examChoices button,.reviewList button,.shelfRow{background:transparent;color:#2c2442;text-align:left;width:100%;font-weight:500;font-size:16px}
+.examChoices button{position:relative;justify-content:flex-start;border:1px solid #dedbe8;margin:8px 0;line-height:1.4}
+.examChoices button:before{content:'';height:16px;width:16px;border-radius:50%;border:1px solid #aba5bb;flex-shrink:0}
+.examChoices button[aria-pressed=true]{color:#4e2caa;background:#f1ecff;border-color:#6540d9}
+.examChoices button[aria-pressed=true]:before{background:#6540d9;box-shadow:inset 0 0 0 3px white;border-color:#6540d9}
+.reviewList button,.shelfRow{padding:18px 4px;margin:0;border:0;border-bottom:1px solid #e3deec;border-radius:0}
+.reviewList small,.shelfRow small{display:block;line-height:1.45;font-size:14px}.reviewList strong,.shelfRow strong{display:block;line-height:1.4;margin:4px 0}
+.reviewList button>span:last-child,.shelfRight,.shelfRight small{color:#5937bb;font-size:14px}.shelfRight{text-align:right;flex-shrink:0}.shelfRight b{font-size:17px}
+.shelfRow:hover,.reviewList button:hover,.examChoices button:hover{background:#f3efff}
+.myShelf{margin:28px 0}.myShelf h2{font-size:22px;margin:8px 0}
+#caseError{color:#972f34;font-weight:600}#caseError:empty{display:none}
+@media(max-width:540px){.shelfRow strong{font-size:15px}.shelfRow small,.reviewList small{font-size:13px}.examPage .sourcePaper{padding:15px}.reviewList button,.shelfRow{gap:8px}}
+.studyLinks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 26px}.studyLinks .plain{padding:8px 0}.examPage button[aria-pressed=true]{font-weight:650}

@@ -53,24 +53,25 @@ function challenge(k,retry=false){
  w.assessment={v,answers:{},order:[2,3,4].map(()=>shuffled([1,2,3])),attempt:(prev?.attempt||0)+1};save()
  }
  const a=w.assessment,[title,context,...qs]=freshCase(k,a.v),done=a.score!=null
- compact(act(k===3?'← Mi carpeta':'← Mi proyecto',k===3?'portfolioF()':call('trackProject',k),'plain')+cap('Caso final · Intento '+a.attempt)+(done&&a.score>=4?'<h1>Recorrido completado</h1><p>'+degrees[k][0]+' · '+a.score+' de 5 aciertos</p>'+defensePack(k)+'<details><summary>Ver mis respuestas</summary><h2>'+title+'</h2>':'<h1>'+title+'</h1>')+'<p>'+context+'</p>'+(done?'<h2>'+a.score+' de 5 · '+(a.score>=4?'Aprobado':'Para repasar')+'</h2>':'<p>Ingresá los números sin símbolos ni separadores de miles. Tus respuestas se guardan al escribir.</p>')+qs.map((q,i)=>'<section class=proofRow><b>'+(i+1)+' · '+q[0]+'</b>'+(done?'<p>'+esc(i<2?a.answers[i]:q[a.answers[i]])+'</p><p>'+(a.correct[i]?'✓ Correcto':'Revisá · '+esc(q[1]))+' · '+q.at(-1)+'</p>':i<2?'<input aria-label="'+q[0]+'" inputmode=decimal value="'+esc(a.answers[i])+'" oninput="answerCase('+k+','+i+',this.value)">':'<div>'+a.order[i-2].map(j=>'<button id=c'+i+'_'+j+' aria-pressed="'+(a.answers[i]===j)+'" onclick="answerCase('+k+','+i+','+j+')">'+esc(q[j])+'</button>').join('')+'</div>')+'</section>').join('')+(done?a.score>=4?'</details>'+catalogBack():act('Nuevo intento con otros datos','challenge('+k+',true)'):act('Entregar examen',call('gradeCase',k))+'<p id=caseError role=status></p>'))
+ if(done)return examResult(k,a,title,context,qs)
+ examScreen(k,a,title,context,qs)
 }
 function answerCase(k,i,x){
  const a=trackState(k).assessment
  if(a.score!=null)return
- a.answers[i]=x
+ a.answers[i]=x;const err=el('caseError');if(err)err.textContent=''
  if(i>=2)for(let j=1;j<=3;j++)el('c'+i+'_'+j).setAttribute('aria-pressed',String(x===j))
+ const meterNode=el('examProgress')
+ if(meterNode)meterNode.value=[0,1,2,3,4].filter(j=>caseValid(a,j)).length
  save()
 }
 function gradeCase(k){
  const a=trackState(k).assessment,qs=freshCase(k,a.v).slice(2)
  if(!eligible(k)||a.score!=null)return
  if(qs.some((q,i)=>i<2?!Number.isFinite(numberVal(a.answers[i])):![1,2,3].includes(a.answers[i]))){el('caseError').textContent='Completá las cinco respuestas antes de entregar.';return}
+ if(a.page!==5)return setPage(k,5)
  a.correct=qs.map((q,i)=>i<2?Math.abs(numberVal(a.answers[i])-q[1])<.005:a.answers[i]===1)
  a.score=a.correct.filter(Boolean).length;record();challenge(k)
-}
-function defensePack(k){
- return '<h2>Prepará tu defensa</h2><p>Entregá la carpeta junto con el archivo editable. Tendrás que reproducir una decisión, cambiar un dato y explicar cuándo debe intervenir una persona.</p><p>Se evalúan exactitud, evidencia, controles y defensa oral. Cada criterio vale 25 puntos. Se requieren 80 en total y al menos 15 por criterio.</p>'+act('Descargar carpeta de evaluación',call('downloadPack',k))+'<p>La descarga no emite un certificado. La recepción de carpetas todavía no está abierta. Cuando un evaluador apruebe la defensa y registre la credencial, su enlace permitirá verificarla y agregarla a LinkedIn.</p>'
 }
 function downloadPack(k){
  const w=trackState(k)
@@ -160,7 +161,7 @@ function artifactError(k,raw){
 function checkArtifact(k){
  const raw=el('labPaste').value.trim(),error=artifactError(k,raw),w=trackState(k)
  el('artifactResult').textContent=error||'✓ Archivo validado y guardado en tu carpeta.'
- if(error)return
+ if(error){w.fileDraft=raw;save();return}
  delete w.fileDraft;save();if(w.artifact!==raw){w.artifact=raw;invalidateReview(k)}else refreshProject(k)
 }
 async function readWorkshopFile(k,input){
