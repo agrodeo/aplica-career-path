@@ -4,13 +4,37 @@ import { Link } from "@tanstack/react-router";
 type Job={verifiedAt?:string;title:string;company:string;location:string;description:string;applicationUrl:string};
 const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function verified(j:Job){return !!j.verifiedAt && Date.now()-Date.parse(j.verifiedAt)<48*3600000}
+function safeJob(j:Job){
+ try {
+  const u=new URL(j.applicationUrl);
+  return ["https://job-boards.greenhouse.io","https://boards.greenhouse.io","https://jobs.ashbyhq.com"].includes(u.origin)&&!u.username&&!u.password&&
+   [j.title,j.location,j.company].every(v=>typeof v==="string"&&v.trim().length>0);
+ } catch {return false}
+}
+async function loadBoard(){
+ const local=new URL(import.meta.env.BASE_URL+"bolsa.json",location.origin);
+ const published="https://agrodeo.github.io/aplica-career-path/bolsa.json";
+ for(const source of new Set([local.href,published])){
+  try{
+   const r=await fetch(source,{cache:"no-cache",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)});
+   if(!r.ok)continue;
+   const d=await r.json();
+   const age=Date.now()-Date.parse(d.asOf);
+   if(!Array.isArray(d.jobs)||!Number.isFinite(age)||age>36*3600000||age< -300000)continue;
+   const jobs:Job[]=d.jobs.filter(safeJob);
+   if(jobs.length)return {jobs,asOf:d.asOf as string};
+  }catch{ /* A host may serve the SPA shell instead of the scheduled snapshot. */ }
+ }
+ const {data,error}=await supabase.rpc("aplica_public_jobs" as never);
+ if(error||!Array.isArray(data))throw Error("Inventario no disponible");
+ const jobs=(data as Job[]).filter(safeJob).map(j=>({...j,description:j.description??""}));
+ return {jobs,asOf:new Date().toISOString()};
+}
 export function useBoard(){
  const [board,setBoard]=useState<{jobs:Job[];asOf:string}|null>(null);
  useEffect(()=>{let live=true;
- fetch(import.meta.env.BASE_URL+"bolsa.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
- if(!Array.isArray(d.jobs)||Date.now()-Date.parse(d.asOf)>36*3600000)throw Error();
- if(live)setBoard(d)
- }).catch(()=>{if(live)setBoard({jobs:[],asOf:""})});return()=>{live=false}},[]);
+ void loadBoard().then(d=>{if(live)setBoard(d)}).catch(()=>{if(live)setBoard({jobs:[],asOf:""})});
+ return()=>{live=false}},[]);
  return board
 }
 export function Board(){

@@ -2,6 +2,12 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch();
 try {
+ const fallback=await browser.newPage();
+ await fallback.route("**/bolsa.json",r=>r.fulfill({status:200,contentType:"text/html",body:"<html></html>"}));
+ await fallback.goto("https://agrodeo.github.io/aplica-career-path/?fallback="+Date.now());
+ await fallback.locator("#vacantes article").first().waitFor({timeout:20000});
+ console.log("Verified live inventory fallback");
+ await fallback.close();
  for(const width of [390,1440]){
   const p=await browser.newPage({viewport:{width,height:844}});
   p.on("pageerror",e=>console.error(e.message.slice(0,160)));
