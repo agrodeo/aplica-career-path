@@ -21,7 +21,23 @@ try {
   await p.locator(".sheet-step").first().waitFor();
   console.log("Onboarding",width,(await p.locator("body").innerText()).slice(0,200));
   await p.getByRole("button",{name:"Continuar",exact:true}).click();
-  await p.getByRole("button",{name:"Completar a mano"}).click();
+  const fixture=["Ana Perez","ana@example.invalid","Data Analyst","Demo Company","Mar 2023 - Nov 2025","SQL Excel","English Intermediate"];
+  if(width===390){
+    const doc=await browser.newPage();
+    await doc.setContent(fixture.map(line=>"<p>"+line+"</p>").join(""));
+    const buffer=await doc.pdf();
+    await doc.close();
+    await p.locator('input[type=file]').setInputFiles({name:"perfil.pdf",mimeType:"application/pdf",buffer});
+  }else{
+    await p.getByText("Pegar el texto de mi CV").click();
+    await p.locator("#paste-cv").fill(fixture.join("\n"));
+    await p.getByRole("button",{name:"Leer texto"}).click();
+  }
+  assert.equal(await p.getByPlaceholder("Empresa",{exact:true}).inputValue(),"Demo Company");
+  assert.equal(await p.getByPlaceholder("2023-03-01").inputValue(),"2023-03");
+  assert.equal(await p.getByPlaceholder("Actualidad",{exact:true}).inputValue(),"2025-11");
+  console.log("CV verified",width);
+
   await p.getByPlaceholder("Un resultado concreto").fill("Ejemplo de prueba para la vista previa");
   await p.getByRole("button",{name:"Ver mi CV"}).click();
   await p.getByText("Ejemplo de prueba para la vista previa",{exact:true}).waitFor();

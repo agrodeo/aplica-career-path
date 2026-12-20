@@ -54,6 +54,13 @@ export async function extractCvText(file: File): Promise<string> {
   return file.text();
 }
 
+function monthDate(value:string){
+  const match=value.toLowerCase().match(/^([a-z]{3})[a-z]*\.?\s*(\d{4})$/);
+  if(!match)return value;
+  const month=["ene jan","feb","mar","abr apr","may","jun","jul","ago aug","sep","oct","nov","dic dec"].findIndex(v=>v.split(" ").includes(match[1]));
+  return month<0?value:match[2]+"-"+String(month+1).padStart(2,"0");
+}
+
 export function parseCvText(raw: string): CvResult {
   const text = raw.replace(/\r/g, "");
   const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
@@ -61,11 +68,12 @@ export function parseCvText(raw: string): CvResult {
 
   const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/)?.[0];
   if (email) fields.email = email;
-  const phone = text.match(/(\+?\d[\d\s().-]{7,17}\d)/)?.[0];
+  const phone = lines.flatMap(line => line.match(/\+?\d[\d ().-]{7,21}\d/g) ?? [])
+    .find(value => !dateRange.test(value) && !/^\d{4}-\d\d-\d\d$/.test(value) && /^\d{9,15}$/.test(value.replace(/\D/g,"")));
   if (phone) fields.phone = phone.trim();
 
   const nameLine = lines.slice(0, 8).find((line) => {
-    if (line.length > 48 || /\d|@/.test(line)) return false;
+    if (roleWords.test(line) || /curriculum|résumé|currículum|experiencia laboral/i.test(line) || line.length > 48 || /\d|@/.test(line)) return false;
     const words = line.split(/\s+/);
     return words.length >= 2 && words.length <= 4 && words.every((word) => /^[A-ZÁÉÍÓÚÑ][\p{L}'.-]*$/u.test(word) || /^[A-ZÁÉÍÓÚÑ]+$/u.test(word));
   });
@@ -84,19 +92,20 @@ export function parseCvText(raw: string): CvResult {
   if (roleIndex >= 0) {
     fields.role = (lines[roleIndex] ?? "").replace(/\s*[|·–-]\s*.*$/, "").trim();
     const context = lines.slice(roleIndex, roleIndex + 5);
-    const companyLine = context.slice(1).find((line) => line.length <= 60 && !dateRange.test(line) && !/@|\d{4}/.test(line));
+    const inline = context[0]?.split(/\s+(?:[|·–—-]|at|en)\s+/i)[1];
+    const companyLine = [inline,context[1]].find(line => line && line.length <= 60 && !dateRange.test(line) && !/@|\d{4}|^[-•]|%|https?:|habilidades|skills|educación|experiencia laboral/i.test(line));
     if (companyLine) fields.company = companyLine.replace(/^(en|at)\s+/i, "").trim();
     const range = context.join(" ").match(dateRange);
     if (range) {
       const from = (range[1] ?? "").trim();
       const to = (range[2] ?? "").trim();
-      fields.start = from;
-      fields.end = /actualidad|presente|present|current|hoy/i.test(to) ? "Actualidad" : to;
+      fields.start = monthDate(from);
+      fields.end = /actualidad|presente|present|current|hoy/i.test(to) ? "Actualidad" : monthDate(to);
     }
     const description = lines.slice(roleIndex + 1, roleIndex + 8).find((line) => line.length > 60);
     if (description) fields.description = description;
     const achievement = lines.slice(roleIndex + 1, roleIndex + 12).find((line) => line.length > 40 && /\d+\s*%|aument|reduj|redu|creci|logr|increment|ahorr/i.test(line));
-    if (achievement) fields.achievements = achievement;
+    if (achievement) { fields.achievements = achievement; if (achievement===description) delete fields.description; }
   }
 
   const institutionLine = lines.find((line) => line.length <= 80 && eduWords.test(line));
@@ -114,7 +123,11 @@ export function parseCvText(raw: string): CvResult {
     }
   }
 
-  if (/español|spanish|castellano/i.test(text)) { fields.language = "Español"; fields.level = "Nativo"; }
+  const language=text.match(/\b(español|spanish|castellano|inglés|english|portugués|portuguese)\b[ :–—(\-]*(nativ[oa]|native|avanzad[oa]|advanced|profesional|professional|intermedio|intermediate|básico|basic)\b/i);
+  if(language){
+    fields.language=/english|inglés/i.test(language[1])?"Inglés":/portu/i.test(language[1])?"Portugués":"Español";
+    fields.level=/nat/i.test(language[2])?"Nativo":/avan|adv/i.test(language[2])?"Avanzado":/prof/i.test(language[2])?"Profesional":/inter/i.test(language[2])?"Intermedio":"Básico";
+  }
 
   const found = skillOptions.filter((skill) => new RegExp(`(^|[^\\p{L}])${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`, "iu").test(text));
   return { fields, skills: found, text };
@@ -124,3 +137,4 @@ export async function parseCvFile(file: File): Promise<CvResult> {
   const text = await extractCvText(file);
   return parseCvText(text);
 }
+

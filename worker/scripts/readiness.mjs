@@ -29,12 +29,17 @@ const seen=new Set(),sample=[];
 for(const j of list)if(!seen.has(j.company)){sample.push(j);seen.add(j.company)}
 const profile={identity:{firstName:"Demo",lastName:"Aplica",city:"Buenos Aires",country:"Argentina",phone:"+541155550000",email:"demo@example.invalid",currentTitle:"Analyst",professionalSummary:"Analyst"},skills:[{name:"SQL"},{name:"Excel"},{name:"Python"}],experience:[{id:"1",company:"Demo",title:"Analyst",startDate:"2024-01-01",endDate:null,isCurrent:true,description:"Prepared financial reports in Excel.",achievements:["Prepared monthly SQL reports."]}],languages:[],education:[],links:{linkedin:"",portfolio:""},verifiedApplicationAnswers:[]};
 let count=0,ready=0,dry=0;
+const pdfs=new Map();
 await withIsolatedPage(async page=>{
- const cv=buildStructuredResume(list[0],profile);
+ for(const job of sample.slice(0,16)){
+ const cv=buildStructuredResume(job,profile);
  if(!validateAgainstProfile(cv,profile).passed)throw Error("CV validation failed");
  await page.setContent(renderAtsHtml(cv,profile));
- await page.pdf({path:"/tmp/aplica-test.pdf",format:"A4"});
- console.log("PDF_OK");
+ const path="/tmp/aplica-test-"+pdfs.size+".pdf";
+ await page.pdf({path,format:"A4"});
+ pdfs.set(job.applicationUrl,path);
+ }
+ console.log("PDF_OK",pdfs.size);
 });
 await pool(sample.slice(0,16),3,async job=>{
  try{await withIsolatedPage(async page=>{
@@ -48,7 +53,7 @@ await pool(sample.slice(0,16),3,async job=>{
  if(!fits)return;
  const answers=prepareAnswers(schema,profile,job);
  await page.context().setOffline(true);
- const result=await adapter.submit({job,profile,schema,answers,resumePath:"/tmp/aplica-test.pdf",page,dryRun:true});
+ const result=await adapter.submit({job,profile,schema,answers,resumePath:pdfs.get(job.applicationUrl),page,dryRun:true});
  if(result.dryRun&&!result.submitted)dry++;
  })}catch(e){console.log("INCOMPLETE",job.company,e.code||e.name)}
 });

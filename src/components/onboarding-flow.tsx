@@ -28,7 +28,7 @@ type Profile = {
 const emptyProfile: Profile = {
   firstName: "", lastName: "", email: "", phone: "", country: "", city: "",
   company: "", role: "", start: "", end: "", description: "", achievements: "",
-  institution: "", degree: "", area: "", studyDates: "", language: "Español", level: "Nativo",
+  institution: "", degree: "", area: "", studyDates: "", language: "", level: "",
 };
 
 
@@ -90,23 +90,26 @@ export function OnboardingFlow() {
 
   const updateProfile = (key: keyof Profile, value: string) => setProfile((current) => ({ ...current, [key]: value }));
 
-  const acceptFile = (file?: File) => {
-    if (!file || reading) return;
-    if(!/\.(pdf|docx)$/i.test(file.name)||file.size>10000000){setError("Elegí un PDF o DOCX de hasta 10 MB.");return}
-    setError(null);setUploadedName(file.name);
+  const acceptFile = (file?: File, pasted?: string) => {
+    if ((!file && !pasted) || reading) return;
+    if(file&&(!/\.(pdf|docx)$/i.test(file.name)||file.size>10000000)){setError("Elegí un PDF o DOCX de hasta 10 MB.");return}
+    setError(null);setUploadedName(file?.name??"Texto del CV");
     setReading(true);
     void (async () => {
       let fields: Partial<Profile> = {};
       let foundSkills: string[] = [];
       try {
-        const { parseCvFile } = await import("@/lib/cv-parse");
-        const result = await parseCvFile(file);
+        const { parseCvFile,parseCvText } = await import("@/lib/cv-parse");
+        const result = pasted ? parseCvText(pasted) : await parseCvFile(file!);
         fields = result.fields as Partial<Profile>;
         foundSkills = result.skills;
       } catch {
         fields = {};
       }
-      if(!Object.values(fields).some(Boolean)&&!foundSkills.length)setError("No pudimos leer el archivo. Completá tu experiencia a mano o volvé a subir otro CV.");
+      if(!Object.values(fields).some(Boolean)&&!foundSkills.length){
+        setReading(false);setUploadedName("");if(inputRef.current)inputRef.current.value="";
+        setError("No pudimos leer el archivo. Pegá el texto del CV, probá otro archivo o completá a mano.");return;
+      }
       for(const key of ["start","end"] as const){
         const raw=fields[key]?.trim();if(!raw)continue;
         const match=raw.match(/^(\d{1,2})\/(\d{4})$/)
@@ -119,7 +122,7 @@ export function OnboardingFlow() {
       setCvParsed(Object.values(fields).some((value) => typeof value === "string" && value.trim().length > 0));
       setName(merged.firstName);
       
-      if (foundSkills.length) setSelected((current) => ({ ...current, skills: foundSkills }));
+      setSelected((current) => ({ ...current, skills: foundSkills }));
       setOnboardingStep(3);
     })();
   };
@@ -170,7 +173,12 @@ export function OnboardingFlow() {
           <h2>{step===5&&paused?"Postulate en la web de la empresa":titles[step - 1]}</h2>
           <div className="sheet-step-body">
             {step===1&&part(1)}
-            {step===2&&part(2)}
+            {step===2&&<>{part(2)}<details><summary className="cursor-pointer text-sm font-medium text-primary">Pegar el texto de mi CV</summary>
+ <Textarea className="mt-3" placeholder="Pegá tu experiencia y habilidades" maxLength={50000} rows={5} id="paste-cv"/>
+ <Button type="button" variant="outline" disabled={reading} onClick={()=>{
+ const value=(document.getElementById("paste-cv") as HTMLTextAreaElement).value.trim();
+ if(value)acceptFile(undefined,value);else setError("Pegá el contenido del CV para continuar.");
+ }}>Leer texto</Button></details><p className="text-xs text-muted-foreground">La lectura se hace en tu dispositivo. Revisá los datos que se completan antes de guardar.</p></>}
             {step===3&&<>{part(4)}<SectionLabel>Habilidades</SectionLabel>{part(6)}<details><summary>Estudios e idioma</summary>{part(5)}{part(7)}</details><details><summary>Tipo de trabajo y nivel</summary>{part(9)}{part(12)}</details></>}
             {step===4&&<Preview place={searchPreferences.location} modes={selected.mode??[]} role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
             {step===5&&paused&&<PauseNotice/>}{step===5&&!paused&&<>{part(3)}<p>Después de crear la cuenta podés elegir entre un pase de 7 días por ARS 14.900 y un plan gratis con 5 invitados que confirmen su email.</p>{part(14)}</>}
