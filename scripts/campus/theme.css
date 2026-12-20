@@ -118,3 +118,12 @@ progress::-moz-progress-bar{background:#6446e1}
 @media(max-width:540px){.shelfRow strong{font-size:15px}.shelfRow small,.reviewList small{font-size:13px}.examPage .sourcePaper{padding:15px}.reviewList button,.shelfRow{gap:8px}}
 .studyLinks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 26px}.studyLinks .plain{padding:8px 0}.examPage button[aria-pressed=true]{font-weight:650}
 .academic,.reading,.semlist{margin:32px 0}.academic .k{margin-bottom:8px}.academic h2,.reading h2{margin:8px 0 14px}.academic ul{padding:0;list-style:none;counter-reset:goals}.academic li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid #e5e1ea;line-height:1.52}.academic li:before{counter-increment:goals;content:counter(goals,decimal-leading-zero);color:#6444ce;font-weight:600;font-size:14px}.reading{border-top:1px solid #dcd7e8;padding-top:20px}.reading blockquote,.semlist blockquote{font-size:17px;line-height:1.6}.sourceScroll{overflow:auto;margin:18px 0;max-width:100%;border:1px solid #ded9eb;border-radius:12px}.sourceScroll table{width:100%;min-width:380px;border-collapse:collapse;margin:0;font-size:15px}.sourceScroll th,.sourceScroll td{text-align:left;padding:12px;line-height:1.4;border-bottom:1px solid #eee9f5;white-space:normal}.sourceScroll th{background:#eeeafb;color:#433388}.lessonRow .labTag{display:block;font-size:12px;font-weight:500;margin-top:5px}.reading .k{margin-top:0}#labCorrection{scroll-margin-top:78px}
+
+.baseBanner,.fieldPanel{margin:26px 0;padding:clamp(16px,4vw,30px);border-radius:18px;background:#f7f5ff;color:#231948;border:1px solid #e3def7}
+.baseBanner h2,.fieldPanel h2{margin:10px 0;font-size:clamp(22px,4vw,30px);line-height:1.12}
+.fieldPanel label{display:block;font-size:15px;font-weight:600;line-height:1.45;margin:18px 0}
+.fieldPanel input,.fieldPanel textarea{display:block;box-sizing:border-box;width:100%;max-width:100%;padding:12px;margin:7px 0;border:1px solid #cbc4e1;border-radius:10px;background:white;font-size:16px;color:#211b37}
+.fieldPanel input:focus,.fieldPanel textarea:focus{outline:2px solid #6543c5}
+.fieldPanel .pick,.baseBanner .pick{background:white;margin-top:12px}
+.tools a{font-weight:700;color:#5131af}
+.fieldPanel blockquote{margin:16px 0;padding:0 0 0 16px;border-left:3px solid #8865dc;line-height:1.6}

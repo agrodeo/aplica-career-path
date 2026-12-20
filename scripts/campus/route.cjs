@@ -12,6 +12,25 @@ run('front()');inspect()
 for(let j=0;j<4;j++){run('diagnose('+j+');pickDegree('+j+',0)');inspect()}
 run('overview()');inspect()
 run('lesson(11,0,true);lesson(11,3,true);el("numAns").value=String(compute(11,variant(11,0)));practice(11)');assert(!run('rec().done[11]'))
+function solveField(i){
+ run('verifyFields('+i+')')
+ assert(!run('practiceOK('+i+')'))
+ const written={13:'El miércoles el depósito revisará el paquete. La entrega sigue pendiente.',15:'Teo prepara el informe el viernes. La apertura sigue pendiente.',20:'A las 16 informaremos las novedades.',23:'Extraé de [NOTA] para [LECTOR]. Si falta día marcá pendiente, si hay dos distintos marcá conflicto.'}
+ if(written[i])run('writeField('+i+',-1,'+JSON.stringify(written[i])+')')
+ run('checkFields('+i+').forEach((f,n)=>writeField('+i+',n,f[1]));verifyFields('+i+')')
+ assert(run('practiceOK('+i+')'))
+ for(const [_,code] of node('practiceResult').innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(code)
+}
+run('startBasics(2);writeField(0,0,"Leo");mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;startBasics(2)')
+assert(run('app.innerHTML').includes('value="Leo"'))
+for(let i=0;i<10;i++){
+ run('basicPage('+i+')');inspect();solveField(i)
+}
+assert.equal(run('baseDone()'),10)
+assert(run('fieldReport(0,10)').includes('Lucía'))
+assert(run('writingError(20,"Te avisamos a las 16 y a las 18")'))
+console.log('Fundamentos: 10 practices, recovery, correction and export OK')
+
 function answerTest(bad){
  for(let k=0;k<10;k++){
   inspect()
@@ -95,6 +114,12 @@ run('follow('+k+')');inspect()
 assert(run('app.innerHTML').includes('Ir a la práctica'))
 for(let id of run('degrees['+k+'][5]')){
 for(let stage=0;stage<3;stage++){
+ if(k===0&&stage===2){
+  run('markUnit(0,'+id+',0,{})')
+  assert(!run('trackState(0).units['+id+']'))
+  assert(run('app.innerHTML').includes('Comprobar entrega'))
+  solveField(10+run('degrees[0][5].indexOf('+id+')'))
+ }
  run('classPage('+k+','+id+','+stage+')');inspect()
  run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')');inspect()
  assert.equal(run('trackState('+k+').pages['+id+']'),stage)
