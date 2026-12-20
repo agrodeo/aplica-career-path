@@ -12,7 +12,7 @@ import { industries, skills } from "@/lib/aplica-data";
 import { useAplica } from "@/lib/aplica-store";
 import { cn } from "@/lib/utils";
 import { saveOnboarding, loadOnboarding } from "@/lib/onboarding.supabase";
-import {Preview,usePaused,PauseNotice} from "./jobs-preview";
+import {Preview,usePaused,PauseNotice,selectedPost} from "./jobs-preview";
 import { profileDate } from "@/lib/onboarding.supabase";
 import { supabase } from "@/integrations/supabase/client";
 const TOTAL=5;
@@ -150,7 +150,7 @@ export function OnboardingFlow() {
       if (!active || !saved) return;
       setProfile(saved.profile); setName(saved.profile.firstName);
       const pref = saved.preferences;
-      if (pref) setSearchPreferences({ role: pref.target_roles[0] ?? "", location: pref.target_locations[0] ?? "", mode: pref.remote_allowed ? "Remoto" : pref.hybrid_allowed ? "Híbrido" : "Presencial" });
+      if (pref && !selectedPost()) setSearchPreferences({ role: pref.target_roles[0] ?? "", location: pref.target_locations[0] ?? "", mode: pref.remote_allowed ? "Remoto" : pref.hybrid_allowed ? "Híbrido" : "Presencial" });
       setSelected((current) => ({ ...current, skills: saved.skills, roles: pref?.target_roles ?? [], mode: [pref?.remote_allowed ? "Remoto" : pref?.hybrid_allowed ? "Híbrido" : "Presencial"] }));
     }).catch((failure) => { if (active) setError(failure instanceof Error ? failure.message : "No pudimos cargar el perfil."); });
     return () => { active = false; };
@@ -166,7 +166,7 @@ export function OnboardingFlow() {
         <div className="sheet-progress-track"><span style={{ width: `${(step / TOTAL) * 100}%` }} /></div>
 
         <div key={step} className="sheet-step">
-          <h2>{titles[step - 1]}</h2>
+          <h2>{step===5&&paused?"Postulate en la web de la empresa":titles[step - 1]}</h2>
           <div className="sheet-step-body">
             {step===1&&part(1)}
             {step===2&&part(2)}
@@ -179,8 +179,8 @@ export function OnboardingFlow() {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="sheet-actions">
           <Button type="button" variant="ghost" onClick={back} disabled={step === 1}><ArrowLeft /> Atrás</Button>
-          <Button type="button" className="home-primary min-w-36" onClick={step === TOTAL && paused ? ()=>location.assign(import.meta.env.BASE_URL+"#vacantes") : step === TOTAL ? () => void finish() : next} disabled={reading || saving || (step === TOTAL && !paused && !consents.slice(0,2).every(Boolean))}>
-            {saving ? "Guardando…" : step===TOTAL&&paused?"Ver vacantes":step===TOTAL?"Guardar y seguir":step===3?"Ver mi CV":step===2?"Completar a mano":"Continuar"} <ArrowRight />
+          <Button type="button" className="home-primary min-w-36" onClick={step === TOTAL && paused ? ()=>location.assign(selectedPost()?.applicationUrl||import.meta.env.BASE_URL+"#vacantes") : step === TOTAL ? () => void finish() : next} disabled={reading || saving || (step === TOTAL && !paused && !consents.slice(0,2).every(Boolean))}>
+            {saving ? "Guardando…" : step===TOTAL&&paused?(selectedPost()?"Abrir formulario":"Ver vacantes"):step===TOTAL?"Guardar y seguir":step===3?"Ver mi CV":step===2?"Completar a mano":"Continuar"} <ArrowRight />
           </Button>
         </div>
     </OnboardingShell>

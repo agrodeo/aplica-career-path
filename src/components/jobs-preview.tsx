@@ -28,13 +28,23 @@ export function Board(){
  {jobs.length>limit&&<button className="mt-5 font-medium text-primary" onClick={()=>setLimit(n=>n+12)}>Mostrar más ({jobs.length-limit})</button>}
  </section>
 }
+export function selectedPost():Job|null{
+ try{
+  const j=JSON.parse(sessionStorage.getItem("aplica-post")||"null");
+  if(!j)return null;
+  const u=new URL(j.applicationUrl);
+  return ["https://job-boards.greenhouse.io","https://boards.greenhouse.io","https://jobs.ashbyhq.com"].includes(u.origin)&&!u.username&&!u.password?j:null
+ }catch{return null}
+}
 export function Preview({role,skills,experience}:{role:string;skills:string[];experience:string}){
- const [post,setPost]=useState(()=>{try{return JSON.parse(sessionStorage.getItem("aplica-post")||"null")?.description||""}catch{return ""}});
+ const chosen=selectedPost();
+ const [post,setPost]=useState(()=>chosen?.description||"");
  const terms=new Set<string>(normalize(role+" "+post).split(/[^a-z0-9+#]+/).filter(v=>v.length>2));
  const rank=(x:string)=>normalize(x).split(/[^a-z0-9+#]+/).filter(v=>terms.has(v)).length;
  const lines=experience.split(/\n|(?<=[.!?])\s+/).map(l=>l.trim()).filter(Boolean).sort((a,b)=>rank(b)-rank(a));
  const matched=skills.filter(x=>normalize(role+" "+post).includes(normalize(x)));
  return <div className="space-y-4">
+ {chosen&&<a target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium text-primary underline" href={chosen.applicationUrl}>Abrir formulario de {chosen.company} · {chosen.title} ↗</a>}
  <p>Para <b>{role}</b>, priorizamos las habilidades y los logros que aparecen en tu perfil y en el aviso. Probá con otra descripción para comparar.</p>
  <textarea className="w-full rounded-xl border p-3 text-base" aria-label="Aviso" placeholder="Pegá el aviso para afinar la vista previa" rows={4} maxLength={10000} value={post} onChange={e=>setPost(e.target.value)}/>
  <div className="rounded-xl border bg-white p-5"><small>VISTA PREVIA · {post?"SEGÚN EL AVISO":"SEGÚN EL PUESTO"}</small>

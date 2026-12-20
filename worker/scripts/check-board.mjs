@@ -20,6 +20,13 @@ try {
   await p.waitForURL("**/onboarding*");
   await p.locator(".sheet-step").first().waitFor();
   console.log("Onboarding",width,(await p.locator("body").innerText()).slice(0,200));
+  await p.getByRole("button",{name:"Continuar",exact:true}).click();
+  await p.getByRole("button",{name:"Completar a mano"}).click();
+  await p.getByPlaceholder("Un resultado concreto").fill("Ejemplo de prueba para la vista previa");
+  await p.getByRole("button",{name:"Ver mi CV"}).click();
+  await p.getByText("Ejemplo de prueba para la vista previa",{exact:true}).waitFor();
+  assert.equal(await p.getByRole("link",{name:/Abrir formulario de/}).getAttribute("href"),url);
+  console.log("Preview matched original application URL",width);
   await p.close();
  }
 }finally{await browser.close()}
