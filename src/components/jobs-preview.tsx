@@ -1,0 +1,60 @@
+import {useEffect,useState} from "react";
+import { Link } from "@tanstack/react-router";
+
+type Job={title:string;company:string;location:string;description:string;applicationUrl:string};
+const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+export function useBoard(){
+ const [board,setBoard]=useState<{jobs:Job[];asOf:string}|null>(null);
+ useEffect(()=>{let live=true;
+ fetch(import.meta.env.BASE_URL+"bolsa.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+ if(!Array.isArray(d.jobs)||Date.now()-Date.parse(d.asOf)>36*3600000)throw Error();
+ if(live)setBoard(d)
+ }).catch(()=>{if(live)setBoard({jobs:[],asOf:""})});return()=>{live=false}},[]);
+ return board
+}
+export function Board(){
+ const board=useBoard(),[query,setQuery]=useState(""),[limit,setLimit]=useState(6);
+ const jobs=board?.jobs.filter(j=>normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
+ return <section id="vacantes" className="mx-auto max-w-5xl px-5 pb-24">
+ <p className="text-sm text-primary">Búsqueda laboral · LATAM</p>
+ <h2 className="my-3 text-3xl font-medium tracking-tight">Vacantes publicadas por empresas</h2>
+ <p className="mb-5 text-sm text-muted-foreground">{!board?"Buscando vacantes…":board.asOf?board.jobs.length+" avisos consultados el "+new Date(board.asOf).toLocaleString("es-AR")+". Verificá el estado en el aviso original.":"Sin actualización disponible."} Los enlaces abren el formulario oficial. El envío automático requiere acceso y un formulario compatible.</p>
+ <input aria-label="Filtrar puestos" className="w-full rounded-xl border bg-white p-4 text-base" placeholder="Puesto, empresa o ubicación" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}}/>
+ {jobs.slice(0,limit).map(j=><article key={j.applicationUrl} className="flex flex-wrap items-center justify-between gap-4 border-b py-5">
+ <div className="min-w-0 flex-1 basis-64"><b className="capitalize text-primary">{j.company}</b><h3 className="my-1 text-lg font-medium">{j.title}</h3><span className="text-sm text-muted-foreground">{j.location}</span></div>
+ <a className="text-sm underline" href={j.applicationUrl} target="_blank" rel="noopener noreferrer">Ver aviso ↗</a>
+ <Link className="rounded-lg bg-primary px-4 py-3 text-sm text-white" to="/onboarding" onClick={()=>{sessionStorage.setItem("aplica-post",JSON.stringify(j));sessionStorage.setItem("aplica-new-post","1")}}>Probar con mi CV</Link></article>)}
+ {board&&jobs.length===0&&<p className="py-6">No encontramos avisos con ese filtro. Probá otra búsqueda.</p>}
+ {jobs.length>limit&&<button className="mt-5 font-medium text-primary" onClick={()=>setLimit(n=>n+12)}>Mostrar más ({jobs.length-limit})</button>}
+ </section>
+}
+export function Preview({role,skills,experience}:{role:string;skills:string[];experience:string}){
+ const [post,setPost]=useState(()=>{try{return JSON.parse(sessionStorage.getItem("aplica-post")||"null")?.description||""}catch{return ""}});
+ const terms=new Set<string>(normalize(role+" "+post).split(/[^a-z0-9+#]+/).filter(v=>v.length>2));
+ const rank=(x:string)=>normalize(x).split(/[^a-z0-9+#]+/).filter(v=>terms.has(v)).length;
+ const lines=experience.split(/\n|(?<=[.!?])\s+/).map(l=>l.trim()).filter(Boolean).sort((a,b)=>rank(b)-rank(a));
+ const matched=skills.filter(x=>normalize(role+" "+post).includes(normalize(x)));
+ return <div className="space-y-4">
+ <p>Para <b>{role}</b>, priorizamos las habilidades y los logros que aparecen en tu perfil y en el aviso. Probá con otra descripción para comparar.</p>
+ <textarea className="w-full rounded-xl border p-3 text-base" aria-label="Aviso" placeholder="Pegá el aviso para afinar la vista previa" rows={4} maxLength={10000} value={post} onChange={e=>setPost(e.target.value)}/>
+ <div className="rounded-xl border bg-white p-5"><small>VISTA PREVIA · {post?"SEGÚN EL AVISO":"SEGÚN EL PUESTO"}</small>
+ <h3 className="my-2 text-xl font-semibold">{role}</h3><p>{matched.length?matched.join(" · "):"Sin coincidencias directas entre tus habilidades y este texto."}</p>
+ <ul className="mt-3 list-disc space-y-1 pl-4">{lines.slice(0,3).map((l,i)=><li key={i}>{l}</li>)}</ul>
+ {!lines.length&&<p>Agregá un logro o experiencia en el paso anterior para ver cómo se ordena.</p>}</div>
+ <p className="text-sm">Revisá los datos antes de seguir. Es una vista parcial. Todavía no enviaste nada.</p></div>
+}
+
+import {supabase} from "@/integrations/supabase/client";
+export function usePaused(){
+ const [paused,set]=useState(false);
+ useEffect(()=>{let live=true;
+ const check=async()=>{try{
+ const r=await supabase.from("jobs").select("id").eq("auto_apply_eligible",true).eq("is_active",true).limit(1);
+ if(live)set(!!r.error||!r.data?.length)
+ }catch{if(live)set(true)}};
+ void check();return()=>{live=false}},[]);
+ return paused
+}
+export function PauseNotice(){
+ return <div role="status" className="bg-violet-50 px-5 py-3 text-center text-sm text-violet-950">Registro y envíos automáticos en pausa. Podés revisar tu perfil y <a className="underline" href={import.meta.env.BASE_URL+"#vacantes"}>postularte en la web de cada empresa</a>.</div>
+}

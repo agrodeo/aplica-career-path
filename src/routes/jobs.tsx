@@ -32,6 +32,8 @@ export const Route = createFileRoute("/jobs")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/login" });
+    const access=await supabase.rpc("aplica_access" as never);
+    if(access.error||!(access.data as {plan?:string}|null)?.plan)throw redirect({to:"/upgrade"});
     return { user: data.user };
   },
   head: () => ({
@@ -811,3 +813,4 @@ function isSameLocalDay(value: string | null | undefined) {
     date.getDate() === now.getDate()
   );
 }
+

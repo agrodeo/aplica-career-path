@@ -546,3 +546,23 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+.job-start{min-height:0;overflow:visible;height:auto}
+.job-start .sheet-step-body{gap:16px;min-width:0}
+.job-start .sheet-actions{position:sticky;bottom:0;z-index:3;background:white;border-top:1px solid var(--border);padding:15px 0 max(14px,env(safe-area-inset-bottom));margin:20px 0 0}
+.job-start .sheet-field input,.job-start textarea,.job-start select{font-size:16px;max-width:100%;scroll-margin:100px}
+.job-start summary{cursor:pointer;font-weight:500;padding:10px 0}
+.job-start .sheet-chips{max-height:230px;overflow:auto;padding:3px}
+.job-start .sheet-step{min-width:0;overflow:visible}
+.job-start .sheet-step-body>div{min-width:0;overflow-wrap:anywhere}
+.job-start input:focus,.job-start textarea:focus{outline:2px solid var(--home-accent)}
+@media(max-width:640px){
+ .job-start.onboarding-sheet{padding:20px 16px 0;border-radius:16px}
+ .job-start .sheet-field-grid{grid-template-columns:1fr}
+ .job-start .sheet-step h2{font-size:27px;line-height:1.12}
+ .job-start .sheet-actions button{min-width:0;min-height:46px;padding-inline:12px}
+ .home-continuum>.onboarding-scene .onboarding-grid{padding-top:14px}
+ .home-continuum .onboarding-promise .home-primary{max-width:100%;height:54px}
+ .home-continuum .onboarding-promise h1{font-size:clamp(39px,10vw,54px)}
+ .home-continuum .onboarding-promise small{line-height:1.5}
+}

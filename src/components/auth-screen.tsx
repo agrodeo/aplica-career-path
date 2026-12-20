@@ -21,13 +21,14 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     setPending(true); setMessage(null);
     try {
       const response = signup
-        ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { first_name: name.trim() }, emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}onboarding` } })
+        ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { first_name: name.trim(), aplica_invite: sessionStorage.getItem("aplica-ref")||undefined }, emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}onboarding` } })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (response.error) throw response.error;
+      if(signup)sessionStorage.removeItem("aplica-ref");
       if (!response.data.session) { setMessage("Revisá tu email para confirmar la cuenta y después ingresá."); return; }
       await router.invalidate();
       await navigate({ to: signup || window.localStorage.getItem("aplica-profile-draft-v1") ? "/onboarding" : "/jobs" });
-    } catch (error) { setMessage(error instanceof Error ? error.message : "No pudimos ingresar. Intentá nuevamente."); }
+    } catch (error) { setMessage(error instanceof Error && /quota|restricted|402|payment required/i.test(error.message) ? "El registro está temporalmente en pausa. Tu borrador sigue en este navegador." : error instanceof Error ? error.message : "No pudimos ingresar. Intentá nuevamente."); }
     finally { setPending(false); }
   };
   return <main className="grid min-h-screen grid-rows-[auto_1fr] bg-background">
@@ -48,3 +49,4 @@ export function AuthScreen({ mode }: { mode: "login" | "signup" }) {
     </section>
   </main>;
 }
+
