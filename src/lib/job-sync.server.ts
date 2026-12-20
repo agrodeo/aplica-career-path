@@ -109,9 +109,13 @@ export async function syncJobSource(input: JobSourceSyncInput) {
     throw new Error(sourceError?.message ?? "No pudimos crear la fuente.");
   }
 
-  const uniqueJobs = Array.from(
+  const boardJobs = Array.from(
     new Map(discovery.jobs.map((job) => [job.externalId, job])).values(),
   );
+  const limited = process.env.APPLICA_LATAM_ONLY === "1";
+  const uniqueJobs = limited
+    ? boardJobs.filter(job => isLatamJob(job.country, job.location)).sort((a,b) => Number(/argentina|buenos aires/i.test(b.location || "")) - Number(/argentina|buenos aires/i.test(a.location || ""))).slice(0, 20)
+    : boardJobs;
   const latamPriority = uniqueJobs.some((job) => isLatamJob(job.country, job.location));
 
   const rows = uniqueJobs.map((job) => ({
@@ -119,7 +123,7 @@ export async function syncJobSource(input: JobSourceSyncInput) {
     source_id: source.id,
     company_id: companyId!,
     title: job.title,
-    ...(job.description?.trim() ? { description: job.description } : {}),
+    ...(job.description?.trim() ? { description: limited ? job.description.slice(0,12000) : job.description } : {}),
     location: job.location,
     country: job.country,
     remote_type: job.remoteType,
@@ -136,7 +140,7 @@ export async function syncJobSource(input: JobSourceSyncInput) {
     is_active: true,
     raw_data: JSON.parse(
       JSON.stringify({
-        ...job.rawData,
+        ...(limited ? {} : job.rawData),
         provider: provider.type,
         identifier,
         synced_at: now,
@@ -192,7 +196,7 @@ export async function syncJobSource(input: JobSourceSyncInput) {
 
   const discoveredIds = new Set(uniqueJobs.map((job) => job.externalId));
   const snapshotComplete =
-    discovery.reportedTotal == null || uniqueJobs.length >= discovery.reportedTotal;
+    discovery.reportedTotal == null || boardJobs.length >= discovery.reportedTotal;
   const staleIds = snapshotComplete
     ? currentJobs.filter((job) => !discoveredIds.has(job.external_job_id)).map((job) => job.id)
     : [];

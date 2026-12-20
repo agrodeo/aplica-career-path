@@ -3,14 +3,19 @@ name: Inventory Sync
 on:
   workflow_dispatch:
 
-# Retired during the education pivot. Keep every job disabled, even on manual runs.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inventory-sync.yml', 'scripts/sync-jobs.ts']
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
 concurrency:
   group: aplica-inventory-sync-v2
   cancel-in-progress: true
 
 jobs:
   sync:
-    if: ${{ false }}
     concurrency:
       group: aplica-provider-sync-${{ matrix.shard }}
       cancel-in-progress: false
@@ -22,15 +27,10 @@ jobs:
         include:
           - shard: greenhouse
             providers: greenhouse
-          - shard: smartrecruiters
-            providers: smartrecruiters
-          - shard: workday
-            providers: workday
-          - shard: custom
-            providers: custom
-          - shard: other
-            providers: lever,ashby,workable
+          - shard: ashby
+            providers: ashby
     env:
+      APPLICA_LATAM_ONLY: "1"
       SUPABASE_URL: https://ctdpjiyxcoytshegnpbc.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       SYNC_PROVIDERS: ${{ matrix.providers }}
