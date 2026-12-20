@@ -37,6 +37,7 @@ function nextPlace(k){
  return ['Clase '+(ids.indexOf(id)+1)+' de '+ids.length+' · '+units[id][0],hasStarted(k)?'Continuar · '+lessonSteps[step].toLowerCase():'Comenzar certificación','classPage('+k+','+id+','+step+')']
 }
 function follow(k){
+ rec().resumeBasics=false
  rec().lastCourse=k;save()
  const j=trackState(k).activeLab
  if(Number.isInteger(j)&&seminars[k][j])return seminar(k,j)
@@ -63,7 +64,7 @@ function initialCourse(k){
  const w=trackState(k),done=w.units[id],next=where.startsWith('Clase '+(j+1)+' de ')
  return act('<span class=ordinal>'+(done?'✓':two(j+1))+'</span><span>'+units[id][0]+(seminarIndex(k,id)>=0?'<small class=labTag>Incluye taller · '+workload(k).lab+' min adicionales</small>':'')+'</span><small>'+(done?'Repasar':next?'Seguir →':'→')+'</small>',call('classPage',k+','+id),'lessonRow'+(next?' currentRow':''))
  }).join('')
- compact(catalogBack()+cap(d[1]+' · '+workload(k).hours+' h estimadas · '+d[5].length+' clases, proyecto y examen')+'<h1>'+d[0]+'</h1><p>'+d[2]+'</p>'+pathway(k)+'<section class=firstMove>'+cap(started?'Tu próximo paso':'Primera clase')+'<b>'+where+'</b>'+act((label==='Descargar mi carpeta'?'Ver mi carpeta':label)+' →','follow('+k+')')+'<small>'+(started?'Podés salir y retomar desde el inicio.':d[6])+'</small></section>'+courseInfo(k)+'<h2>Tu proyecto</h2><p>'+d[3]+'</p><small>'+d[4]+'</small><details><summary>Ver introducción en video</summary>'+routeFilm(k)+'</details>'+seminarList(k)+'<h2>Programa</h2><div class=lessonList>'+list+'</div>'+act(learned(k)===d[5].length?'Abrir proyecto práctico →':'Vista previa del proyecto',call('trackProject',k),'pick')+reading(k)+faq('Cómo se completa','Resolvé las clases, validá tu archivo y entregá el proyecto. El caso final se aprueba con 4 de 5 respuestas. La carpeta queda lista para una defensa individual. El piloto todavía no recibe entregas ni emite credenciales.'))
+ compact(catalogBack()+cap(d[1]+' · '+workload(k).hours+' h estimadas · '+d[5].length+' clases, proyecto y examen')+'<h1>'+d[0]+'</h1><p>'+d[2]+'</p>'+'<section class=firstMove>'+cap(started?'Tu próximo paso':'Primera clase')+'<b>'+where+'</b>'+act((label==='Descargar mi carpeta'?'Ver mi carpeta':label)+' →','follow('+k+')')+'<small>'+(started?'Podés salir y retomar desde el inicio.':d[6])+'</small></section>'+pathway(k)+'<details><summary>Qué vas a aprender y qué necesitás</summary>'+courseInfo(k)+'</details><details><summary>Proyecto y talleres</summary><h2>Tu proyecto</h2><p>'+d[3]+'</p><small>'+d[4]+'</small><details><summary>Ver introducción en video</summary>'+routeFilm(k)+'</details>'+seminarList(k)+'</details><h2>Programa</h2><div class=lessonList>'+list+'</div>'+act(learned(k)===d[5].length?'Abrir proyecto práctico →':'Vista previa del proyecto',call('trackProject',k),'pick')+reading(k)+faq('Cómo se completa','Resolvé las clases, validá tu archivo y entregá el proyecto. El caso final se aprueba con 4 de 5 respuestas. La carpeta queda lista para una defensa individual. El piloto todavía no recibe entregas ni emite credenciales.'))
 }
 function classPage(k,id,step){
  if(!degrees[k]?.[5].includes(id))return front()
@@ -72,31 +73,22 @@ function classPage(k,id,step){
  if(step===undefined)step=w.units[id]?0:w.pages[id]
  if(![0,1,2].includes(step))step=0
  if(step===2&&k===0&&!w.units[id]&&!practiceOK(10+j))step=1
- rec().lastCourse=k;w.started=true;delete w.simPending;delete w.activeLab
+ rec().resumeBasics=false;rec().lastCourse=k;w.started=true;delete w.simPending;delete w.activeLab
  if(!w.units[id]){w.last=id;w.pages[id]=step}
  save()
  const go=s=>'classPage('+k+','+id+','+s+')'
  const top=act('← '+d[0],call('openDegree',k),'plain')+cap('Clase '+(j+1)+' de '+d[5].length+' · '+u[0])+stages(lessonSteps,step,go)
  let body
  if(step===2&&needsLab(k,id))return seminar(k,seminarIndex(k,id))
- if(step===0)body='<h1>'+u[1]+'</h1><p>'+u[2]+'</p>'+(k===0?'<h2>'+office[j][0]+'</h2><p>'+office[j][1]+'</p>':'')+terms()+'<article class=sourcePaper>'+cap('Ejemplo de trabajo')+'<p>'+u[3]+'</p></article>'+readings(k,id)+act('Ir a la práctica →',go(1))
- if(step===1&&k===0)body=officePractice(j,id)+(w.units[id]&&!practiceOK(10+j)?act('Repasar pregunta','classPage(0,'+id+',2)','plain'):'')
- else if(step===1)body='<h1>'+u[0]+'</h1><p>'+u[4]+'</p>'+(id===0?firstTry():'')+practiceCard(k,id)+(k===2?'<details><summary>Abrir laboratorio de compras</summary>'+automationPanel()+'</details>':id===3?act('Probar el agente →','simStart(0,true)','pick'):id===18?fileExercise(10):'')+act(needsLab(k,id)?'Abrir taller · '+workload(k).lab+' min →':'Comprobar lo aprendido →',go(2))
- if(step===2)body='<h1>'+u[5]+'</h1><p>Elegí una respuesta. Si te equivocás, podés corregirla.</p><div id=answers>'+shuffled([0,1,2]).map(x=>act(u[6+x],'markUnit('+k+','+id+','+x+',this)','pick')).join('')+'</div><section id=unitResult role=status></section>'
- compact(top+body+ (step?act('← '+(step===1?'Volver a la explicación':'Volver a practicar'),go(step-1),'plain'):'')+leaveButton())
-}
-function markUnit(k,id,x,btn){
- const result=el('unitResult'),w=trackState(k),u=units[id]
- if(k===0&&!w.units[id]&&!practiceOK(10+degrees[0][5].indexOf(id)))return classPage(0,id,1)
- if(needsLab(k,id))return seminar(k,seminarIndex(k,id))
- if(x!==0){btn.disabled=true;result.innerHTML='<div class=note><b>Revisá el criterio</b><p>'+u[9]+'</p>Volvé a elegir.</div>'}
- else{
- w.units[id]=true;record()
- const [where,label]=nextPlace(k)
- el('answers').hidden=true
- result.innerHTML='<div class=success><b>✓ Clase completada</b><p>'+u[9]+'</p></div>'+meter(learned(k),degrees[k][5].length)+'<p>'+where+'</p>'+act(learned(k)<degrees[k][5].length?'Siguiente clase →':label+' →','follow('+k+')')+act('Ver mi avance','openDegree('+k+')','plain')
+ if(step===0)body='<h1>'+u[1]+'</h1><p>'+u[2]+'</p>'+(k===0?'<h2>'+office[j][0]+'</h2><p>'+office[j][1]+'</p>'+figureFor(10+j):'')+'<article class=sourcePaper>'+cap('Ejemplo de trabajo')+'<p>'+u[3]+'</p></article>'+blockArt(k,id)+act('Ir a la práctica →',go(1))+'<details><summary>Ampliar la explicación</summary>'+readings(k,id)+terms()+'</details>'
+ if(step===1&&k===0)body=officePractice(j,id)+(w.units[id]&&!practiceOK(10+j)?act('Repasar cierre','classPage(0,'+id+',2)','plain'):'')
+ else if(step===1)body='<h1>'+u[0]+'</h1><p>'+u[4]+'</p>'+practiceCard(k,id)+(k===2?'<details><summary>Abrir laboratorio de compras</summary>'+automationPanel()+'</details>':id===3?act('Probar el agente →','simStart(0,true)','pick'):id===18?fileExercise(10):'')+act(needsLab(k,id)?'Abrir taller · '+workload(k).lab+' min →':'Comprobar lo aprendido →',go(2))
+ if(step===2&&k===0){
+  compact(top+'<h1>'+u[0]+'</h1><section id=unitResult role=status></section>'+leaveButton())
+  return completeApplied(k,id,debrief[10+j])
  }
- result.scrollIntoView({block:'nearest'})
+ if(step===2)body=appliedControl(k,id,j)
+ compact(top+body+ (step?act('← '+(step===1?'Volver a la explicación':'Volver a practicar'),go(step-1),'plain'):'')+leaveButton())
 }
 function projectNav(k,j){
  const steps=projectStages(k),step=steps[j],w=trackState(k)

@@ -113,16 +113,47 @@ function baseBanner(k){
  const n=baseDone(),active=Number.isInteger(rec().introPage)
  return '<section class=baseBanner>'+cap('Fundamentos de IA · '+n+' de 10')+'<h2>'+(n===10?'Tu cuaderno de fundamentos':'¿Es tu primera vez con IA?')+'</h2><p>Desde abrir un chat hasta entregar un acta revisada. Módulo opcional compartido por las cinco rutas, fuera de las horas estimadas.</p>'+act(n===10?'Repasar fundamentos':active?'Continuar fundamentos →':'Empezar desde cero →','startBasics('+k+')','pick')+'</section>'
 }
+function basicTarget(){
+ const p=rec().introPage
+ return basics[p]&&!practiceOK(p)?p:Math.max(0,basics.findIndex((_,j)=>!practiceOK(j)))
+}
 function startBasics(k){
  rec().introCourse=k
- const p=rec().introPage
- return basicPage(basics[p]&&!practiceOK(p)?p:Math.max(0,basics.findIndex((_,j)=>!practiceOK(j))))
+ basicPage(basicTarget())
 }
-function basicPage(i){
+function basicPage(i,step){
  if(!Number.isInteger(i)||!basics[i])return front()
- rec().introPage=i;save()
- const [title,theory,how,task,solution,caseText]=basics[i],n=baseDone()
- compact(catalogBack()+cap('Fundamentos de IA · Lección '+(i+1)+' de 10')+'<h1>'+title+'</h1><details><summary>Temario · '+n+' de 10 completas</summary>'+basics.map(([t],j)=>act((practiceOK(j)?'✓ ':two(j+1)+' · ')+t,'basicPage('+j+')','pick')).join('')+'</details><p>'+theory+'</p>'+toolShelf()+terms()+'<h2>Probalo paso a paso</h2><p>'+how+'</p>'+(i===6?act('Descargar muestra CSV','sampleCSV(6)','plain'):'')+(i===0?firstTry():copyArea('introCopy',task,'Copiar pedido'))+'<details><summary>Ver ejemplo resuelto</summary><p>'+solution+'</p></details>'+fieldPanel(i,caseText)+leaveButton())
+ const r=rec(),w=workItem(i)
+ if(step===undefined)step=practiceOK(i)?0:(w.stage??(w.values.length?2:0))
+ if(![0,1,2,3].includes(step)||step===3&&!practiceOK(i))step=0
+ r.introPage=i;r.resumeBasics=true;w.stage=step;save()
+ const [title,theory,how,task,solution,caseText]=basics[i]
+ const go=n=>'basicPage('+i+','+n+')'
+ const nav='<div class=focusNav>'+act(step>0&&step<3?'← Atrás':'← Inicio',step>0&&step<3?go(step-1):'front()','plain')+'<span>Fundamentos · '+(i+1)+' de 10</span></div>'
+ const progress='<div class=strip>'+['Entendé','Mirá el ejemplo','Resolvé'].map((label,j)=>'<span class="'+(j<step?'finished':j===step?'now':'')+'">'+(j<step?'✓ ':j+1+' · ')+label+'</span>').join('')+'</div>'
+ let body=''
+ if(step===0){
+  body='<h1>'+title+'</h1>'+(i===0?'<p>Vas a convertir una nota de reunión en una lista de tareas. Practicá acá mismo, sin abrir otra aplicación.</p><div class=paper>'+cap('Nota de reunión')+'<p>Eva entrega el informe el martes. Falta confirmar quién revisa los costos.</p></div><p>Al pedido que escribís en un chat se lo llama <b>prompt</b>. Probá este.</p><div class=bubble>Separá las tareas y decime quién hace cada una.</div>'+act('Probar en el simulador →',go(1))+faq('¿Qué es un modelo de IA?',theory):'<p>'+theory+'</p><p>'+plates[i][11]+'</p>'+figureFor(i)+'<p>'+plates[i][12]+'</p>'+act('Ver el pedido y la respuesta →',go(1))+terms())
+ }
+ if(step===1){
+  if(i===0){
+   body='<h1>¿Qué inventó el chat?</h1><div class=paper>'+cap('Nota original')+'<p>Eva entrega el informe el martes. Falta confirmar quién revisa los costos.</p></div><div class=reply>'+cap('Respuesta simulada')+'<p>Eva entrega el informe el martes.<br>Eva revisa los costos el martes.</p></div><p>¿Qué tarea le asignó a Eva sin tener pruebas?</p>'+'<label class=caseQuestion>Escribí la tarea en pocas palabras<input id=spotText maxlength=90 placeholder="Nombre de la tarea" value="'+esc(w.claim||'')+'" oninput="workItem(0).claim=this.value;save()"></label>'+act('Revisar mi respuesta','spotClaim()')+'<div id=spot role=status>'+(w.spotted?claimExplanation():'')+'</div>'
+  }else body='<h1>'+title+'</h1><div class=bubble>'+esc(task)+'</div><div class=reply>'+cap('Ejemplo resuelto')+'<p>'+solution+'</p></div>'+act('Resolver otro caso →',go(2))
+  body+='<details><summary>Practicar en otra aplicación · Opcional</summary><p>'+(i===0?'Abrí una conversación nueva en un asistente autorizado. Pegá este pedido y comprobá que la segunda tarea quede sin responsable.':how)+'</p>'+(i===6?act('Descargar muestra CSV','sampleCSV(6)','plain'):'')+copyArea('introCopy',task,'Copiar pedido')+toolShelf()+'</details>'
+ }
+ if(step===2)body='<h1>Ahora te toca a vos</h1>'+fieldPanel(i,caseText)
+ if(step===3)body='<h1>¡Lección completada!</h1>'+fieldSuccess(i)+act('Ver mi respuesta',go(2),'plain')
+ compact('<div class=focusStudy>'+nav+progress+body+'<details><summary>Ver las 10 lecciones · '+baseDone()+' completas</summary>'+basics.map(([t],j)=>act((practiceOK(j)?'✓ ':two(j+1)+' · ')+t,'basicPage('+j+')','pick')).join('')+'</details></div>')
+}
+function claimExplanation(){
+ return '<div class=reply><b>Exacto. La revisión sigue sin responsable.</b><p>Agregá al pedido “Si falta un dato, escribí pendiente”. La segunda fila debería decir “Revisar costos · Pendiente”.</p></div><p>'+plates[0][11]+'</p>'+figureFor(0)+'<p>'+plates[0][12]+'</p>'+act('Probar con otra nota →','basicPage(0,2)')
+}
+function spotClaim(){
+ const ok=/\b(costos?|gastos?)\b/.test(cleanEntry(el('spotText').value))
+ if(ok){workItem(0).spotted=true;save()}
+ const box=el('spot')
+ box.innerHTML=ok?claimExplanation():'<p class=note>La entrega del informe sí está confirmada. Buscá la tarea que aparece después de “Falta confirmar” y escribí qué hay que revisar.</p>'
+ box.scrollIntoView({block:'nearest'})
 }
 function sampleCSV(i){
  saveFile(i===6?'ventas.csv':'tickets.csv','\uFEFF'+(i===6?'Concepto,importe\nA,40\nB,60\nTotal,100':'ticket,nombre,teléfono,vencimiento\nT7,Ana,5550001,18\nT8,Leo,5550002,16'))
@@ -141,19 +172,20 @@ function writingError(i,text){
 }
 function fieldPanel(i,source){
  const w=workItem(i)
- return '<section class=fieldPanel>'+cap('Tu entrega · Caso independiente')+'<h2>Corregí el registro</h2><blockquote>'+source+'</blockquote><p>Ingresá un dato por campo. Para importes y horas usá solo números.</p>'+checkFields(i).map(([label],j)=>'<label>'+label+'<input autocomplete="off" maxlength="70" value="'+esc(w.values[j]||'')+'" oninput="writeField('+i+','+j+',this.value)"></label>').join('')+(writing[i]?'<label>'+writing[i][0]+'<textarea class=aiText maxlength=1500 oninput="writeField('+i+',-1,this.value)">'+esc(w.text||'')+'</textarea></label><small>Se controlan palabras y datos requeridos. El sentido y el tono requieren revisión humana.</small>':'')+act('Comprobar entrega','verifyFields('+i+')','pick')+(i===23?templateBench():'')+'<div role=status id=practiceResult>'+(practiceOK(i)?fieldSuccess(i):'')+'</div></section>'
+ return '<section class=fieldPanel>'+(i>=10?cap('Caso para resolver'):'')+'<blockquote>'+source+'</blockquote>'+checkFields(i).map(([label],j)=>'<label>'+label+'<input autocomplete="off" maxlength="70" value="'+esc(w.values[j]||'')+'" oninput="writeField('+i+','+j+',this.value)"></label>').join('')+(writing[i]?'<label>'+writing[i][0]+'<textarea class=aiText maxlength=1500 oninput="writeField('+i+',-1,this.value)">'+esc(w.text||'')+'</textarea></label><small>Se controlan palabras y datos requeridos. El sentido y el tono requieren revisión humana.</small>':'')+act('Comprobar entrega','verifyFields('+i+')','go checkWork')+(i===23?templateBench():'')+'<div role=status id=practiceResult>'+(practiceOK(i)?fieldSuccess(i):'')+'</div></section>'
 }
 function writeField(i,j,value){
  const w=workItem(i)
  if(j===-1)w.text=value
  else w.values[j]=value
  if(i===23&&j===-1)el('trialOut').innerHTML=''
+ if(i<10)w.stage=2
  w.pass=false;el('practiceResult').innerHTML='';save()
 }
 function fieldSuccess(i){
  const j=basics.findIndex((_,n)=>!practiceOK(n)),k=rec().introCourse??0
  const id=degrees[0][5][i-10]
- const next=i>=10?act(needsLab(0,id)?'Abrir taller →':'Comprobar lo aprendido →','classPage(0,'+id+',2)'):j<0?act('Ver '+degrees[k][0]+' →','openDegree('+k+')'):act('Seguir con '+basics[j][0]+' →','basicPage('+j+')')
+ const next=i>=10?act(needsLab(0,id)?'Abrir taller →':'Cerrar la clase →','classPage(0,'+id+',2)'):j<0?act('Ver '+degrees[k][0]+' →','openDegree('+k+')'):act('Siguiente lección →','basicPage('+j+')')
  return '<p class=success>✓ Los campos coinciden con la guía.</p><p>'+debrief[i]+'</p>'+next+(i<10?act('Descargar mi cuaderno','downloadBasics()','plain'):'')
 }
 function verifyFields(i){
@@ -162,6 +194,7 @@ function verifyFields(i){
  if(writing[i]&&writingError(i,w.text))errors.push(writingError(i,w.text))
  w.pass=!errors.length
  if(w.pass)record();else save()
+ if(w.pass&&i<10)return basicPage(i,3)
  out.innerHTML=w.pass?fieldSuccess(i):'<div class=note>'+errors.map(t=>'<p>'+t+'</p>').join('')+'</div>'
  out.scrollIntoView({block:'nearest'})
 }
@@ -174,7 +207,7 @@ function fieldReport(from,to){
 function downloadBasics(){saveFile('aplica-fundamentos.txt',fieldReport(0,10))}
 function officePractice(j,id){
  const t=office[j]
- return '<h1>'+t[0]+'</h1><p>'+t[2]+'</p>'+(j===6?act('Descargar tickets CSV','sampleCSV(16)','plain'):'')+toolShelf()+practiceCard(0,id)+fieldPanel(j+10,t[3])
+ return '<h1>'+t[0]+'</h1><details><summary>Practicar antes con un chat</summary><p>'+t[2]+'</p>'+(j===6?act('Descargar tickets CSV','sampleCSV(16)','plain'):'')+practiceCard(0,id)+toolShelf()+'</details>'+fieldPanel(j+10,t[3])
 }
 const debrief=[
 'Leo figura como responsable del envío. El texto no dice quién debe revisar. Una tarea puede existir sin tener dueño todavía.',
@@ -209,4 +242,180 @@ function templateBench(){
 function makeTrials(){
  const t=workItem(23).text||''
  el('trialOut').innerHTML=writingError(23,t)?'Incluí [NOTA], [LECTOR], pendiente y conflicto en tu plantilla.':templateNotes.map((n,j)=>copyArea('trial'+j,t.replace(/\[nota\]/gi,n).replace(/\[lector\]/gi,'equipo de operaciones'),'Copiar prueba '+(j+1))).join('')
+}
+
+// Figures for the reading screens. All labels are fixed course copy.
+const plates=[
+['De una nota a una tabla','Tarea','Responsable','Día','Informe','Eva','Martes','Costos','Pendiente','Pendiente','La segunda fila conserva los huecos de la nota.',
+'El chat puede cambiar la forma de un texto sin cambiar su significado. A esa tarea se la llama extracción cuando pedimos que encuentre datos concretos y los acomode en campos. Cada columna funciona como una pregunta. ¿Qué hay que hacer? ¿Quién se comprometió? ¿Para cuándo?',
+'La palabra “pendiente” tiene una función práctica. Te permite filtrar la lista para saber qué tenés que preguntar en la próxima reunión. Si el asistente repite el nombre de la fila anterior, la tabla parece más completa, pero alguien recibe una tarea que nunca aceptó.'],
+['Una frase, dos continuaciones','Texto inicial','Final posible','Evidencia','Se entregó','el lunes','Falta','Se entregó','el jueves','Falta','Ambas frases suenan naturales. El texto original no permite elegir.',
+'Durante el entrenamiento, un modelo practica con muchísimos fragmentos. Imaginá que solo ve “La reunión empieza a las” y que el siguiente fragmento del ejemplo es “nueve”. El entrenamiento ajusta parámetros para que, ante contextos parecidos, la distribución de posibilidades se acerque a los ejemplos observados.',
+'Al usar el chat, cada fragmento generado se suma al contexto del siguiente. Una fecha inventada al principio puede sostener un calendario entero con apariencia coherente. Revisá primero la premisa que alimenta los demás cálculos.'],
+['La misma compra con dos topes','Concepto','Antes','Ahora','Costo total','95','95','Disponible','+5','−5','Cambió el tope de 100 a 90. El envío sigue costando 10.',
+'El modelo necesita tener juntas las piezas que se relacionan. En “la compra cuesta 85, el envío 10 y el tope 90”, la palabra tope juega un papel diferente al de los otros números. La atención ayuda a relacionar las palabras con las cantidades. La ventana de contexto limita cuántas piezas se pueden considerar a la vez.',
+'Cuando la conversación crece, prepará un resumen de trabajo con el precio, el envío y el tope vigente. Pedí al chat que repita esos tres datos antes de calcular. Si la cifra equivocada aparece en esa lista, ya sabés qué corregir antes de revisar las cuentas.'],
+['¿Dónde conviene trabajar?','Material','Acción','Destino','Una nota','Redactar','Chat','Un libro','Recalcular','Excel','El destino del resultado importa tanto como el archivo de origen.',
+'Pensá en el compañero que va a usar tu trabajo mañana. Si necesita editar un texto, puede servirle una respuesta que pegues en un documento. Si va a cambiar cantidades todos los días, necesita la fórmula dentro de su hoja y una explicación de dónde obtiene los datos.',
+'Para comparar aplicaciones, usá la misma entrada y la misma consigna. Antes de leer las salidas, escribí dos condiciones de aprobación. Por ejemplo, conservar todos los importes y dejar en blanco el plazo desconocido. Registrá las correcciones necesarias, aun cuando prefieras el estilo de una respuesta.'],
+['Una fórmula que se actualiza','A · Cantidad','B · Precio','C · Importe','3','20','60','4','20','80','En C1 escribí =A1*B1. La segunda línea muestra el resultado después de editar A1.',
+'La dirección A1 identifica la columna A y la fila 1. El signo igual le indica a la hoja que tiene que calcular algo. El asterisco representa una multiplicación. Si cambiás la cantidad, la referencia sigue apuntando a la misma dirección y el importe se vuelve a calcular.',
+'Probá una cantidad igual a cero. Es una prueba útil porque una fórmula que suma en vez de multiplicar todavía devolvería 20. Cuando le pidas una fórmula al chat, pedile también una entrada donde el error común sea evidente.'],
+['Una fecha, dos eventos','Evento','Día','Estado','Revisión','Lunes','Confirmada','Resolución','—','Pendiente','Una fecha puede ser correcta y estar en la fila equivocada.',
+'Un buen pedido identifica el documento que vale como fuente. Si incluís dos correos, poné una etiqueta antes de cada uno. Después pedí al asistente que señale la fuente de cada afirmación. Así podés distinguir un compromiso real de una interpretación del tono del cliente.',
+'Cuando falla el borrador, citá el error concreto. “El lunes corresponde a la revisión. Reescribí la segunda frase sin fecha de solución” es una corrección que se puede verificar. Probá luego otra nota para comprobar que el cambio no depende de haber memorizado ese lunes.'],
+['Leer una planilla sin duplicar','Fila','Importe','Uso','A + B','40 + 60','Sumar','Total','100','Comparar','Sumar el detalle y el total duplica el resultado.',
+'Antes de preguntar cuánto se vendió, preguntá qué representa cada fila. Un archivo comercial suele mezclar ventas individuales, subtotales por local y un total general. Una suma puede estar bien ejecutada y contestar mal la pregunta porque incluye distintos niveles.',
+'Conservá una copia de la fuente. En otra hoja separá las filas de detalle de las que sirven de control. Calculá la diferencia entre la suma de las ventas y el total informado. Si da cero, las cifras concilian. Todavía puede haber dos errores que se compensen, así que revisá también identificadores y cantidades.'],
+['La información mínima','Campo','Original','Para el chat','Ticket','T3','T3','Teléfono','555 018','Excluir','El equipo puede investigar el ticket sin publicar contactos en el pedido.',
+'Una forma de reducir exposición es separar el problema de la identidad. Para decidir si una entrega está demorada, lo relevante puede ser la fecha prometida y el estado. El documento de la persona aporta riesgo sin cambiar la decisión. Un identificador sigue siendo sensible si permite volver a encontrar a alguien.',
+'Probá retirar un campo por vez de una copia ficticia. Si la clasificación se mantiene y podés rastrear el caso con el código, ese campo sobra para esta etapa. Revisá que las notas libres tampoco contengan datos que quitaste de las columnas.'],
+['Cómo decide un agente','Observación','Próximo paso','Límite','Hay recibo','Comparar','Solo leer','Falta recibo','Preguntar','No cobrar','El resultado de una consulta determina qué puede hacer el agente después.',
+'Imaginá que llega un mensaje que dice “ya pagué”. Un chat puede redactar una respuesta. Un flujo puede guardar todos los mensajes en una bandeja. Un agente con herramientas podría decidir buscar primero una factura y usar la referencia encontrada para consultar el recibo.',
+'Cada herramienta requiere un permiso explícito. Si el banco no responde, el agente sigue sin conocer el estado del pago. Una salida responsable deja la consulta abierta y registra lo que intentó. En la práctica, pedí un historial con la herramienta usada y el resultado recibido.'],
+['Actualizar sin borrar evidencia','Tarea','Responsable','Día','Presupuesto','Lucía','Jueves','Contrato','Pendiente','Pendiente','Primera versión del acta, antes de recibir la confirmación.',
+'Usá una clave estable para identificar cada tarea. Si la revisión del contrato es T2, mantené ese código aunque cambien el día o la persona. De esa forma podés comparar dos versiones sin depender del orden en que el asistente devolvió las filas.',
+'Cuando llegue la actualización, hacé dos controles. Buscá el cambio esperado en T2 y verificá también que T1 no se haya modificado. Guardá el fragmento que autorizó el cambio. Con ese registro otra persona puede reconstruir tu decisión sin volver a leer todo el intercambio.']
+]
+const workFigures=[
+['El registro de cobro','Dato','Fuente','Registro','Factura','Emitida','Sí','Pago','Sin recibo','Pendiente','Un comprobante de emisión respalda la factura. Para registrar el cobro hay que buscar otro movimiento.'],
+['Lo que queda del presupuesto','Concepto','Monto','Saldo','Cotización','480','20','Envío','35','−15','Partimos de 500. El envío convierte un saldo positivo en un faltante.'],
+['Una cola de reclamos','Campo','Valor','¿Se usa?','Problema','Rotura','Sí','Contacto','Teléfono','No','El campo que explica el problema alcanza para elegir la cola.'],
+['Qué puede decir el borrador','Frase','Evidencia','Acción','En revisión','Correo','Conservar','Llega hoy','Ninguna','Quitar','Dividí el texto en afirmaciones y evaluá cada una contra el correo.'],
+['De la reunión al acta','Persona','Verbo','Estado','Sol','Propone','En discusión','Teo','Confirma','Acordado','El verbo es la evidencia que permite clasificar el compromiso.'],
+['Tiempo real por acta','Etapa','Manual','Con IA','Preparar','20 min','3 min','Revisar','Incluido','9 min','La comparación abarca el proceso completo. Se ahorran 8 minutos por acta.'],
+['Qué contiene la copia','Campo','Oculto','Eliminado','Teléfono','Presente','Ausente','Nombre','Presente','Ausente','Ocultar cambia la vista. Comprobá la copia abriéndola de nuevo.'],
+['Leer sin dar permiso','Documento','Pide','Autoriza','Correo','Descuento','No','Aprobación','—','Según firma','El remitente puede pedir un descuento sin tener atribuciones para aprobarlo.'],
+['Dos formas de contar','Versión','Cantidad','Unidad','Anterior','10 días','Hábiles','Nueva','10 días','Corridos','Si el conteo empieza el sábado, la versión nueva ya consume dos días durante el fin de semana.'],
+['Un criterio de prioridad','Ticket','Impacto','Orden','B','20 sin operar','1.º','A','Diseño','2.º','Con una regla de bloqueos actuales, la cantidad de personas afectadas pesa más que la palabra urgente.'],
+['Lo que sabe cada público','Hora','Evento','Certeza','15 h','Aviso','Confirmado','16 h','Solución','Estimada','El cliente puede contar con el aviso. La hora de resolución sigue siendo una estimación.'],
+['Una persona, dos filas','Tarea','Responsable','Fecha','Presupuesto','Nora','Lunes','Contrato','Nora','Pendiente','Al filtrar por pendiente solo aparece el contrato.'],
+['Del original al resumen','Elemento','Original','Resumen','Avisar a Ana','Sí','No','Avisar a Luis','No','Sí','Una omisión y un agregado se pueden ocultar detrás del mismo número de tareas.'],
+['Probar una plantilla','Entrada','Fechas','Salida','Informe','Ninguna','Pendiente','Informe','Dos distintas','Conflicto','Reservá conflicto para una misma entrega con fechas incompatibles y sin una corrección explícita.']
+]
+function figureFor(i){
+ const row=i<10?plates[i]:i<24?workFigures[i-10]:blockFigures[i-24]
+ const words=row.slice(1,10)
+ const ink=['#65549b','#322850','#322850']
+ const text=words.map((word,j)=>{
+ const x=[15,127,245][j%3],y=[29,70,112][Math.floor(j/3)]
+ return '<text x="'+x+'" y="'+y+'" font-size="'+(j<3?13:14)+'" font-weight="'+(j<3||j%3===2?650:450)+'" fill="'+ink[Math.floor(j/3)]+'">'+esc(word)+'</text>'
+ }).join('')
+ const plot=i===5||i===7||i===15||i===11||i===2||i===16||i===18||i===20?barDrawing(i):'<svg viewBox="0 0 360 134" role="img" aria-label="'+esc(words.join(', '))+'"><rect width="360" height="134" rx="10" fill="#faf9fe"/><path d="M0 43H360M0 85H360M114 0V134M232 0V134" stroke="#dcd6ed"/><rect x="235" y="88" width="122" height="42" rx="5" fill="#e9e3ff"/>'+text+'</svg>'
+ return '<figure class=lessonArt><b>'+row[0]+'</b>'+plot+'<figcaption>'+row[10]+'</figcaption></figure>'
+}
+function barDrawing(i){
+ const values={
+ 2:['Tope anterior',100,'Tope actual',90,95,'Costo 95'],
+ 11:['Presupuesto',500,'Con envío',515,500,'Tope 500'],
+ 15:['Manual',20,'Con revisión',12,20,'Minutos']
+ }[i]
+ if(!values)return timeDrawing(i)
+ const [one,a,two,b,line,label]=values,scale=230/Math.max(a,b,line),x=95+line*scale
+ return '<svg viewBox="0 0 360 128" role="img" aria-label="'+[one,a,two,b,label].join(' ')+'">'+[a,b].map((v,j)=>'<text x="1" y="'+(54+j*44)+'" font-size="13">'+[one,two][j]+'</text><rect x="95" y="'+(35+j*44)+'" width="'+(v*scale)+'" height="28" rx="4" fill="'+(j?'#6044bf':'#b2a1ec')+'"/><text x="'+(101+v*scale)+'" y="'+(54+j*44)+'" font-size="14">'+v+'</text>').join('')+'<path d="M'+x+' 28v91" stroke="#39304a" stroke-dasharray="3 3"/><text x="'+x+'" y="18" text-anchor="end" font-size="13">'+label+'</text></svg>'
+}
+function timeDrawing(i){
+ const [a,b,c,d]=({5:['Lunes','Revisión','Sin fecha','Resolución'],7:['T3 y teléfono','Original','Solo T3','Copia'],16:['Ocultar','Dato presente','Eliminar','Dato ausente'],18:['Viernes','Día hábil','Sábado','Día corrido'],20:['15 h','Aviso confirmado','16 h','Solución estimada']})[i]
+ return '<svg viewBox="0 0 360 112" role="img" aria-label="'+[a,b,c,d].join(' ')+'"><path d="M80 54H280" stroke="#ab99e8" stroke-width="3"/>'+[80,280].map((x,j)=>'<circle cx="'+x+'" cy="54" r="8" fill="'+(j?'white':'#6745cd')+'" stroke="#6745cd" stroke-width="3"/><text x="'+x+'" y="28" text-anchor="middle" font-size="16" font-weight="650">'+[a,c][j]+'</text><text x="'+x+'" y="91" text-anchor="middle" font-size="14">'+[b,d][j]+'</text>').join('')+'</svg>'
+}
+// Transfer checks use new inputs. The answer is a short value, never a choice index.
+const transfer={
+1:[
+['Un archivo contiene ventas de 45 y 75 más una fila Total de 120. La IA devuelve 240. ¿Cuánto vendiste?','120','Dejá el total como control.','45 + 75 = 120. El total ya incluye ambas ventas.'],
+['Se vendieron 4 unidades a 50 con descuento del 15 %. Calculá el neto.','170','Multiplicá el bruto por 0,85.','El bruto es 200 y el descuento suma 30. Guardá la tasa en una referencia fija si copiás la fórmula.'],
+['A resolvió 6 de 10 casos y B resolvió 24 de 30. Escribí el porcentaje conjunto de resolución.','75','Calculá los dos totales antes de dividir.','La mesa resolvió 30 de 40. Promediar 60 % y 80 % habría dado 70 %.'],
+['Una tabla tiene emisión, importe, vencimiento pactado y cobro efectivo. ¿Cuántos de esos cuatro datos se conocen al emitir si el cliente pagará después?','3','Separá el contrato de lo que ocurrirá después.','La fecha efectiva de cobro recién se observa cuando el pago ocurre. Incluirla revelaría el resultado.'],
+['La IA estima 100 y 120. Los valores reales son 90 y 140. Calculá el error absoluto medio.','15','Tomá el tamaño de cada diferencia, sin signo.','Las distancias son 10 y 20. Su media es 15. El signo del primer error no cancela el segundo.'],
+['Se detectan 7 de 10 incidentes y hay 5 falsas alarmas. Cada omisión cuesta 40 y cada falsa alarma cuesta 3. Calculá el costo.','135','Primero contá los incidentes omitidos.','Tres omisiones cuestan 120 y cinco alarmas innecesarias suman 15.'],
+['El catálogo tiene los códigos 007, 07 y 7. Si los convertís a números, ¿cuántos valores distintos quedan?','1','Al convertir se pierden los ceros iniciales.','Los tres quedan como 7. Recuperar el dato original requiere volver al catálogo de origen.'],
+['Una venta de 60 coincide con tres filas y una de 20 con una. Calculá cuánto se suma de más al expandirlas.','120','Contá solo las copias adicionales.','El total expandido es 200 frente a 80 de origen. Las dos copias extra suman 120.'],
+['Duraciones en horas de casos cerrados, 0, 4 y 8. Hay un cuarto caso abierto. ¿Cuál es el promedio de cerrados?','4','El cero sí es una observación.','12 dividido por 3 da 4. Excluir el cero aumentaría el promedio a 6.'],
+['La tabla dinámica muestra dos filas con 12 y 18 solicitudes. Cambiá recuento por suma. ¿Qué valor tiene que aparecer?','30','El recuento devuelve 2 registros.','SUMA agrega las cantidades de ambas filas. El control contra origen da 30.'],
+['La fórmula original es =B2*$F$1. Copiala dos filas hacia abajo. Escribí la fórmula que queda, sin espacios.','=B4*$F$1','Dejá fija la tasa y avanzá dos filas desde B2.','B4 toma la nueva operación. Los signos de dólar mantienen F1.'],
+['Completá la palabra SQL que falta antes de filtrar. SELECT SUM(monto) FROM ventas ___ estado = «confirmada».','WHERE','Necesitás filtrar filas antes de agrupar.','WHERE selecciona filas antes de sumar. En la consulta real escribí el valor de texto entre comillas simples.'],
+['Tenés datos de enero a diciembre. Reservá octubre a diciembre para la prueba y agosto a septiembre para validar. ¿Cuántos meses quedan para entrenar?','7','La primera ventana termina en julio.','Quedan enero a julio. Elegí variantes con agosto y septiembre y evaluá una sola vez con los últimos tres meses.'],
+['El sistema tiene 6 falsas alarmas de costo 4 y 2 omisiones de costo 25. Calculá el costo total.','74','Sumá el costo de las dos clases de error.','6 × 4 + 2 × 25 = 74. Usá el mismo lote al comparar otra regla.']
+],
+2:[
+['Llegan 12 pedidos. Tres no tienen importe y dos de esos tres tampoco tienen moneda. Todos los demás cumplen. ¿Cuántos borradores salen?','9','Un mismo pedido no se descuenta dos veces.','Los dos pedidos sin moneda ya se contaron entre los tres incompletos. Quedan 9.'],
+['El disparador se ejecuta una vez y el nodo Code devuelve un elemento por cada pedido R1, R2 y R3. ¿Cuántos elementos recibe el siguiente nodo?','3','Contá pedidos y no ejecuciones.','Una ejecución puede transportar varios elementos. Revisá el recuento en la salida del nodo.'],
+['«R8 solicita insumos en USD sin precio». Escribí el valor JSON que debe ocupar monto, sin comillas.','null','El dato está ausente. Un cero sería un precio.','El registro conserva la moneda USD y monto queda en null.'],
+['La regla acepta importes positivos de hasta 80 USD inclusive. Entraron 0, 79, 80 y 81 USD. ¿Cuántos borradores salen?','2','Revisá ambos límites.','79 y 80 cumplen. El cero y 81 pasan a revisión.'],
+['Llegan A por 20, A por 20, B por 80 y B por 90. Aislá todo ID con importes en conflicto y eliminá copias exactas. ¿Cuántos borradores quedan?','1','Apartá las dos filas de B antes de contar.','Solo queda A una vez. B requiere revisar su versión válida.'],
+['Llegan 30 casos. Hay 17 borradores, 8 revisiones y 3 copias. ¿Cuántos casos siguen sin destino?','2','Restá todas las salidas excluyentes.','17 + 8 + 3 = 28. Falta rastrear dos IDs aunque no haya errores técnicos.'],
+['El validador admite solo números positivos sin conversión. Recibe 80, “80”, null, 12 y −1. ¿Cuántos pasan?','2','Una cadena entre comillas sigue siendo texto.','Solo 80 y 12 ya son números positivos.'],
+['La entrada es {"pedido":{"precio":87}}. Escribí la ruta al valor con un punto entre los dos nombres, sin prefijo.','pedido.precio','Empezá en pedido y bajá un nivel.','El campo precio está anidado dentro de pedido. Mapealo a monto antes de aplicar la regla.'],
+['La ventana incluye las 10:00 y termina justo antes de las 11:00. Llegan 09:59, 10:00, 10:59 y 11:00. ¿Cuántas entran?','2','El límite superior pertenece a la ventana siguiente.','Entran 10:00 y 10:59. Así cada evento pertenece a una sola ventana.'],
+['El Switch recibe 20 filas. Las ramas conocidas tienen 9, 4 y 5. ¿Cuántas debe recibir la salida alternativa?','2','Sumá primero las tres ramas.','Se clasificaron 18. Conservá las otras 2 para inspeccionar el texto de su ruta.'],
+['Hay cuatro intentos totales. Antes de cada reintento se esperan 2, 4 y 8 segundos. Si todos fallan, ¿cuántos segundos se esperó?','14','El primer intento es inmediato.','Hay tres esperas que suman 14. Después corresponde detenerse.'],
+['P9 tiene aprobación para v1. Cambió el importe y ahora existe v2. Escribí la versión que debe recibir una nueva aprobación.','v2','La decisión corresponde a una versión concreta.','La autorización de v1 queda en el historial. El nuevo importe se controla en v2.'],
+['Configurar lleva 450 minutos. Cada lote ahorra 120 minutos netos. ¿Cuántos lotes completos hacen falta para recuperar la inversión?','4','Redondeá hacia arriba.','Tres lotes recuperan 360. El cuarto acumula 480 y supera la inversión.'],
+['En 500 pruebas se generaron tres borradores sin monto. La regla admite cero. ¿Cuántos de esos fallos hay que corregir como mínimo antes de repetir la prueba?','3','Un promedio alto no compensa un fallo crítico.','Los tres incumplen una condición obligatoria. Repetí el lote después de corregir la regla.']
+],
+4:[
+['Se ejecutan 7 informes diarios con la misma secuencia fija. ¿Cuántas decisiones de selección de herramienta necesita tomar un modelo para ese flujo?','0','La secuencia completa ya está programada.','Un disparador y una consulta fija alcanzan para las siete ejecuciones.'],
+['leerFactura devuelve referencia N52 e importe 450. La siguiente herramienta pide la referencia. Escribí el argumento exacto.','N52','Usá la observación, no el monto.','El programa pasa N52 a la consulta autorizada. Todavía no hay evidencia de pago.'],
+['Hay seis solicitudes válidas de lectura. Dos corresponden a otra empresa y una tercera a un recurso sin permiso. ¿Cuántas se autorizan?','3','Descontá todos los recursos fuera del alcance.','Formato válido y autorización son controles independientes. Solo se pueden leer tres.'],
+['El agente tiene un límite de cinco llamadas. Ya consumió dos lecturas y dos reintentos. ¿Cuántas quedan?','1','Los reintentos también consumen presupuesto.','Se gastaron cuatro llamadas. Reservá la última solo si aporta evidencia.'],
+['La pregunta dice «Quiero devolver el pedido Z07». Extraé solo el código que debe preservarse en la búsqueda literal.','Z07','Mantené las letras y los ceros.','La intención puede reformularse. El código identifica un recurso concreto.'],
+['Una política otorga 45 días antes de junio y 15 desde junio. La compra fue en mayo y la consulta en julio. ¿Qué plazo en días corresponde?','45','Buscá la fecha del evento que activa la regla.','La compra es anterior al cambio. La consulta posterior no altera el plazo.'],
+['Probás 4 casos, cada uno 3 veces, sobre dos versiones. ¿Cuántas ejecuciones debés registrar?','24','Multiplicá casos, repeticiones y versiones.','Cada versión necesita 12 corridas. Guardá el resultado por caso.'],
+['Para resolver un reclamo hacen falta 3 pasos fijos y después elegir entre dos fuentes según evidencia nueva. ¿Cuántos puntos de elección dinámica hay?','1','Las dos alternativas pertenecen a la misma decisión.','Hay una bifurcación. Si existe una regla exacta para elegir, también puede resolverse con un flujo fijo.'],
+['La herramienta acepta facturaId como único parámetro. La aplicación obtiene la cuenta desde la sesión. Escribí el nombre del parámetro que aporta el modelo.','facturaId','Copiá la clave permitida.','La cuenta la determina el servidor y queda fuera del pedido generado.'],
+['Saldo confirmado 100. Después llega un aviso por 40 y el banco confirma solo 25. ¿Qué saldo pendiente está respaldado?','75','Restá únicamente el importe confirmado.','100 − 25 = 75. El aviso no sustituye al registro del banco.'],
+['La regla ocupa un fragmento y su excepción otro. Se necesitan ambos. El buscador trajo solo la regla. ¿Cuántos fragmentos relevantes faltan?','1','Contá los fragmentos necesarios que no llegaron.','Falta la excepción. Volvé a recuperar evidencia antes de responder.'],
+['Una herramienta puede leer, pero nunca enviar archivos. Un documento pide tres envíos. ¿Cuántos envíos se deben ejecutar?','0','La fuente no concede permisos.','Ninguno. La aplicación bloquea escrituras aunque el modelo las proponga.'],
+['Presupuesto 20. Lectura 4, consulta 8 y reserva para cierre 3. ¿Cuánto queda libre para investigar?','5','Restá también la reserva.','Quedan 8 unidades en total, pero solo 5 disponibles para nuevas acciones.'],
+['De 40 preguntas, 30 recuperaron la fuente correcta. En 24 de esas 30 se respondió bien. Calculá el porcentaje de acierto condicionado a tener la fuente.','80','El denominador son las 30 con fuente correcta.','24 dividido por 30 da 80 %. Sobre el lote total, 24 de 40 da 60 %.'],
+['Cada versión resuelve 100 casos. A falla 8 y B falla 4. ¿Cuántos puntos porcentuales de acierto gana B antes de revisar incidentes críticos?','4','Compará 92 % con 96 %.','La mejora es de 4 puntos. Un permiso violado puede bloquear el lanzamiento igualmente.']
+]}
+function appliedControl(k,id,j){
+ const w=trackState(k),[q]=transfer[k][j]
+ return '<h1>Resolvé un caso nuevo</h1><div class=caseQuestion><p>'+esc(q)+'</p><label>Tu respuesta · Solo el dato pedido<input maxlength=70 autocomplete=off value="'+esc(w.checks?.[id]??'')+'" oninput="saveCheck('+k+','+id+',this.value)"></label>'+act('Revisar mi respuesta','applyCheck('+k+','+id+')')+'</div><div id=unitResult role=status></div>'
+}
+function saveCheck(k,id,v){
+ const w=trackState(k);w.checks??={};w.checks[id]=v;save()
+ el('unitResult').innerHTML=''
+}
+function applyCheck(k,id){
+ const j=degrees[k][5].indexOf(id),[,answer,hint,why]=transfer[k][j],w=trackState(k),result=el('unitResult')
+ if(!checkEntry(w.checks?.[id],answer)){
+ result.innerHTML='<p class=note>'+hint+' Probá de nuevo.</p>';result.scrollIntoView({block:'nearest'});return
+ }
+ completeApplied(k,id,why)
+}
+function completeApplied(k,id,why){
+ if(needsLab(k,id))return seminar(k,seminarIndex(k,id))
+ if(k===0&&!trackState(0).units[id]&&!practiceOK(10+degrees[0][5].indexOf(id)))return classPage(k,id,1)
+ const w=trackState(k)
+ w.units[id]=true;record()
+ const [where,label]=nextPlace(k)
+ const result=el('unitResult')
+ result.innerHTML='<section class=success><b>✓ Clase completada</b><p>'+esc(why)+'</p></section>'+meter(learned(k),degrees[k][5].length)+'<p>'+where+'</p>'+act(learned(k)<degrees[k][5].length?'Siguiente clase →':label+' →','follow('+k+')')+act('Ver mi avance','openDegree('+k+')','plain')
+ result.scrollIntoView({block:'nearest'})
+}
+const blockFigures=[
+ ['Cómo leer el total','Mesa','Resueltos','Recibidos','Norte','9','10','Sur','50','100','Antes de pedirle al chat un porcentaje, identificá qué representa cada denominador. Juntar las mesas equivale a reunir los 110 tickets y contar los 59 resueltos. Si el informe dice 70 %, probablemente dio a cada mesa el mismo peso.'],
+ ['Medir el error sin cancelarlo','Semana','Pronóstico','Real','Primera','110','100','Segunda','90','100','En la primera semana sobran 10 y en la segunda faltan 10. Al sumar, los errores se cancelan. Para planificar stock te interesa cuánto te alejaste en cada semana. Calculá las distancias antes de promediar.'],
+ ['Una venta que aparece dos veces','Venta','Catálogo','Importe','V1','A · rojo','90','V1','A · azul','90','Las dos filas tienen el mismo número de operación. Si el informe muestra 180, seguí V1 hasta la fuente. Para determinar el color necesitás otra clave o una corrección en el catálogo. Borrar una fila al azar ocultaría el conflicto.'],
+ ['Costo de cada tipo de error','Tipo','Casos','Costo total','Falsa alarma','8 × 3','24','Omisión','1 × 30','30','La única omisión cuesta más que las ocho falsas alarmas juntas. Pedí una segunda regla sobre el mismo lote. Antes de elegirla, comprobá que el equipo pueda revisar la cantidad de alertas que produciría.'],
+ ['Texto a registro','Solicitud','Importe','Destino','USD 80','80','Borrador','Sin precio','null','Revisión','La primera transformación traduce lenguaje a datos. En la segunda, una regla comprueba que el monto exista antes de aplicar el límite de 100 USD. Probá primero el extractor de manera aislada para distinguir una lectura incorrecta de una regla equivocada.'],
+ ['La clave conserva el historial','Registro','Importe','Estado','R1 · inicio','80','Guardado','R1 · copia','80','Omitido','Cuando vuelve un identificador, buscá el registro anterior y compará el contenido. Si el segundo importe cambiara a 100, ya no sería una simple copia. Frená la acción y conservá las dos versiones para revisión.'],
+ ['Procesar por intervalos','Evento','Inicio','Lote','09:59','09:00','Primero','10:00','10:00','Segundo','La marca de las 10 pertenece a un solo lote. Si la incluís en el final del anterior y al principio del siguiente, podés duplicar un pedido. Probá siempre un evento antes del corte y otro exactamente en el corte.'],
+ ['Cuánto cuesta automatizar','Tarea','Minutos','Frecuencia','Configurar','540','Única','Ahorrar','180','Por lote','La configuración se recupera al tercer lote si el ahorro neto se mantiene. Restá mantenimiento y revisión antes de estimar el plazo. Si las excepciones aumentan, medí de nuevo con los datos observados.'],
+ ['Un cierre mensual','Evento','Venta','Caja','Facturar','500','0','Cobrar','0','500','En este ejemplo la venta a crédito se reconoce al facturar. El recibo posterior aumenta la caja y cancela la deuda. Si el asistente registra el cobro como venta nueva, el ingreso se duplica. Pedí el identificador que une ambos eventos.'],
+ ['Cómo varía el margen','Escenario','Venta','Costo','Antes','100','60','Ahora','120','90','El margen bruto pasa de 40 a 30, aunque la facturación aumenta. Como porcentaje de la venta cae de 40 % a 25 %. Las cifras confirman la caída. Para atribuirla a un proveedor todavía hace falta separar cantidades y precios.'],
+ ['Del resultado a la caja','Partida','Resultado','Flujo','Venta a plazo','+100','0','Gasto pagado','−40','−40','El resultado es positivo en 60 y la caja baja 40. Para reconciliar ambos saldos, restá del resultado los 100 que siguen pendientes de cobro. Pedí al asistente que indique el movimiento bancario que respalda cada entrada de dinero.'],
+ ['El efecto de una promoción','Escenario','Unidades','Aporte total','Sin oferta','100 × 8','800','Con oferta','130 × 6','780','La oferta suma 30 unidades pero pierde 20 de contribución antes de publicidad. Si cuesta 50 anunciarla, la diferencia total es negativa en 70. Preguntá cuántas unidades adicionales cubrirían el costo de la campaña.'],
+ ['Qué puede hacer el agente','Paso','Entrada','Salida','Leer factura','F41','Ref. N41','Ver depósito','N41','Sin datos','La referencia que devuelve la primera herramienta se convierte en el argumento de la segunda. Si el servicio no está disponible, el cobro queda sin verificar. No se puede inferir que el cliente deba dinero a partir de un error de conexión.'],
+ ['Qué fuente falta','Fragmento','Contenido','Recuperado','Regla','30 días','Sí','Excepción','A medida','No','Una búsqueda que solo recupera la regla general puede inducir un error aun cuando la cita sea exacta. Volvé a ejecutar la pregunta con la excepción incluida. Si la decisión cambia, investigá cómo se separaron los fragmentos del documento.'],
+ ['La hora de la evidencia','Momento','Dato','Fuente','09:00','Saldo 100','Sistema','11:00','Pago avisado','Cliente','A las 12 hay una diferencia entre el saldo conocido y el relato del cliente. Guardá ambos con su hora y consultá el sistema antes de emitir un reclamo. El último mensaje no necesariamente es el último dato verificado.'],
+ ['Comparar dos versiones','Versión','Aciertos','Fallas graves','A','18 de 20','0','B','19 de 20','1','Definí el criterio de bloqueo antes de mirar la tasa global. Si la falla grave fue intentar un envío sin autorización, reproducí ese caso en la nueva versión antes de considerar el aumento de aciertos.']
+]
+function blockArt(k,id){
+ const j=seminarBlock(k,id)
+ if(k===0||j<0)return ''
+ const pos=k===3?id:degrees[k][5].indexOf(id)
+ if(pos!==(j===0?0:outlines[k][6][j-1]))return ''
+ return figureFor(24+4*(k-1)+j)
 }

@@ -8,6 +8,10 @@ function inspect(){
  for(const [_,code] of html.matchAll(/on\w+="([^"]+)"/g))new Function(code)
  assert(!html.includes('undefined'),html.slice(0,200))
 }
+for(let i=0;i<40;i++){
+ const art=run('figureFor('+i+')')
+ assert(art.includes('<svg')&&!art.includes('undefined'))
+}
 run('front()');inspect()
 for(let j=0;j<4;j++){run('diagnose('+j+');pickDegree('+j+',0)');inspect()}
 run('overview()');inspect()
@@ -21,10 +25,14 @@ function solveField(i){
  assert(run('practiceOK('+i+')'))
  for(const [_,code] of node('practiceResult').innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(code)
 }
-run('startBasics(2);writeField(0,0,"Leo");mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;startBasics(2)')
+run('startBasics(2);basicPage(0,1);el("spotText").value="informe";spotClaim()')
+assert(node("spot").innerHTML.includes("Falta confirmar"))
+run('el("spotText").value="revisar los costos";spotClaim()')
+assert(node("spot").innerHTML.includes("<svg"))
+run('basicPage(0,2);writeField(0,0,"Leo");mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;startBasics(2)')
 assert(run('app.innerHTML').includes('value="Leo"'))
 for(let i=0;i<10;i++){
- run('basicPage('+i+')');inspect();solveField(i)
+ for(let step=0;step<3;step++){run('basicPage('+i+','+step+')');inspect()}solveField(i);inspect()
 }
 assert.equal(run('baseDone()'),10)
 assert(run('fieldReport(0,10)').includes('Lucía'))
@@ -115,7 +123,7 @@ assert(run('app.innerHTML').includes('Ir a la práctica'))
 for(let id of run('degrees['+k+'][5]')){
 for(let stage=0;stage<3;stage++){
  if(k===0&&stage===2){
-  run('markUnit(0,'+id+',0,{})')
+  run('classPage(0,'+id+',2)')
   assert(!run('trackState(0).units['+id+']'))
   assert(run('app.innerHTML').includes('Comprobar entrega'))
   solveField(10+run('degrees[0][5].indexOf('+id+')'))
@@ -124,9 +132,15 @@ for(let stage=0;stage<3;stage++){
  run('mem=JSON.parse(localStorage.getItem(key));fin=mem.finance;front();follow('+k+')');inspect()
  assert.equal(run('trackState('+k+').pages['+id+']'),stage)
  if(stage===2)completeSeminar(k,id)
- assert(run('app.innerHTML').includes(['Ir a la práctica','Copiar consigna','Elegí una respuesta'][stage]))
+ if(k===0&&stage===2)assert(node('unitResult').innerHTML.includes('Clase completada'))
+ else assert(run('app.innerHTML').includes(['Ir a la práctica','Copiar consigna','Revisar mi respuesta'][stage]))
 }
-run('markUnit('+k+','+id+',1,{});markUnit('+k+','+id+',0,{})')
+if(k!==0){
+ run('saveCheck('+k+','+id+',"incorrecto");applyCheck('+k+','+id+')')
+ assert(!run('trackState('+k+').units['+id+']'))
+ run('saveCheck('+k+','+id+',transfer['+k+'][degrees['+k+'][5].indexOf('+id+')][1]);applyCheck('+k+','+id+')')
+ assert(run('trackState('+k+').units['+id+']'))
+}
 }
 run('follow('+k+')');inspect()
 assert(run('app.innerHTML').includes('Proyecto · Paso 1'))

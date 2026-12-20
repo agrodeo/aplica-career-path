@@ -15,18 +15,25 @@ function trackState(k){
 }
 function learned(k){return degrees[k][5].filter(id=>trackState(k).units[id]===true).length}
 function progressFor(k){return k===3?[tally()+Number(eligible(k)&&trackState(k).assessment?.score>=4),66]:[learned(k)+Number(!!eligible(k))+Number(!!eligible(k)&&trackState(k).assessment?.score>=4),degrees[k][5].length+2]}
-function catalogBack(){return act('← Las cinco certificaciones','front()','plain')}
+function catalogBack(){return act('← Inicio','front()','plain')}
 function courseCards(){
  return '<div class=degrees>'+degrees.map(([name,level,desc,goal,tools,units],k)=>{
  const [count,total]=progressFor(k)
- return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+' · '+workload(k).hours+' h estimadas · 4 talleres</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span><small>'+tools+'</small>'+(hasStarted(k)?meter(count,total)+'<small>'+(count===total?'✓ Recorrido completado':count+' de '+total+' actividades · En curso')+'</small>':'')+'</span><span class=arrow>↗</span></button>'
+ return '<button class=degree onclick="openDegree('+k+')"><span class=num>'+two(k+1)+'</span><span><span class=lvl>'+level+' · '+workload(k).hours+' h estimadas · 4 talleres</span><strong>'+name+'</strong><span class=summaryLine>'+desc+'</span>'+(hasStarted(k)?meter(count,total)+'<small>'+(count===total?'✓ Recorrido completado':count+' de '+total+' actividades · En curso')+'</small>':'')+'</span><span class=arrow>↗</span></button>'
  }).join('')+'</div>'
 }
 function front(){
  let current=rec().lastCourse
  if(!Number.isInteger(current)||!degrees[current]||!hasStarted(current))current=[0,1,2,3,4].find(hasStarted)
- let top=current===undefined?'<div class=heroStart>'+cap('Aplica · Formación profesional')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Elegí una de las cinco certificaciones o respondé cuatro preguntas para encontrar la que mejor se adapta a tu trabajo.</p>'+act('Encontrar mi certificación →','diagnose(0)')+act(Number.isInteger(rec().introPage)?'Ver Productividad con IA':'Empezar desde cero',Number.isInteger(rec().introPage)?'openDegree(0)':'startBasics(0)','plain')+'</div>':continueBox(current)+courseShelf(current)+'<div class=studyLinks>'+act('Mi perfil','profilePage()','plain')+act('Cambiar de dispositivo','backupPage()','plain')+'</div>'
- draw('<div class="school page">'+top+(Number.isInteger(rec().introPage)||current!==undefined?baseBanner(rec().introCourse??0):'')+'<div class=keys><h2>Cinco certificaciones</h2><small>Desde principiante hasta avanzado</small></div>'+courseCards()+'<div class=pilot><b>Cómo se evalúa</b><p>Cada ruta incluye prácticas, un proyecto y un caso final independiente. La credencial requiere evaluación humana y defensa. Las defensas y la emisión todavía no están abiertas.</p>'+act('Guardar o recuperar mi avance','backupPage()','plain')+act('Verificar credencial','validatePage()','plain')+'</div></div>')
+ const r=rec(),k=r.introCourse??0,n=baseDone(),i=basicTarget()
+ const baseActive=Number.isInteger(r.introPage)&&(r.resumeBasics||current===undefined)
+ let top
+ if(baseActive&&n<10)top='<section class=studyHome>'+cap('Fundamentos de IA · '+n+' de 10 completas')+'<h1>'+basics[i][0]+'</h1>'+meter(n,10)+act('Continuar lección '+(i+1)+' →','startBasics('+k+')')+'</section>'
+ else if(baseActive)top='<section class=studyHome>'+cap('✓ Fundamentos completados')+'<h1>'+degrees[k][0]+'</h1><p>'+degrees[k][2]+'</p>'+act('Ver mi certificación →','openDegree('+k+')')+'</section>'
+ else if(current!==undefined)top=continueBox(current)
+ else top='<section class=studyHome>'+cap('Fundamentos de IA · 10 lecciones')+'<h1>Aprendé a usar IA<br><i>en tu trabajo.</i></h1><p>Empezá con una nota de reunión. Vas a pedirle al chat una lista de tareas y detectar un error en su respuesta.</p>'+act('Empezar desde cero →','startBasics(0)')+'<small>Practicá acá mismo. No necesitás cuenta.</small></section>'
+ const more=Number.isInteger(r.introPage)&&(!baseActive||n===10)?act(n===10?'Repasar fundamentos':'Retomar fundamentos','startBasics('+k+')','plain'):''
+ draw('<div class="school page">'+top+(current!==undefined&&courseShelf(current)?'<details><summary>Mis otras certificaciones</summary>'+courseShelf(current)+'</details>':'')+'<div class=keys><h2>Certificaciones</h2>'+act('Ayudame a elegir','diagnose(0)','plain')+'</div>'+courseCards()+more+'<div class=pilot><b>Cómo se evalúa</b><p>Cada ruta incluye prácticas, un proyecto y un caso final. La credencial requiere evaluación humana y defensa. Las defensas y la emisión todavía no están abiertas.</p>'+act('Guardar o recuperar mi avance','backupPage()','plain')+act('Verificar credencial','validatePage()','plain')+'</div></div>')
 }
 function diagnose(n){
  const q=[
@@ -49,6 +56,7 @@ function recommendTrack(){
  compact(catalogBack()+cap('Por tu objetivo · '+d[1]+' · '+workload(k).hours+' h estimadas')+'<h1>'+d[0]+'</h1><p>'+outlines[k][1]+'</p><div class=card><h2>Tu proyecto</h2><p>'+d[3]+'</p><small>'+d[6]+' Tu ritmo · '+minutes()+' minutos diarios.</small></div>'+(pre!==null?'<p>Por tu experiencia, te conviene construir primero una base en '+degrees[pre][0]+'. Podés entrar directamente a cualquiera de las dos.</p>'+act('Empezar por '+degrees[pre][0],call('openDegree',pre),'pick'):'')+act('Ver programa recomendado →',call('openDegree',k))+related)
 }
 function openDegree(k,go=false){
+ if(go)rec().resumeBasics=false
  if(!degrees[k])return front()
  if(k===3)return go?follow(3):rec().started?finance():overview()
  if(!go)return initialCourse(k)

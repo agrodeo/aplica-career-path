@@ -62,7 +62,7 @@ function previewModule(m){compact(act('← Programa','overview()','plain')+cap('
 function overview(){
  compact(catalogBack()+cap('Intermedio a avanzado · 26 h estimadas · 8 módulos · 40 clases con IA')+'<h1>Finanzas con inteligencia artificial</h1><p>Tu primer día en Norte. Una distribuidora planea una promoción y necesita saber si podrá pagar a sus proveedores. Tu trabajo es recomendar qué hacer y justificarlo con datos.</p>'+pathway(3)+act(rec().started?'Continuar aprendiendo →':'Comenzar certificación →','begin()')+courseInfo(3)+seminarList(3)+movie(-1)+'<h2>Cómo se trabaja con IA</h2><p>Abrí un chat junto al aula. En cada clase vas a recibir un documento ficticio y un pedido editable. Copiá el pedido al chat, traé la respuesta y contrastala con el documento. Si falla, practicá cómo corregirla. Aplica evalúa los datos y los cálculos. No accede a tu cuenta externa.</p><h2>Lo que vas a entregar</h2><p>Un cierre conciliado, un pronóstico de cobranzas y una presentación al comité. Vas a poder defender tus decisiones si el principal cliente se atrasa.</p><p>Necesitás computadora, planilla y un asistente de IA. Para el modelo usamos Python 3 y te damos el código. Usá datos ficticios. No se incluyen licencias externas.</p>'+faq('Cómo se aprueba','Completá las cinco clases y las prácticas de cada módulo, acertá al menos ocho de sus diez preguntas y rendí el integrador. La credencial exige además una defensa individual y revisión de archivos. El piloto aún no ofrece turnos.')+catalog(false)+act('Comenzar o retomar →','begin()'))
 }
-function begin(){rec().started=true;rec().lastCourse=3;save();resume()}
+function begin(){rec().resumeBasics=false;rec().started=true;rec().lastCourse=3;save();resume()}
 function resume(){rec().lastCourse=3;save();let m=current();if(m===8)return !rec().projectOK?project():!rec().finalOK?exam(8):challenge(3)
  if(inProgress(m)!==null)return lesson(inProgress(m))
  for(let h=m*5;h<m*5+5;h++)if(!rec().done[h])return lesson(h)
@@ -135,6 +135,7 @@ function lesson(n,stage,sample=false){
  if(!Number.isInteger(n)||n<0||n>=40)return finance()
  let m=Math.floor(n/5),z=rec(),b=book[n]
  if(!sample&&m>current())return finance()
+ if(!sample)rec().resumeBasics=false
  sampleMode=sample
  if(stage===undefined)stage=z.done[n]?0:([0,1,2,3,5].includes(z.drafts[n])?z.drafts[n]:0)
  if(stage>=1&&stage<=3&&!z.done[n]&&!aiRecord(n).checked)stage=5
@@ -143,7 +144,7 @@ function lesson(n,stage,sample=false){
  const head=act(sample?'← Salir de la muestra':'← '+modules[m][0],sample?'front()':call('modulePage',m),'plain')+cap((sample?'Clase de muestra':'Módulo '+(m+1)+' · Clase '+(n%5+1)+' de 5')+' / '+['El encargo','Comprensión','Planilla','Práctica','Resultado','Trabajá con IA'][stage])+meter([0,2,3,4,5,1][stage],5)+'<h1>'+esc(stage===0||stage===5?exercises[n][0]:b[0])+'</h1>'
  const step=(k,lbl)=>act(lbl,'lesson('+n+','+k+','+sample+')')
  let body=''
- if(stage===0)body=(sample?'':readings(3,n))+aiOpen(n)
+ if(stage===0)body=(sample?'':readings(3,n)+blockArt(3,n))+aiOpen(n)
  if(stage===5)body=aiWorkshop(n)
  if(stage===1)body='<h2>'+b[8]+'</h2>'+shuffled([0,1,2]).map(k=>act(b[9+k],'concept('+n+','+k+',this)','pick')).join('')+'<div id=reason role=status></div>'
  if(stage===2)body='<p>Ahora comprobá el análisis sin depender del chat.</p>'+movie(n)+'<p>'+b[3]+'</p>'+sheetTable(n,storedSheet(n),true)+act('Restaurar ejemplo',call('resetSheet',n),'plain')+'<p>Cambiá una celda. Observá el efecto en D2 y comprobalo en Excel o Sheets.</p><a class=download href="class/'+n+'.xlsx" download>Descargar planilla con fórmulas ↓</a><p>En la fila 12 hay otro caso para resolver. Usá la fórmula sin copiar el valor que te dio el chat.</p>'+fileExercise(n)+step(3,!sample&&needsLab(3,n)?'Abrir taller de Finanzas →':'Probar sin ayuda →')

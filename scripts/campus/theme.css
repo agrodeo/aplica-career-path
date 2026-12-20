@@ -127,3 +127,34 @@ progress::-moz-progress-bar{background:#6446e1}
 .fieldPanel .pick,.baseBanner .pick{background:white;margin-top:12px}
 .tools a{font-weight:700;color:#5131af}
 .fieldPanel blockquote{margin:16px 0;padding:0 0 0 16px;border-left:3px solid #8865dc;line-height:1.6}
+.studyHome{padding:clamp(18px,4vw,50px) 0 34px;margin-bottom:22px;border-bottom:1px solid #e4dfee}
+.studyHome h1{font-size:clamp(39px,6vw,72px);letter-spacing:-.055em;line-height:1.06;margin:16px 0}
+.studyHome i{color:#6544cd}
+.studyHome p{max-width:540px}
+.studyHome .go{display:block;margin:20px 0 12px;width:min(100%,380px)}
+.school .keys{margin:0;gap:6px}.school .keys h2{font-size:23px}.school .keys .plain{padding-inline:0;font-size:14px}
+.focusStudy{max-width:620px;margin:0 auto}
+.focusNav{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#665d79}
+.focusNav .plain{padding:10px 0}
+.focusStudy h1{font-size:clamp(31px,4vw,46px);line-height:1.08;margin:24px 0 16px}
+.focusStudy p{font-size:17px;line-height:1.5}
+.strip{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px;margin:12px 0 26px}
+.strip span{border-top:4px solid #e7e3ee;padding-top:7px;font-size:13px;color:#665d79}
+.strip .now,.strip .finished{border-color:#6142ca;color:#5034ab;font-weight:650}
+.strip .finished{border-color:#299172;color:#14674c}
+.focusStudy .paper,.focusStudy .reply,.focusStudy .bubble{padding:18px 20px;border-radius:16px;margin:18px 0;background:white;border:1px solid #e5e0eb}
+.focusStudy .paper{border-radius:3px;border-left:3px solid #7855db}
+.focusStudy .paper p,.focusStudy .reply p{margin:6px 0 0;color:#312849}
+.focusStudy .bubble{margin-left:9%;background:#eee8ff;border:none;border-bottom-right-radius:3px;line-height:1.55;white-space:pre-wrap}
+.focusStudy .reply{border-bottom-left-radius:3px}
+.focusStudy .go,.fieldPanel .go{display:block;width:100%;min-height:52px;margin:16px 0}
+.focusStudy .pick{margin:8px 0;min-height:50px}
+.focusStudy .fieldPanel{background:none;border:none;padding:0;margin:16px 0}
+.focusStudy .fieldPanel blockquote{background:#f0ecfc;padding:16px;border:0;border-radius:10px;margin-bottom:18px;font-style:normal}
+@media(max-width:560px){main:has(.focusStudy),main:has(.studyHome){padding-top:12px}.focusStudy p,.focusStudy .bubble{font-size:16px}.strip span{font-size:12px}.focusStudy .compact{padding-top:0}.focusStudy .go,.fieldPanel .go{font-size:16px}.school .degree{padding:18px 0}.school .degree strong{font-size:21px}.studyHome{padding:10px 0 24px}}
+.lessonArt{margin:26px auto;padding:18px 16px 15px;background:white;border:1px solid #e1dce9;border-radius:16px;max-width:520px}
+.lessonArt b{font-size:17px;line-height:1.25}.lessonArt svg{display:block;width:100%;height:auto;margin:14px 0;font-family:system-ui,sans-serif}
+.lessonArt figcaption{font-size:15px;line-height:1.5;color:#605972}
+.caseQuestion{display:block;margin:18px 0;font-size:16px}
+.caseQuestion input{display:block;margin:8px 0 14px;width:100%;font-size:17px;padding:14px;border:1px solid #c7c0df;border-radius:10px;background:#fff;color:#2a2341}
+@media(max-width:460px){.lessonArt{margin:20px -4px;padding:14px 10px}.lessonArt svg{width:100%}}
