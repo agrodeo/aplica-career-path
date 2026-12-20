@@ -1,0 +1,52 @@
+name: Check Aplica login and access
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/auth-readiness.yml']
+permissions: {}
+jobs:
+  auth:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Test isolated account, no external mail, payment or job
+        env:
+          ADMIN: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PUBLIC: sb_publishable_zJbJzLx3w_DFhTCjcldXVA_hZ0rMU_q
+        run: |
+          node --input-type=module <<'JS'
+          import {randomUUID} from "node:crypto";
+          const host="https://ctdpjiyxcoytshegnpbc.supabase.co";
+          const {ADMIN,PUBLIC}=process.env;
+          const email="aplica-check-"+randomUUID()+"@example.invalid";
+          const password=randomUUID()+randomUUID();
+          async function call(path,body,token,key=PUBLIC,method="POST"){
+            const headers={apikey:key,"Content-Type":"application/json"};
+            if(token)headers.authorization="Bearer "+token;
+            const r=await fetch(host+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+            const data=await r.json().catch(()=>null);
+            if(!r.ok)throw Error(path.split("?")[0].split("/").slice(0,4).join("/")+" returned "+r.status+" "+(data?.code||data?.error_code||""));
+            return data;
+          }
+          const user=await call("/auth/v1/admin/users",{email,password,email_confirm:true},ADMIN,ADMIN);
+          if(user.email!==email||!user.id)throw Error("Fixture mismatch");
+          try{
+            const {access_token:jwt,user:logged}=await call("/auth/v1/token?grant_type=password",{email,password});
+            if(!jwt||logged.id!==user.id)throw Error("Login failed");
+            console.log("AUTH_LOGIN_OK");
+            const access=await call("/rest/v1/rpc/aplica_access",{},jwt);
+            if(!access.code||access.plan||access.confirmed!==0)throw Error("Unexpected plan");
+            console.log("REFERRAL_OK");
+            const checkout=await call("/functions/v1/aplica-checkout",{action:"status"},jwt);
+            if(typeof checkout?.available!=="boolean")throw Error("Invalid status");
+            console.log("CHECKOUT_AVAILABLE",checkout.available);
+            const guard=await call("/functions/v1/start-auto-apply-batch",{jobIds:[randomUUID()]},jwt);
+            if(guard.status!=="consent_required"||guard.batchId)throw Error("Unexpected guard");
+            console.log("CONSENT_GUARD_OK");
+          }finally{
+            await call("/auth/v1/admin/users/"+user.id,undefined,ADMIN,ADMIN,"DELETE");
+            console.log("FIXTURE_REMOVED");
+          }
+          JS

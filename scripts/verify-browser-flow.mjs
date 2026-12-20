@@ -81,9 +81,11 @@ try {
  failHistory=true;await page.reload();await page.getByRole('alert').filter({hasText:'No pudimos cargar tus postulaciones'}).waitFor();
  failHistory=false;enqueued=false;await page.reload();await page.getByText('Todavía no enviaste postulaciones con Aplica.',{exact:true}).waitFor();
  activePlan=false;
+ await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/functions/v1/aplica-checkout',route=>route.fulfill({json:{available:false}}));
  await page.evaluate(()=>localStorage.setItem('aplica-user-draft-v1',JSON.stringify({subscribed:true})));
  await page.goto(origin+'/jobs');await page.waitForURL('**/upgrade');
  await page.getByText('ARS 14.900',{exact:true}).waitFor();
+ const pay=page.getByRole('button',{name:'Cobros en pausa'});await pay.waitFor();assert.equal(await pay.isDisabled(),true);
  await page.getByText('2 de 5 invitados',{exact:true}).waitFor();
  assert.ok((await page.getByLabel("Tu enlace").inputValue()).includes(user.id));
  assert.equal(await page.getByText('Simular error de pago',{exact:true}).count(),0);

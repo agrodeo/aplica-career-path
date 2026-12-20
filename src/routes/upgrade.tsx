@@ -22,6 +22,11 @@ function Upgrade() {
   if(error)throw error;
   return data as unknown as {code:string;confirmed:number;plan:string|null}
  }});
+ const checkout=useQuery({queryKey:["checkout-ready",user.id],enabled:!!access.data&&!access.data.plan,refetchInterval:60000,retry:1,queryFn:async()=>{
+   const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action:"status"}});
+   if(error) throw error;
+   return data?.available===true;
+ }});
  const link=access.data?new URL(import.meta.env.BASE_URL+"?ref="+access.data.code,window.location.origin).href:"";
  const n=access.data?.confirmed??0;
  const pay=async()=>{
@@ -47,7 +52,7 @@ function Upgrade() {
  {!access.data?.plan&&<div className="mt-9 grid gap-5 md:grid-cols-2">
  <article className="rounded-2xl border border-primary bg-white p-7"><h2 className="text-lg">Pase de 7 días</h2>
  <strong className="my-4 block text-3xl">ARS 14.900</strong><p>Hasta 25 envíos en 7 días desde la aprobación. Pago único, sin renovación automática.</p>
- <Button className="mt-6 w-full" disabled={busy||!access.data||new URLSearchParams(location.search).get("estado")==="revision"} onClick={pay}>{busy?"Conectando…":"Pagar con Mercado Pago"}</Button></article>
+ <Button className="mt-6 w-full" disabled={busy||checkout.data!==true||!access.data||new URLSearchParams(location.search).get("estado")==="revision"} onClick={pay}>{busy?"Conectando…":checkout.isFetching&&checkout.data===undefined?"Verificando cobros…":checkout.data?"Pagar con Mercado Pago":"Cobros en pausa"}</Button>{checkout.data!==true&&!checkout.isFetching&&<p className="mt-3 text-sm">Podés desbloquear el plan gratuito con cinco invitados. No necesitás una tarjeta.</p>}</article>
  <article className="rounded-2xl border bg-white p-7"><h2 className="text-lg">Plan gratuito</h2><strong className="my-4 block text-3xl">{Math.min(n,5)} de 5 invitados</strong>
  <p>Cuando 5 personas nuevas se registren con tu enlace y confirmen su email, desbloqueás 5 envíos por semana.</p>
  {link&&<input aria-label="Tu enlace" readOnly onFocus={e=>e.target.select()} className="my-3 w-full rounded-lg border p-3" value={link}/>}

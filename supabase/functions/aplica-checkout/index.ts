@@ -29,11 +29,17 @@ Deno.serve(async req=>{
  if(!token)return send({},401);
  const {data:{user}}=await admin.auth.getUser(token);
  if(!user?.email_confirmed_at)return send({},401);
+ const configured=Boolean(Deno.env.get("MP_ACCESS_TOKEN")?.trim());
+ const enabled=Deno.env.get("APLICA_SALES_ENABLED")==="true";
+ if(data?.action==="status"){
+   const {data:ready,error:checkError}=await admin.rpc("aplica_ready");
+   return send({available:configured&&enabled&&!checkError&&ready===true});
+ }
  const {data:existing,error}=await admin.from("subscriptions").select("status,current_period_end").eq("user_id",user.id).maybeSingle();
  if(error)throw error;
  if(existing?.status==="active"&&(!existing.current_period_end||Date.parse(existing.current_period_end)>Date.now()))return send({active:true});
  const {count,error:jobsError}=await admin.from("jobs").select("id",{count:"exact",head:true}).eq("auto_apply_eligible",true).eq("is_active",true);
- if(jobsError||!count||!Deno.env.get("MP_ACCESS_TOKEN")||Deno.env.get("APLICA_SALES_ENABLED")!=="true")return send({unavailable:true});
+ if(jobsError||!count||!configured||!enabled)return send({unavailable:true});
  const {data:order,error:insertError}=await admin.from("aplica_orders").insert({user_id:user.id}).select("id").single();
  if(insertError)throw insertError;
  const base=bases.includes(data.base)?data.base:bases[0];
