@@ -67,3 +67,52 @@ jobs:
             console.log("FIXTURE_REMOVED");
           }
           JS
+
+  production-browser:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container: mcr.microsoft.com/playwright:v1.63.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --prefix worker --ignore-scripts
+      - name: Check the public domain without signing up or applying
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { chromium } from "./worker/node_modules/playwright/index.mjs";
+          const browser=await chromium.launch({args:["--no-sandbox"]});
+          try {
+            for(const width of [390,1440]){
+              const p=await browser.newPage({viewport:{width,height:844}});
+              p.setDefaultTimeout(20000);
+              const open=async path=>{
+                const response=await p.goto("https://aplica.lat"+path,{waitUntil:"domcontentloaded"});
+                console.log(width,path,response.status());
+                assert.equal(response.status(),200);
+              };
+              await open("/");
+              await p.getByText(/avisos consultados el/).waitFor();
+              await p.getByRole("checkbox",{name:"Solo formularios verificados"}).check();
+              const card=p.getByRole("article").first();
+              const title=await card.getByRole("heading").innerText();
+              console.log(width,await p.getByText(/^\d+ resultados$/).innerText());
+              assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              await card.getByRole("link",{name:"Probar con mi CV"}).click();
+              await p.waitForURL("**/onboarding*");
+              const role=p.getByRole("textbox",{name:"Puesto o área"});
+              assert.equal(await role.inputValue(),title);
+              await p.getByRole("textbox",{name:"Ubicación"}).fill("Buenos Aires");
+              await p.getByRole("button",{name:"Continuar"}).click();
+              await p.getByText(/Paso 2 de 5/).waitFor();
+              await open("/onboarding");
+              await p.getByText(/Paso [12] de 5/).waitFor();
+              await open("/login");
+              await p.getByLabel("Email",{exact:true}).waitFor();
+              await p.getByRole("button",{name:"Ingresar",exact:true}).waitFor();
+              console.log("DOMAIN_PASS",width);
+              await p.close();
+            }
+          } finally {await browser.close()}
+          JS
