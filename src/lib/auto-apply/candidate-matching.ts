@@ -93,6 +93,10 @@ export function locationMatchesTarget(
   country: string | null | undefined,
   target: string,
 ) {
+  // Some sources send their board's default AR even for jobs in other countries.
+  if (country?.toLowerCase()==="ar" && location?.trim() && !/^(remote|remoto|hybrid|híbrido|onsite|ar)$/i.test(location.trim())) {
+    country = normalizeCountryCode(null, location);
+  }
   if (includesLoose(location, target) || includesLoose(country, target)) return true;
 
   const normalizedTarget = normalizeText(target);
@@ -170,3 +174,4 @@ export function checkMatchConstraints(job: MatchJobConstraints, pref: MatchPrefe
   const companyAllowed = !pref.excluded_companies?.some((name) => normalizeText(name) === normalizeText(job.companies?.name ?? "") || name === job.company_id);
   return { modeAllowed, locationRequirementMet: locationAllowed, employmentAllowed, seniorityAllowed, companyAllowed };
 }
+

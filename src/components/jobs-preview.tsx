@@ -1,8 +1,9 @@
 import {useEffect,useState,useMemo} from "react";
 import { Link } from "@tanstack/react-router";
 
-type Job={title:string;company:string;location:string;description:string;applicationUrl:string};
+type Job={verifiedAt?:string;title:string;company:string;location:string;description:string;applicationUrl:string};
 const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function verified(j:Job){return !!j.verifiedAt && Date.now()-Date.parse(j.verifiedAt)<48*3600000}
 export function useBoard(){
  const [board,setBoard]=useState<{jobs:Job[];asOf:string}|null>(null);
  useEffect(()=>{let live=true;
@@ -14,14 +15,17 @@ export function useBoard(){
 }
 export function Board(){
  const board=useBoard(),[query,setQuery]=useState(""),[limit,setLimit]=useState(6);
- const jobs=board?.jobs.filter(j=>normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
+ const [onlyChecked,filterChecked]=useState(false);
+ const jobs=board?.jobs.filter(j=>(!onlyChecked||verified(j))&&normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
  return <section id="vacantes" className="mx-auto max-w-5xl px-5 pb-24">
  <p className="text-sm text-primary">Búsqueda laboral · LATAM</p>
  <h2 className="my-3 text-3xl font-medium tracking-tight">Vacantes publicadas por empresas</h2>
  <p className="mb-5 text-sm text-muted-foreground">{!board?"Buscando vacantes…":board.asOf?board.jobs.length+" avisos consultados el "+new Date(board.asOf).toLocaleString("es-AR")+". Verificá el estado en el aviso original.":"Sin actualización disponible."} Los enlaces abren el formulario oficial. El envío automático requiere acceso y un formulario compatible.</p>
  <input aria-label="Filtrar puestos" className="w-full rounded-xl border bg-white p-4 text-base" placeholder="Puesto, empresa o ubicación" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}}/>
+ <div className="mt-4 flex flex-wrap items-center gap-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={onlyChecked} onChange={e=>{filterChecked(e.target.checked);setLimit(6)}}/>Solo formularios verificados</label><span aria-live="polite">{jobs.length} resultados</span></div>
+ {onlyChecked&&<p className="mt-2 text-sm text-muted-foreground">Aplica revisó el formulario en las últimas 48 horas. Puede pedirte respuestas adicionales. Siempre elegís si querés enviarlo.</p>}
  {jobs.slice(0,limit).map(j=><article key={j.applicationUrl} className="flex flex-wrap items-center justify-between gap-4 border-b py-5">
- <div className="min-w-0 flex-1 basis-64"><b className="capitalize text-primary">{j.company}</b><h3 className="my-1 text-lg font-medium">{j.title}</h3><span className="text-sm text-muted-foreground">{j.location}</span></div>
+ <div className="min-w-0 flex-1 basis-64"><b className="capitalize text-primary">{j.company}</b><h3 className="my-1 text-lg font-medium">{j.title}</h3><span className="text-sm text-muted-foreground">{j.location}</span>{verified(j)&&<span className="block text-xs font-medium text-emerald-800">Formulario verificado · {new Date(j.verifiedAt!).toLocaleDateString("es-AR")}</span>}</div>
  <a className="text-sm underline" href={j.applicationUrl} target="_blank" rel="noopener noreferrer">Ver aviso ↗</a>
  <Link className="rounded-lg bg-primary px-4 py-3 text-sm text-white" to="/onboarding" onClick={()=>{sessionStorage.setItem("aplica-post",JSON.stringify(j));sessionStorage.setItem("aplica-new-post","1")}}>Probar con mi CV</Link></article>)}
  {board&&jobs.length===0&&<p className="py-6">No encontramos avisos con ese filtro. Probá otra búsqueda.</p>}
@@ -56,7 +60,7 @@ function Matches({role,skills,place,modes,chosen,pick}:{role:string;skills:strin
    const local=city&&where.includes(" "+city+" ");
    const mode=modes.find(m=>includesTerm(where+title,m));
    const reasons=[...hits,...shared.slice(0,4),...(local?[place]:[]),...(mode?[mode]:[])];
-   const score=hits.length*6+Math.min(shared.length,5)*2+(local?5:0)+(mode?2:0)+(title===clean(role)?9:0);
+   const score=(verified(j)?1:0)+hits.length*6+Math.min(shared.length,5)*2+(local?5:0)+(mode?2:0)+(title===clean(role)?9:0);
    return {j,reasons,score,relevant:hits.length>0||shared.length>=2||(!words.length&&includesTerm(title,role))}
   }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score)
  },[board,role,skills,place,modes,chosen?.applicationUrl]);
@@ -65,7 +69,7 @@ function Matches({role,skills,place,modes,chosen,pick}:{role:string;skills:strin
  <p className="text-sm text-muted-foreground">{!board?"Buscando avisos…":results.length?"Ordenadas por coincidencias de puesto, habilidades y preferencias. Revisá los requisitos y el país antes de postularte.":"Sin coincidencias claras. Probá otro puesto o pegá el aviso abajo."}</p>
  {results.slice(0,more?10:3).map(({j,reasons})=><button type="button" key={j.applicationUrl} className="block w-full rounded-xl border bg-white p-3 text-left text-sm hover:border-primary" onClick={()=>{pick(j);expand(false)}}>
  <b className="block">{j.title}</b><span className="capitalize">{j.company} · {j.location}</span>
- <span className="mt-1 block text-primary">{reasons.length?"Coincide en "+reasons.join(" · "):"Puesto similar"} · Elegir →</span></button>)}
+ <span className="mt-1 block text-primary">{reasons.length?"Coincide en "+reasons.join(" · "):"Puesto similar"} · {verified(j)?"Formulario verificado · ":""}Elegir →</span></button>)}
  {results.length>3&&!more&&<button type="button" className="text-sm underline" onClick={()=>expand(true)}>Ver más coincidencias</button>}
  </section>
 }

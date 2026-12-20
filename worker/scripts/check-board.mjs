@@ -9,7 +9,11 @@ try {
   await p.goto("https://agrodeo.github.io/aplica-career-path/?build="+Date.now());
   const board=p.locator("#vacantes");
   await board.locator("article").first().waitFor();
-  await board.locator("input").fill("Argentina");
+  await board.getByLabel("Filtrar puestos").fill("Argentina");
+  const filter=board.getByLabel("Solo formularios verificados");
+  await filter.check();
+  console.log("Verified board",width,await board.locator("article").count());
+  await filter.uncheck();
   const row=board.locator("article").first();
   await row.waitFor();
   const url=await row.locator("a").first().getAttribute("href");

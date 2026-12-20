@@ -33,6 +33,9 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - name: Snapshot open LATAM postings
+        env:
+          VITE_SUPABASE_URL: https://ctdpjiyxcoytshegnpbc.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_zJbJzLx3w_DFhTCjcldXVA_hZ0rMU_q
         run: node scripts/public-jobs.mjs
 
       - name: Build SPA

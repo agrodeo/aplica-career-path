@@ -21,5 +21,29 @@ list.sort((a,b)=>Number(ar(b))-Number(ar(a)));
 console.log('LISTINGS',boards,list.length,list.filter(ar).length);
 if(!list.length)throw Error('No live listings');
 const jobs=Array.from(new Map(list.map(j=>[j.applicationUrl,j])).values());
-await writeFile("public/bolsa.json",JSON.stringify({asOf:new Date().toISOString(),jobs:jobs.map(({title,company,location,applicationUrl,description})=>({title,company,location,applicationUrl,description:description.slice(0,3500)}))}));
 console.log("Unique postings",jobs.length,jobs.filter(ar).length)
+
+// Publish only the public projection. The static board remains available during API outages.
+const snapshot=new Map(jobs.map(j=>[j.applicationUrl,j]));
+let verified=0;
+try{
+ const r=await fetch(process.env.VITE_SUPABASE_URL+"/rest/v1/rpc/aplica_public_jobs",{
+   method:"POST",headers:{apikey:process.env.VITE_SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(18000)
+ });
+ if(!r.ok)throw Error("RPC "+r.status);
+ for(const job of await r.json()){
+  const url=new URL(job.applicationUrl);
+  if(!["https://job-boards.greenhouse.io","https://boards.greenhouse.io","https://jobs.ashbyhq.com"].includes(url.origin)||url.username||url.password)continue;
+  const old=snapshot.get(job.applicationUrl);
+  snapshot.set(job.applicationUrl,{...job,description:old?.description||job.description||""});
+  verified++;
+ }
+}catch(e){console.warn("Public form status unavailable",e.message)}
+const combined=[...snapshot.values()].sort((a,b)=>Number(ar(b))-Number(ar(a)));
+console.log("BOARD",combined.length,"AR",combined.filter(ar).length,"CHECKED",verified,"AR_CHECKED",combined.filter(j=>j.verifiedAt&&ar(j)).length);
+await writeFile("public/bolsa.json",JSON.stringify({asOf:new Date().toISOString(),jobs:combined.map(({title,company,location,applicationUrl,verifiedAt,description})=>({title,company,location,applicationUrl,verifiedAt,description:description.slice(0,3500)}))}));
+try{
+ const settings=await fetch(process.env.VITE_SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:process.env.VITE_SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(8000)});
+ const auth=await settings.json();
+ console.log("AUTH",settings.status,"EMAIL",auth.external?.email,"SIGNUP_DISABLED",auth.disable_signup,"AUTOCONFIRM",auth.mailer_autoconfirm);
+}catch{console.warn("Auth health unavailable")}
