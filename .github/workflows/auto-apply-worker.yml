@@ -4,10 +4,35 @@ name: Auto Apply Worker
 on:
   workflow_dispatch:
 
-# Retired during the education pivot. Keep every job disabled, even on manual runs.
+  schedule:
+    - cron: '8,28,48 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/auto-apply-worker.yml']
+permissions:
+  contents: read
 jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+      pending: ${{ steps.check.outputs.pending }}
+    steps:
+      - id: check
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          url="https://ctdpjiyxcoytshegnpbc.supabase.co/rest/v1"
+          code=$(curl --max-time 20 -sS -o /dev/null -w '%{http_code}' -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$url/jobs?select=id&limit=1")
+          echo "Inventory API status $code"
+          if [ "$code" != 200 ]; then echo "::warning::Worker paused, inventory unavailable"; exit 0; fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          count=$(curl -fsS --max-time 20 -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$url/application_queue?select=id&limit=1" | jq 'length')
+          if [ "$count" = 1 ]; then echo "pending=true" >> "$GITHUB_OUTPUT"; fi
   applications:
-    if: ${{ false }}
+    needs: readiness
+    if: github.event_name != 'push' && needs.readiness.outputs.pending == 'true'
     concurrency:
       group: aplica-authorized-applications
       cancel-in-progress: false
@@ -42,7 +67,8 @@ jobs:
         run: npm start
 
   inspections:
-    if: ${{ false }}
+    needs: readiness
+    if: needs.readiness.outputs.ready == 'true'
     concurrency:
       group: aplica-inspection-${{ matrix.shard }}
       cancel-in-progress: false
@@ -54,30 +80,10 @@ jobs:
             provider: greenhouse
             batch: 20
             concurrency: 4
-          - shard: greenhouse-2
-            provider: greenhouse
-            batch: 20
-            concurrency: 4
           - shard: ashby
             provider: ashby
             batch: 10
             concurrency: 2
-          - shard: workable
-            provider: workable
-            batch: 10
-            concurrency: 2
-          - shard: smartrecruiters
-            provider: smartrecruiters
-            batch: 3
-            concurrency: 1
-          - shard: workday
-            provider: workday
-            batch: 3
-            concurrency: 1
-          - shard: lever
-            provider: lever
-            batch: 3
-            concurrency: 1
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -106,8 +112,8 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: worker/.inspection-outbox
-          key: inspection-outbox-v1-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: inspection-outbox-v1-${{ matrix.shard }}-
+          key: inspection-outbox-v2-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: inspection-outbox-v2-${{ matrix.shard }}-
       - name: Install worker dependencies
         run: npm ci
       - name: Build worker
@@ -119,7 +125,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: worker/.inspection-outbox
-          key: inspection-outbox-v1-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: inspection-outbox-v2-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep an audit copy of unacknowledged inspection reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -128,3 +134,4 @@ jobs:
           path: worker/.inspection-outbox/*.json
           if-no-files-found: ignore
           retention-days: 14
+

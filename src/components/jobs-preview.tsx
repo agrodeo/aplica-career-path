@@ -49,8 +49,8 @@ export function usePaused(){
  const [paused,set]=useState(false);
  useEffect(()=>{let live=true;
  const check=async()=>{try{
- const r=await supabase.from("jobs").select("id").eq("auto_apply_eligible",true).eq("is_active",true).limit(1);
- if(live)set(!!r.error||!r.data?.length)
+ const r=await supabase.rpc("aplica_ready" as never);
+ if(live)set(!!r.error||!r.data)
  }catch{if(live)set(true)}};
  void check();return()=>{live=false}},[]);
  return paused

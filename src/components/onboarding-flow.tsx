@@ -77,7 +77,7 @@ export function OnboardingFlow() {
     setSaving(true); setError(null);
     try {
       saveDraft();
-      const result = await saveOnboarding({ ...profile, firstName: name.trim(), city: profile.city }, selected, searchPreferences, consents[2] === true);
+      const result = await saveOnboarding({ ...profile, firstName: name.trim(), city: profile.city }, {...selected,roles:[searchPreferences.role.trim()],mode:[searchPreferences.mode]}, searchPreferences, consents[2] === true);
       if (result.requiresLogin) { await navigate({ to: "/signup" }); return; }
       window.localStorage.removeItem("aplica-profile-draft-v1");
       completeOnboarding();

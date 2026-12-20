@@ -71,3 +71,16 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: worker
+        run: npm ci && node scripts/check-board.mjs

@@ -16,6 +16,8 @@ const session={access_token:token,refresh_token:'fixture-refresh',token_type:'be
 let onboarding=null,loginRequests=0;
 async function setup(page,acceptLogin){await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/**',async route=>{const req=route.request(); const url=new URL(req.url());let body=null,status=200;
  if(url.pathname.endsWith('/token')){loginRequests++;body=acceptLogin?session:{msg:'Invalid login credentials',code:'invalid_credentials'};status=acceptLogin?200:400;}
+ else if(url.pathname.endsWith('/aplica_access'))body={plan:'pase_ar',confirmed:0,code:user.id};
+ else if(url.pathname.endsWith('/aplica_ready'))body=true;
  else if(url.pathname.endsWith('/user'))body=user;
  else if(url.pathname.endsWith('/rpc/save_onboarding_profile')){onboarding=req.postDataJSON()._data;}
  else if(req.headers()['accept']?.includes('vnd.pgrst.object'))body=null;
@@ -25,8 +27,8 @@ async function setup(page,acceptLogin){await page.route('https://ctdpjiyxcoytshe
 try {
  let page=await browser.newPage();await setup(page,false);await page.goto(origin+'/login');await page.getByLabel('Email',{exact:true}).fill('ana@example.com');await page.getByLabel('Contraseña',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await page.getByRole('status').filter({hasText:'Invalid login credentials'}).waitFor();assert.ok(page.url().endsWith('/login'));await page.close();
  page=await browser.newPage();await setup(page,true);await page.goto(origin+'/login');await page.getByLabel('Email',{exact:true}).fill('ana@example.com');await page.getByLabel('Contraseña',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await page.waitForURL('**/jobs');assert.equal(loginRequests,2);
- await page.evaluate(()=>{localStorage.setItem('aplica-user-draft-v1',JSON.stringify({onboardingStep:14,name:'Ana',searchPreferences:{role:'Nurse',location:'Argentina',mode:'Presencial'}}));localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com',company:'Fixture',role:'Nurse',start:'2020-01-01',end:'2021-01-01'},selected:{roles:['Nurse'],skills:['Nursing'],mode:['Presencial'],employment:['Full-time'],seniority:[],industry:[]},consents:[true,true,false]}));});
- await page.goto(origin+'/onboarding');await page.getByRole('button',{name:'Buscar mis trabajos'}).click();await page.getByRole('heading',{name:'Encontramos 0 trabajos compatibles con Auto Apply.'}).waitFor();assert.equal(onboarding.profile.firstName,'Ana');assert.equal(onboarding.autoApplyAuthorized,false);assert.deepEqual(onboarding.roles,['Nurse']);assert.equal(onboarding.profile.isCurrent,false);
+ await page.evaluate(()=>{localStorage.setItem('aplica-user-draft-v1',JSON.stringify({onboardingStep:5,name:'Ana',searchPreferences:{role:'Nurse',location:'Argentina',mode:'Presencial'}}));localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com',company:'Fixture',role:'Nurse',start:'2020-01-01',end:'2021-01-01'},selected:{roles:['Nurse'],skills:['Nursing'],mode:['Presencial'],employment:['Full-time'],seniority:[],industry:[]},consents:[true,true,false]}));});
+ await page.goto(origin+'/onboarding');await page.getByRole('button',{name:'Guardar y seguir'}).click();await page.getByRole('heading',{name:'Encontramos 0 trabajos compatibles con Auto Apply.'}).waitFor();assert.equal(onboarding.profile.firstName,'Ana');assert.equal(onboarding.autoApplyAuthorized,false);assert.deepEqual(onboarding.roles,['Nurse']);assert.equal(onboarding.profile.isCurrent,false);
  // Complete a controlled application flow without sending applicant data to an employer.
  const fixtureJob = { id:'00000000-0000-0000-0000-000000000021', title:'Nurse', description:'Nursing role.', location:'Argentina', country:'ar', remote_type:'onsite', employment_type:'full-time', seniority:null, company_id:'company', is_active:true, auto_apply_eligible:true, application_schema_id:'schema', application_url:'https://example.com/apply', auto_apply_adapter:'greenhouse_public', discovered_at:new Date().toISOString(), published_at:null, companies:{name:'Beta Fixture',logo_url:null,last_scanned_at:new Date().toISOString()} };
  const prefs = { target_roles:['Nurse'], target_locations:['Argentina'], remote_allowed:false, hybrid_allowed:false, onsite_allowed:true, employment_types:['full_time'], seniority_levels:[], minimum_match_score:70 };
@@ -34,7 +36,8 @@ try {
  const application = () => ({id:'attempt-fixture',job_id:fixtureJob.id,status:attemptStatus,queued_at:new Date().toISOString(),verified_at:attemptStatus==='verified'?new Date().toISOString():null,adapter:'greenhouse_public',error_code:null,resume_variant_id:null,submission_reference:attemptStatus==='verified'?'CONFIRMED-FIXTURE':null,jobs:{title:fixtureJob.title,companies:{name:'Beta Fixture'},application_url:fixtureJob.application_url}});
  await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/rest/v1/**', async route => {
    const req=route.request(),url=new URL(req.url()),table=url.pathname.split('/').pop(); let body=[]; let status=200;
-   if(table==='profiles') body={first_name:'Ana',last_name:'Perez',email:user.email,current_title:'Nurse',country:'Argentina'};
+   if(table==='aplica_access') body={plan:activePlan?'pase_ar':null,code:user.id,confirmed:2};
+   else if(table==='profiles') body={first_name:'Ana',last_name:'Perez',email:user.email,current_title:'Nurse',country:'Argentina'};
    else if(table==='experiences') body=[{title:'Nurse',company:'Fixture',achievements:[]}];
    else if(table==='skills') body=[{name:'Nursing'}];
    else if(table==='application_answers') { if(req.method()==='POST'){choiceAnswers=req.postDataJSON();body=null;}else body=choiceAnswers; }
@@ -79,12 +82,14 @@ try {
  failHistory=false;enqueued=false;await page.reload();await page.getByText('Todavía no enviaste postulaciones con Aplica.',{exact:true}).waitFor();
  activePlan=false;
  await page.evaluate(()=>localStorage.setItem('aplica-user-draft-v1',JSON.stringify({subscribed:true})));
- await page.goto(origin+'/upgrade');await page.getByRole('heading',{name:'Starter real',exact:true}).waitFor();
- await page.getByText('Aplica está en beta. La contratación y los cobros todavía no están habilitados.',{exact:true}).waitFor();
- assert.equal(await page.getByRole('button',{name:'Contratación próximamente',exact:true}).isDisabled(),true);
+ await page.goto(origin+'/jobs');await page.waitForURL('**/upgrade');
+ await page.getByText('ARS 14.900',{exact:true}).waitFor();
+ await page.getByText('2 de 5 invitados',{exact:true}).waitFor();
+ assert.ok((await page.getByLabel("Tu enlace").inputValue()).includes(user.id));
  assert.equal(await page.getByText('Simular error de pago',{exact:true}).count(),0);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/aplica-plans-mobile.png',fullPage:true});
  await page.close();
- console.log('PASS: controlled matching → enqueue → batch confirmation → real history; verified-only filtering; database errors; empty history; real plan catalog and no simulated subscription.');
+ console.log('PASS: controlled matching → enqueue → batch confirmation → real history; verified-only filtering; database errors; empty history; paid pass and referral access and no simulated subscription.');
  console.log('PASS: rejected login stays on login; authenticated login reaches jobs; onboarding saves the confirmed profile and displays the real match count.');
 } finally{await browser.close();await new Promise(r=>server.close(r));}
+
