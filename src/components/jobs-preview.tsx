@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,useMemo} from "react";
 import { Link } from "@tanstack/react-router";
 
 type Job={title:string;company:string;location:string;description:string;applicationUrl:string};
@@ -36,22 +36,61 @@ export function selectedPost():Job|null{
   return ["https://job-boards.greenhouse.io","https://boards.greenhouse.io","https://jobs.ashbyhq.com"].includes(u.origin)&&!u.username&&!u.password?j:null
  }catch{return null}
 }
-export function Preview({role,skills,experience}:{role:string;skills:string[];experience:string}){
- const chosen=selectedPost();
+const groups=["analista analyst","ventas sales comercial","ingeniero engineer ingeniera","desarrollador developer","datos data","contabilidad accounting","finanzas finance financiero financiera","pasantia pasante internship intern","producto product","diseño designer design","soporte support","clientes customer","publicidad advertising","recursos humanos hr","remoto remote","hibrido hybrid","presencial onsite","jr junior","sr senior"];
+const clean=(x:string)=>" "+normalize(x).replace(/[^a-z0-9+#]+/g," ").trim()+" ";
+const aliases=groups.map(g=>normalize(g).split(" "));
+function includesTerm(s:string,t:string){
+ const key=clean(t).trim();
+ return !!key&&(aliases.find(g=>g.includes(key))??[key]).some(word=>s.includes(" "+word+" "))
+}
+function Matches({role,skills,place,modes,chosen,pick}:{role:string;skills:string[];place:string;modes:string[];chosen:Job|null;pick:(j:Job)=>void}){
+ const board=useBoard();
+ const [more,expand]=useState(false);
+ const results=useMemo(()=>{
+  const words=[...new Set(clean(role).trim().split(" ").filter(w=>w.length>1&&!/^(de|en|para|con|the|of|and|del|la|las|los|el|senior|junior|sr|jr|intern|pasante)$/.test(w)))];
+  const city=clean(place).trim();
+  return (board?.jobs??[]).filter(j=>j.applicationUrl!==chosen?.applicationUrl).map(j=>{
+   const title=clean(j.title),where=clean(j.location),text=title+clean(j.description);
+   const hits=words.filter(w=>includesTerm(title,w));
+   const shared=skills.filter(s=>includesTerm(text,s));
+   const local=city&&where.includes(" "+city+" ");
+   const mode=modes.find(m=>includesTerm(where+title,m));
+   const reasons=[...hits,...shared.slice(0,4),...(local?[place]:[]),...(mode?[mode]:[])];
+   const score=hits.length*6+Math.min(shared.length,5)*2+(local?5:0)+(mode?2:0)+(title===clean(role)?9:0);
+   return {j,reasons,score,relevant:hits.length>0||shared.length>=2||(!words.length&&includesTerm(title,role))}
+  }).filter(x=>x.relevant).sort((a,b)=>b.score-a.score)
+ },[board,role,skills,place,modes,chosen?.applicationUrl]);
+ return <section aria-label="Vacantes sugeridas" className="space-y-2">
+ <h3 className="font-semibold">{chosen?"Compará con otras vacantes":"Elegí una vacante para adaptar tu perfil"}</h3>
+ <p className="text-sm text-muted-foreground">{!board?"Buscando avisos…":results.length?"Ordenadas por coincidencias de puesto, habilidades y preferencias. Revisá los requisitos y el país antes de postularte.":"Sin coincidencias claras. Probá otro puesto o pegá el aviso abajo."}</p>
+ {results.slice(0,more?10:3).map(({j,reasons})=><button type="button" key={j.applicationUrl} className="block w-full rounded-xl border bg-white p-3 text-left text-sm hover:border-primary" onClick={()=>{pick(j);expand(false)}}>
+ <b className="block">{j.title}</b><span className="capitalize">{j.company} · {j.location}</span>
+ <span className="mt-1 block text-primary">{reasons.length?"Coincide en "+reasons.join(" · "):"Puesto similar"} · Elegir →</span></button>)}
+ {results.length>3&&!more&&<button type="button" className="text-sm underline" onClick={()=>expand(true)}>Ver más coincidencias</button>}
+ </section>
+}
+export function Preview({role,skills,experience,place,modes}:{role:string;skills:string[];experience:string;place:string;modes:string[]}){
+ const [chosen,setChosen]=useState(()=>selectedPost());
  const [post,setPost]=useState(()=>chosen?.description||"");
- const terms=new Set<string>(normalize(role+" "+post).split(/[^a-z0-9+#]+/).filter(v=>v.length>2));
+ const target=chosen?.title||role;
+ const matches=<Matches role={role} skills={skills} place={place} modes={modes} chosen={chosen} pick={j=>{
+   sessionStorage.setItem("aplica-post",JSON.stringify(j));setChosen(j);setPost(j.description);
+   document.querySelector(".sheet-step-body")?.scrollTo(0,0);window.scrollTo(0,0)
+ }}/>;
+ const terms=new Set<string>(normalize(target+" "+post).split(/[^a-z0-9+#]+/).filter(v=>v.length>2));
  const rank=(x:string)=>normalize(x).split(/[^a-z0-9+#]+/).filter(v=>terms.has(v)).length;
  const lines=experience.split(/\n|(?<=[.!?])\s+/).map(l=>l.trim()).filter(Boolean).sort((a,b)=>rank(b)-rank(a));
- const matched=skills.filter(x=>normalize(role+" "+post).includes(normalize(x)));
+ const matched=skills.filter(x=>includesTerm(clean(target+" "+post),x));
  return <div className="space-y-4">
+ {!chosen&&matches}
  {chosen&&<a target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium text-primary underline" href={chosen.applicationUrl}>Abrir formulario de {chosen.company} · {chosen.title} ↗</a>}
- <p>Para <b>{role}</b>, priorizamos las habilidades y los logros que aparecen en tu perfil y en el aviso. Probá con otra descripción para comparar.</p>
+ <p>Para <b>{target}</b>, priorizamos las habilidades y los logros que aparecen en tu perfil y en el aviso. Probá con otra descripción para comparar.</p>
  <textarea className="w-full rounded-xl border p-3 text-base" aria-label="Aviso" placeholder="Pegá el aviso para afinar la vista previa" rows={4} maxLength={10000} value={post} onChange={e=>setPost(e.target.value)}/>
  <div className="rounded-xl border bg-white p-5"><small>VISTA PREVIA · {post?"SEGÚN EL AVISO":"SEGÚN EL PUESTO"}</small>
- <h3 className="my-2 text-xl font-semibold">{role}</h3><p>{matched.length?matched.join(" · "):"Sin coincidencias directas entre tus habilidades y este texto."}</p>
+ <h3 className="my-2 text-xl font-semibold">{target}</h3><p>{matched.length?matched.join(" · "):"Sin coincidencias directas entre tus habilidades y este texto."}</p>
  <ul className="mt-3 list-disc space-y-1 pl-4">{lines.slice(0,3).map((l,i)=><li key={i}>{l}</li>)}</ul>
  {!lines.length&&<p>Agregá un logro o experiencia en el paso anterior para ver cómo se ordena.</p>}</div>
- <p className="text-sm">Revisá los datos antes de seguir. Es una vista parcial. Todavía no enviaste nada.</p></div>
+ <p className="text-sm">Revisá los datos antes de seguir. Es una vista parcial. Todavía no enviaste nada.</p>{chosen&&matches}</div>
 }
 
 import {supabase} from "@/integrations/supabase/client";

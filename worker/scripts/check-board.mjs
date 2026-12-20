@@ -27,6 +27,12 @@ try {
   await p.getByText("Ejemplo de prueba para la vista previa",{exact:true}).waitFor();
   assert.equal(await p.getByRole("link",{name:/Abrir formulario de/}).getAttribute("href"),url);
   console.log("Preview matched original application URL",width);
+  const suggestions=p.getByRole("region",{name:"Vacantes sugeridas"});
+  await suggestions.getByRole("button",{name:/Elegir/}).first().click();
+  const changed=await p.getByRole("link",{name:/Abrir formulario de/}).getAttribute("href");
+  assert(changed&&changed!==url);
+  await p.getByText("Ejemplo de prueba para la vista previa",{exact:true}).waitFor();
+  console.log("Switched job and kept profile",width,changed);
   await p.close();
  }
 }finally{await browser.close()}

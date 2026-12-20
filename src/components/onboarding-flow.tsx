@@ -16,7 +16,7 @@ import {Preview,usePaused,PauseNotice,selectedPost} from "./jobs-preview";
 import { profileDate } from "@/lib/onboarding.supabase";
 import { supabase } from "@/integrations/supabase/client";
 const TOTAL=5;
-const titles=["¿Qué puesto buscás?","Subí tu CV","Revisá lo que vamos a destacar","Así se vería tu perfil","Guardá tu perfil"];
+const titles=["¿Qué puesto buscás?","Subí tu CV","Revisá lo que vamos a destacar","Vacantes para tu perfil","Guardá tu perfil"];
 type Answers = Record<string, string[]>;
 
 type Profile = {
@@ -56,6 +56,7 @@ export function OnboardingFlow() {
     [group]: current[group]?.includes(value) ? current[group].filter((item) => item !== value) : [...(current[group] ?? []), value],
   }));
   const next = () => {
+    if(step===1&&!selected.mode?.length){setError("Elegí al menos una modalidad de trabajo.");return}
     if(step===1&&!searchPreferences.role.trim()){setError("Escribí un puesto o área para personalizar tu CV.");return}
     if(step===3){
       try {profileDate(profile.start);profileDate(profile.end)} catch {setError("Usá AAAA-MM o AAAA-MM-DD en las fechas. Si solo sabés el año dejá el campo vacío.");return}
@@ -77,7 +78,7 @@ export function OnboardingFlow() {
     setSaving(true); setError(null);
     try {
       saveDraft();
-      const result = await saveOnboarding({ ...profile, firstName: name.trim(), city: profile.city }, {...selected,roles:[searchPreferences.role.trim()],mode:[searchPreferences.mode]}, searchPreferences, consents[2] === true);
+      const result = await saveOnboarding({ ...profile, firstName: name.trim(), city: profile.city }, {...selected,roles:[searchPreferences.role.trim()],mode:selected.mode?.length?selected.mode:[searchPreferences.mode]}, searchPreferences, consents[2] === true);
       if (result.requiresLogin) { await navigate({ to: "/signup" }); return; }
       window.localStorage.removeItem("aplica-profile-draft-v1");
       completeOnboarding();
@@ -171,7 +172,7 @@ export function OnboardingFlow() {
             {step===1&&part(1)}
             {step===2&&part(2)}
             {step===3&&<>{part(4)}<SectionLabel>Habilidades</SectionLabel>{part(6)}<details><summary>Estudios e idioma</summary>{part(5)}{part(7)}</details><details><summary>Tipo de trabajo y nivel</summary>{part(9)}{part(12)}</details></>}
-            {step===4&&<Preview role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
+            {step===4&&<Preview place={searchPreferences.location} modes={selected.mode??[]} role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
             {step===5&&paused&&<PauseNotice/>}{step===5&&!paused&&<>{part(3)}<p>Después de crear la cuenta podés elegir entre un pase de 7 días por ARS 14.900 y un plan gratis con 5 invitados que confirmen su email.</p>{part(14)}</>}
           </div>
         </div>
