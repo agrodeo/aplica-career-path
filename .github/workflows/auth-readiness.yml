@@ -30,6 +30,13 @@ jobs:
             if(!r.ok)throw Error(path.split("?")[0].split("/").slice(0,4).join("/")+" returned "+r.status+" "+(data?.code||data?.error_code||""));
             return data;
           }
+          for(const token of [undefined,"invalid-session"]){
+            const headers={apikey:PUBLIC,"Content-Type":"application/json"};
+            if(token)headers.authorization="Bearer "+token;
+            const r=await fetch(host+"/functions/v1/start-auto-apply-batch",{method:"POST",headers,body:"{}"});
+            if(r.status!==401)throw Error("Invalid session accepted");
+          }
+          console.log("AUTH_LOGIN_DENIED_INVALID_OK");
           const user=await call("/auth/v1/admin/users",{email,password,email_confirm:true},ADMIN,ADMIN);
           if(user.email!==email||!user.id)throw Error("Fixture mismatch");
           try{
@@ -45,8 +52,18 @@ jobs:
             const guard=await call("/functions/v1/start-auto-apply-batch",{jobIds:[randomUUID()]},jwt);
             if(guard.status!=="consent_required"||guard.batchId)throw Error("Unexpected guard");
             console.log("CONSENT_GUARD_OK");
+            await call("/rest/v1/rpc/save_onboarding_profile",{_data:{confirmed:true,profile:{firstName:"QA",lastName:"Fixture",email},roles:["Analyst"],locations:["Argentina"],selected:{mode:["Remoto"]},autoApplyAuthorized:true}},jwt);
+            const denied=await call("/functions/v1/start-auto-apply-batch",{jobIds:[randomUUID()]},jwt);
+            if(denied.status!=="subscription_required"||denied.batchId)throw Error("Paywall check failed");
+            console.log("CONSENT_GUARD_PLAN_REQUIRED_OK");
           }finally{
-            await call("/auth/v1/admin/users/"+user.id,undefined,ADMIN,ADMIN,"DELETE");
+            try{
+              for(const table of ["auto_apply_consents","job_preferences","profiles"]){
+                await call("/rest/v1/"+table+"?user_id=eq."+user.id,undefined,ADMIN,ADMIN,"DELETE");
+              }
+            }finally{
+              await call("/auth/v1/admin/users/"+user.id,undefined,ADMIN,ADMIN,"DELETE");
+            }
             console.log("FIXTURE_REMOVED");
           }
           JS

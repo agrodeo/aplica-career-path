@@ -1,4 +1,4 @@
-import { createSupabaseContext } from "npm:@supabase/server@1";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,10 +17,16 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const { data: ctx, error: authError } = await createSupabaseContext(req, { auth: "user" });
-  if (authError || !ctx?.userClaims?.sub) {
-    return json({ error: authError?.message ?? "unauthorized" }, authError?.status ?? 401);
+  // Verify the supplied session with Supabase Auth before any privileged database operation.
+  const token = req.headers.get("authorization")?.match(/^Bearer +([^\s]+)$/i)?.[1];
+  if (!token) return json({ error: "unauthorized" }, 401);
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data: { user }, error: authError } = await admin.auth.getUser(token);
+  if (authError || !user?.id || !user.email_confirmed_at || user.is_anonymous) {
+    return json({ error: "unauthorized" }, 401);
   }
+  const userId = user.id;
 
   const body = await req.json().catch(() => ({})) as { jobIds?: unknown };
   if (!Array.isArray(body.jobIds) || body.jobIds.length === 0) {
@@ -28,8 +34,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const jobIds = [...new Set(body.jobIds.filter((id): id is string => typeof id === "string"))].slice(0, 500);
-  const userId = String(ctx.userClaims.sub);
-  const admin = ctx.supabaseAdmin;
+
 
   const [{ data: consent }, { data: subscription }, { data: selectedJobs }, { data: preference }] =
     await Promise.all([
