@@ -1,0 +1,23 @@
+name: Live job readiness
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['worker/scripts/readiness.mjs','.github/workflows/readiness.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-jammy
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm ci && npm run build
+      - run: node scripts/readiness.mjs
