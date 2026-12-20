@@ -72,7 +72,10 @@ export function parseCvText(raw: string): CvResult {
     .find(value => !dateRange.test(value) && !/^\d{4}-\d\d-\d\d$/.test(value) && /^\d{9,15}$/.test(value.replace(/\D/g,"")));
   if (phone) fields.phone = phone.trim();
 
-  const nameLine = lines.slice(0, 8).find((line) => {
+  const firstRole = lines.findIndex(line=>roleWords.test(line) && !line.includes("@"));
+  const nameLine = lines.slice(0,firstRole<0?3:Math.min(3,firstRole)).find((line) => {
+    if(eduWords.test(line)||degreeWords.test(line)||cities.some(city=>line.includes(city))||
+      /\b(SA|SRL|SAS|LLC|Inc|Company|Corp|Ltd|GmbH|English|Español|Inglés|Nativo|Intermedio|Avanzado|Skills|Experiencia|Educación|Resumen|Perfil|Professional|Summary)\b/i.test(line))return false;
     if (roleWords.test(line) || /curriculum|résumé|currículum|experiencia laboral/i.test(line) || line.length > 48 || /\d|@/.test(line)) return false;
     const words = line.split(/\s+/);
     return words.length >= 2 && words.length <= 4 && words.every((word) => /^[A-ZÁÉÍÓÚÑ][\p{L}'.-]*$/u.test(word) || /^[A-ZÁÉÍÓÚÑ]+$/u.test(word));
@@ -90,9 +93,9 @@ export function parseCvText(raw: string): CvResult {
 
   const roleIndex = lines.findIndex((line) => line.length <= 60 && roleWords.test(line) && !/@/.test(line));
   if (roleIndex >= 0) {
-    fields.role = (lines[roleIndex] ?? "").replace(/\s*[|·–-]\s*.*$/, "").trim();
+    fields.role = (lines[roleIndex] ?? "").split(/\s+(?:[|·–—-]|at)\s+|[|·]/i)[0].trim();
     const context = lines.slice(roleIndex, roleIndex + 5);
-    const inline = context[0]?.split(/\s+(?:[|·–—-]|at|en)\s+/i)[1];
+    const inline = context[0]?.split(/\s+(?:[|·–—-]|at)\s+|[|·]/i)[1];
     const companyLine = [inline,context[1]].find(line => line && line.length <= 60 && !dateRange.test(line) && !/@|\d{4}|^[-•]|%|https?:|habilidades|skills|educación|experiencia laboral/i.test(line));
     if (companyLine) fields.company = companyLine.replace(/^(en|at)\s+/i, "").trim();
     const range = context.join(" ").match(dateRange);
