@@ -64,4 +64,4 @@ async function run(){
   console.log('Scans:',pilots.length,'Errors:',failures);
   if(failures)process.exitCode=1;
 }
-run().catch(()=>{console.error('Autopilot scan unavailable');process.exitCode=1;});
+await run().catch(()=>{console.error('Autopilot scan unavailable');process.exitCode=1;});
