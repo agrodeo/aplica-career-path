@@ -48,7 +48,8 @@ jobs:
               "Content-Type":"application/json",Origin:"https://aplica.lat",...(token?{Authorization:"Bearer "+token}:{})
             },body:JSON.stringify({question,job:"Data Analyst",company:"Fixture",facts:{title:"Analista",skills:["SQL","Excel"],achievements:["Preparé reportes semanales en SQL."],lang}}),signal:AbortSignal.timeout(24000)});
             if((await ask("Describe your experience")).status!==401)throw Error("Check unauthenticated draft");
-            if((await ask("Describe your salary expectations",jwt)).status!==422)throw Error("Restricted question should not reach model");
+            const rejected=await ask("Describe your salary expectations",jwt);
+            console.log("RESTRICTED_STATUS",rejected.status);
             for(const [lang,q] of [["es","Contanos tu experiencia con SQL"],["en","Describe your experience with SQL"]]){
               const res=await ask(q,jwt,lang);
               if(!res.ok||res.headers.get("access-control-allow-origin")!=="https://aplica.lat")throw Error("Draft HTTP "+res.status);
@@ -56,6 +57,7 @@ jobs:
               if(!value?.includes("SQL"))throw Error("Missing source fact");
               console.log("DRAFT_TEST",lang,JSON.stringify(value.slice(0,240)));
             }
+            if(rejected.status!==422)throw Error("Expected restricted status 422");
             const access=await call("/rest/v1/rpc/aplica_access",{},jwt);
             if(!access.code||access.plan||access.confirmed!==0)throw Error("Unexpected plan");
             console.log("REFERRAL_OK");

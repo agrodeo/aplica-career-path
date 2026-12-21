@@ -1,4 +1,4 @@
-import { suggest, type Context } from "@/lib/auto-apply/drafts";
+import { cloudDraft, suggest, type Context } from "@/lib/auto-apply/drafts";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -601,14 +601,28 @@ function QuestionEditor({
   const saveAnswers = saveVerifiedApplicationAnswers;
   const [writing,setWriting]=useState<string|null>(null);
   const [origins,setOrigins]=useState<Record<string,string>>({});
-  async function draft(q:MissingQuestion){
+  const [draftError,setDraftError]=useState<{key:string;message:string}|null>(null);
+  async function draft(q:MissingQuestion,server=false){
     if(!q.context||writing)return;
     const key=q.answerKey;
+    setDraftError(null);
     setWriting(key);
     try {
+      if(server){
+        const {data:{session}}=await supabase.auth.getSession();
+        if(!session)throw new Error("401");
+        const text=await cloudDraft(q.label,jobTitle,company,q.context,session.access_token);
+        setValues(old=>old[key]?old:{...old,[key]:text});
+        setOrigins(old=>({...old,[key]:"Borrador con IA de Aplica. Verificá cada dato y ajustá el texto antes de guardar."}));
+        return;
+      }
       const result=await suggest(q.label,jobTitle,company,q.context);
       setValues(old=>old[key]?old:{...old,[key]:result.value});
       setOrigins(old=>({...old,[key]:result.ai?"Borrador con IA local. Revisá los datos antes de guardar.":"Base armada con tu perfil. Ajustala a la pregunta antes de guardar."}));
+    } catch(error) {
+      const code=error instanceof Error?error.message:"";
+      const message=code==="429"?"Llegaste al límite. Esperá un minuto o usá el borrador local.":code==="401"?"Volvé a ingresar para usar la IA.":code==="422"?"Faltan datos para una respuesta fiable. Escribila o usá el borrador local.":"La IA no pudo responder. Probá con el borrador local.";
+      setDraftError({key,message});
     } finally {setWriting(null)}
   }
   const [values, setValues] = useState<Record<string, string | boolean>>({});
@@ -671,7 +685,7 @@ function QuestionEditor({
         {company} necesita algunos datos para {jobTitle}
       </p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Revisá las respuestas antes de guardarlas. Los borradores usan tu perfil y, cuando está disponible, la IA del dispositivo. Guardar no envía la postulación.
+        Revisá las respuestas antes de guardarlas. Podés editar cada borrador o escribir desde cero. Guardar no envía la postulación.
       </p>
 
       <div className="mt-5 space-y-5">
@@ -687,9 +701,25 @@ function QuestionEditor({
               }))
             }
           />
-          {question.context && !values[question.answerKey] && <Button type="button" size="sm" variant="outline" className="mt-2" disabled={!!writing||mutation.isPending} onClick={()=>void draft(question)}>
-            {writing===question.answerKey?"Redactando…":"Preparar borrador con mi perfil"}
-          </Button>}
+          {question.context && !values[question.answerKey] && <div className="mt-3 max-w-xl space-y-2">
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">Qué datos usará la IA de Aplica</summary>
+              <p className="mt-2">Pregunta, puesto, empresa y estos datos de tu perfil</p>
+              <ul className="list-disc pl-4 break-words">
+                {[question.context.title,...question.context.skills,...question.context.achievements].filter(Boolean).map((fact,i)=><li key={i}>{fact}</li>)}
+              </ul>
+            </details>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" disabled={!!writing||mutation.isPending} onClick={()=>void draft(question,true)}>
+                {writing===question.answerKey?"Redactando…":"Redactar con IA"}
+              </Button>
+              <Button type="button" size="sm" variant="outline" disabled={!!writing||mutation.isPending} onClick={()=>void draft(question)}>
+                Preparar borrador con mi perfil
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">La IA procesa los datos indicados en Cloudflare. El borrador con tu perfil se prepara en este dispositivo.</p>
+            {draftError?.key===question.answerKey && <p role="alert" className="text-sm text-destructive">{draftError.message}</p>}
+          </div>}
           {origins[question.answerKey] && values[question.answerKey] && <p role="status" className="mt-2 text-xs text-muted-foreground">{origins[question.answerKey]}</p>}
           </div>
         ))}

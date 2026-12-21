@@ -58,6 +58,25 @@ try {
  });
  await page.goto(origin+'/jobs');
  await page.getByRole('button',{name:'Responder 2 preguntas',exact:true}).click();
+ let calls=0;
+ await page.route('https://aplica-drafts.faustosicilia123.workers.dev/draft',async route=>{
+   const req=route.request();
+   assert.equal(req.headers().authorization,'Bearer '+token);
+   assert.equal(req.postData().includes(user.email),false);
+   calls++;
+   await route.fulfill({status:calls===1?429:200,headers:{'Access-Control-Allow-Origin':'*'},json:{value:'Draft from synthetic server response'}});
+ });
+ await page.setViewportSize({width:390,height:844});
+ const aiButton=page.getByRole('button',{name:'Redactar con IA',exact:true});
+ assert.equal(calls,0);
+ await aiButton.click();
+ await page.getByText(/Llegaste al límite/).waitFor();
+ await aiButton.click();
+ await page.getByText(/Borrador con IA de Aplica/).waitFor();
+ assert.equal(await page.getByLabel('Tell us about your experience').inputValue(),'Draft from synthetic server response');
+ assert.equal(choiceAnswers.length,0);
+ await page.getByLabel('Tell us about your experience').fill('');
+ await page.setViewportSize({width:1280,height:850});
  await page.getByRole('button',{name:'Preparar borrador con mi perfil'}).click();
  await page.getByText(/Base armada con tu perfil|Borrador con IA local/).waitFor();
  assert.equal(choiceAnswers.length,0);
