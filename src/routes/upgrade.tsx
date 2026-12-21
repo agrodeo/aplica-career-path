@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/aplica";
 import { supabase } from "@/integrations/supabase/client";
 import {useState} from "react";
+import {getAutoApplyOverview} from "@/lib/auto-apply.supabase";
 export const Route = createFileRoute("/upgrade")({
   ssr: false,
   beforeLoad: async () => {
@@ -22,6 +23,7 @@ function Upgrade() {
   if(error)throw error;
   return data as unknown as {code:string;confirmed:number;plan:string|null}
  }});
+ const overview=useQuery({queryKey:["auto-apply-overview",user.id],enabled:!!access.data?.plan,queryFn:()=>getAutoApplyOverview()});
  const checkout=useQuery({queryKey:["checkout-ready",user.id],enabled:!!access.data&&!access.data.plan,refetchInterval:60000,retry:1,queryFn:async()=>{
    const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action:"status"}});
    if(error) throw error;
@@ -58,7 +60,13 @@ function Upgrade() {
  <p>Cuando 5 personas nuevas se registren con tu enlace y confirmen su email, desbloqueás 5 envíos por semana.</p>
  {link&&<input aria-label="Tu enlace" readOnly onFocus={e=>e.target.select()} className="my-3 w-full rounded-lg border p-3" value={link}/>}
  <Button className="w-full" variant="outline" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(link);setMessage("Enlace copiado.")}catch{setMessage("Seleccioná el enlace y copialo manualmente.")}}}>Copiar invitación</Button></article></div>}
- {access.data?.plan&&<div className="mt-6 text-center"><Link to="/applications" className="text-primary">Consultar mis envíos</Link></div>}
+ {access.data?.plan&&<section className="mx-auto mt-7 max-w-xl rounded-2xl border bg-white p-6">
+   <h2 className="text-xl font-semibold">{access.data.plan==="invited"?"Plan por invitaciones":"Pase de 7 días"}</h2>
+   {overview.data?.available!=null&&<p className="mt-3">{overview.data.available} de {overview.data.weeklyLimit} envíos disponibles · {overview.data.reserved} reservados</p>}
+   {overview.data?.expires&&<p className="mt-2 text-sm text-muted-foreground">Vence el {new Date(overview.data.expires).toLocaleString("es-AR")}</p>}
+   <p className="mt-4 text-sm text-muted-foreground">Los envíos pendientes reservan lugar. El crédito se descuenta cuando se confirma la recepción.</p>
+   <Link to="/applications" className="mt-4 inline-block text-primary">Consultar mis envíos →</Link>
+  </section>}
  <p role="status" className="my-4 text-center">{message}</p>
  <div className="flex flex-wrap justify-center gap-4"><Button variant="ghost" asChild><Link to="/"><ArrowLeft/>Volver al inicio</Link></Button><Button variant="outline" onClick={()=>void access.refetch()}>Actualizar acceso</Button></div>
  </div></main>

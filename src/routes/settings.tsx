@@ -1,10 +1,52 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Bell, CreditCard, Lock, Trash2 } from "lucide-react";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { PageShell, SiteHeader } from "@/components/aplica";
+import { AutoPilot } from "@/components/auto-pilot";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import type { ReactNode } from "react";
-export const Route = createFileRoute("/settings")({ head: () => ({ meta: [{ title: "Configuración — aplica" }, { name: "description", content: "Administrá notificaciones, privacidad y suscripción." }, { property: "og:title", content: "Configuración — aplica" }, { property: "og:description", content: "Controlá cómo funciona Aplica para vos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: Settings });
-function Settings() { return <div className="min-h-screen"><SiteHeader/><PageShell className="max-w-[760px]"><h1 className="text-3xl font-medium tracking-normal">Configuración</h1><div className="mt-10 space-y-10"><Section icon={<Bell/>} title="WhatsApp y notificaciones"><Setting label="Resumen diario de aplicaciones"/><Setting label="Preguntas que necesitan tu atención"/><Setting label="Nuevos matches excelentes"/></Section><Section icon={<CreditCard/>} title="Suscripción"><p className="text-sm text-muted-foreground">Plan demostrativo · Sin cobros activos</p><Button variant="outline" size="sm" className="mt-4">Administrar plan</Button></Section><Section icon={<Lock/>} title="Privacidad"><Setting label="Usar mi perfil sólo en trabajos seleccionados"/><Setting label="Guardar historial de CV adaptados"/></Section><Section icon={<Trash2/>} title="Eliminar cuenta"><p className="text-sm leading-6 text-muted-foreground">Elimina tu perfil, CV, respuestas e historial. Esta acción no se puede deshacer.</p><Button variant="destructive" size="sm" className="mt-4">Eliminar mi cuenta</Button></Section></div></PageShell></div>; }
-function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) { return <section className="border-t border-border pt-6"><div className="mb-5 flex items-center gap-3 [&_svg]:h-5 [&_svg]:w-5"><span className="text-muted-foreground">{icon}</span><h2 className="font-medium">{title}</h2></div>{children}</section>; }
-function Setting({ label }: { label: string }) { return <div className="flex items-center justify-between border-b border-border py-4 text-sm"><span>{label}</span><Switch defaultChecked/></div>; }
+import { supabase } from "@/integrations/supabase/client";
+import { getAutoApplyOverview } from "@/lib/auto-apply.supabase";
+
+export const Route=createFileRoute("/settings")({
+ ssr:false,
+ beforeLoad:async()=>{
+  const {data}=await supabase.auth.getUser();
+  if(!data.user)throw redirect({to:"/login"});
+  return {user:data.user};
+ },
+ head:()=>({meta:[{title:"Configuración · Aplica"}]}),component:Settings
+});
+function Settings(){
+ const {user}=Route.useRouteContext();
+ const cache=useQueryClient();
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const overview=useQuery({queryKey:["auto-apply-overview",user.id],queryFn:()=>getAutoApplyOverview()});
+ const exit=async()=>{
+  setBusy(true);setError("");
+  try{
+   const result=await supabase.auth.signOut({scope:"local"});
+   if(result.error)throw result.error;
+   cache.clear();
+   for(const key of ["aplica-user-draft-v1","aplica-profile-draft-v1"])localStorage.removeItem(key);
+   for(const key of ["aplica-post","aplica-new-post","aplica-ref"])sessionStorage.removeItem(key);
+   window.location.replace(import.meta.env.BASE_URL);
+  }catch{setError("No pudimos cerrar la sesión. Volvé a intentar.");setBusy(false)}
+ };
+ return <><SiteHeader/><PageShell className="max-w-[820px]">
+  <h1 className="page-head">Configuración</h1>
+  <p className="mt-2 break-all text-muted-foreground">{user.email}</p>
+  <AutoPilot userId={user.id} authorized={overview.data?.consentGranted===true&&overview.data?.subscriptionStatus==="active"}/>
+  <section className="flex flex-wrap items-center justify-between gap-4 border-y py-6">
+   <div><h2 className="font-semibold">Plan e invitaciones</h2>
+   <p className="mt-1 text-sm text-muted-foreground">{overview.isPending?"Consultando tu plan…":overview.error?"No pudimos consultar el plan.":overview.data?.subscriptionStatus==="active"?overview.data.planName:"Sin plan activo"}</p></div>
+   <Button variant="outline" asChild><Link to="/upgrade">Ver mi plan</Link></Button>
+  </section>
+  <section className="mt-7">
+   <h2 className="font-semibold">Sesión en este dispositivo</h2>
+   <p className="my-3 text-sm text-muted-foreground">Al salir se borra el borrador local. Tu perfil guardado y el historial quedan en tu cuenta. Si activaste el envío automático, pausalo arriba para detenerlo.</p>
+   <Button variant="outline" disabled={busy} onClick={exit}>{busy?"Cerrando…":"Cerrar sesión"}</Button>
+   {error&&<p role="alert">{error}</p>}
+  </section>
+ </PageShell></>
+}

@@ -72,6 +72,7 @@ try {
  await page.goto(origin+'/jobs');
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Responder 3 preguntas',exact:true}).waitFor();
+ await page.getByText('25 de 25 envíos disponibles',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Configurar envíos'}).click();
  const activate=page.getByRole('button',{name:'Activar postulaciones'});
  assert.ok(await activate.isDisabled());
@@ -152,6 +153,8 @@ try {
  await page.screenshot({path:'/tmp/aplica-applications-desktop.png',fullPage:true});
  failHistory=true;await page.reload();await page.getByRole('alert').filter({hasText:'No pudimos cargar tus postulaciones'}).waitFor();
  failHistory=false;enqueued=false;await page.reload();await page.getByText('Todavía no enviaste postulaciones con Aplica.',{exact:true}).waitFor();
+ await page.goto(origin+'/settings');await page.getByRole('button',{name:'Cerrar sesión'}).waitFor();
+ await page.goto(origin+'/profile');await page.getByRole('heading',{name:'Mi perfil'}).waitFor();
  activePlan=false;
  await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/functions/v1/aplica-checkout',route=>route.fulfill({json:{available:false}}));
  await page.evaluate(()=>localStorage.setItem('aplica-user-draft-v1',JSON.stringify({subscribed:true})));

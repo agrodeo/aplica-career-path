@@ -365,19 +365,28 @@ export async function getAutoApplyOverview() {
   const userId = await currentUserId();
   const [ready, attempts, credits, subscription, consent] = await Promise.all([
     supabase.from("jobs").select("id",{count:"exact",head:true}).eq("auto_apply_eligible",true).eq("is_active",true),
-    supabase.from("application_attempts").select("status").eq("user_id",userId),
+    supabase.from("application_attempts").select("status,queued_at").eq("user_id",userId),
     supabase.from("application_credits").select("*").eq("user_id",userId).order("period_start",{ascending:false}).limit(1),
-    supabase.from("subscriptions").select("plan_code,status,plans(weekly_application_limit,name)").eq("user_id",userId).maybeSingle(),
+    supabase.from("subscriptions").select("plan_code,status,current_period_start,current_period_end,plans(weekly_application_limit,name)").eq("user_id",userId).maybeSingle(),
     supabase.from("auto_apply_consents").select("authorized,revoked_at").eq("user_id",userId).maybeSingle(),
   ]);
   for (const response of [ready, attempts, credits, subscription, consent]) if (response.error) throw new Error(response.error.message);
   const statuses=attempts.data ?? [];
+  const week=new Date();
+  week.setUTCHours(0,0,0,0);
+  week.setUTCDate(week.getUTCDate()-(week.getUTCDay()+6)%7);
+  const period=subscription.data?.current_period_start?Date.parse(subscription.data.current_period_start):week.getTime();
+  const confirmed=statuses.filter(s=>s.status==="verified"&&Date.parse(s.queued_at)>=period).length;
+  const reserved=statuses.filter(s=>["queued","preparing","resume_generating","ready","submitting","submitted_unverified","failed_retryable"].includes(s.status)).length;
+  const cap=subscription.data?.plans?.weekly_application_limit;
+  const expired=subscription.data?.current_period_end&&Date.parse(subscription.data.current_period_end)<=Date.now();
   return {
+    confirmed,reserved,available:typeof cap==="number"?Math.max(0,cap-confirmed-reserved):null,expires:subscription.data?.current_period_end,
     readyCount:ready.count ?? 0,verified:statuses.filter((s)=>s.status==="verified").length,
     processing:statuses.filter((s)=>["preparing","resume_generating","ready","submitting","submitted_unverified"].includes(s.status)).length,
     queued:statuses.filter((s)=>s.status==="queued").length,failed:statuses.filter((s)=>s.status.startsWith("failed")).length,
     weeklyLimit:subscription.data?.plans?.weekly_application_limit ?? null,planName:subscription.data?.plans?.name ?? null,
-    subscriptionStatus:subscription.data?.status ?? "inactive",creditsConsumed:credits.data?.[0]?.consumed ?? 0,
+    subscriptionStatus:expired?"inactive":subscription.data?.status ?? "inactive",creditsConsumed:credits.data?.[0]?.consumed ?? 0,
     consentGranted:consent.data?.authorized===true && !consent.data?.revoked_at,
   };
 }

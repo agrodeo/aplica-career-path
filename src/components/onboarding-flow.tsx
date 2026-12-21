@@ -146,6 +146,7 @@ export function OnboardingFlow() {
         const draft = JSON.parse(raw);
         if (draft.profile){setProfile({...emptyProfile,...draft.profile});setName(draft.profile.firstName||"")}
         if(draft.step&&!sessionStorage.getItem("aplica-post"))setOnboardingStep(Math.min(TOTAL,draft.step));
+        if (draft.searchPreferences&&!selectedPost()) setSearchPreferences(draft.searchPreferences);
         if (draft.selected) setSelected(draft.selected);
         if (Array.isArray(draft.consents)) setConsents(draft.consents);
         return;
@@ -156,7 +157,12 @@ export function OnboardingFlow() {
       setProfile(saved.profile); setName(saved.profile.firstName);
       const pref = saved.preferences;
       if (pref && !selectedPost()) setSearchPreferences({ role: pref.target_roles[0] ?? "", location: pref.target_locations[0] ?? "", mode: pref.remote_allowed ? "Remoto" : pref.hybrid_allowed ? "Híbrido" : "Presencial" });
-      setSelected((current) => ({ ...current, skills: saved.skills, roles: pref?.target_roles ?? [], mode: [pref?.remote_allowed ? "Remoto" : pref?.hybrid_allowed ? "Híbrido" : "Presencial"] }));
+      const mode=[pref?.remote_allowed&&"Remoto",pref?.hybrid_allowed&&"Híbrido",pref?.onsite_allowed&&"Presencial"].filter(Boolean) as string[];
+      const normalized=(s:string)=>s.toLowerCase().replace(/[ _-]/g,"");
+      const restored=(choices:string[],savedValues:string[]|null|undefined)=>choices.filter(choice=>savedValues?.some(v=>normalized(choice==="Contractor"?"contract":choice)===normalized(v)));
+      setSelected(current=>({...current,skills:saved.skills,roles:pref?.target_roles??[],mode:mode.length?mode:current.mode,
+        employment:pref?restored(["Full-time","Part-time","Contractor","Freelance"],pref.employment_types):current.employment,
+        seniority:restored(["Entry level","Junior","Semi Senior","Senior","Lead","Manager","Director"],pref?.seniority_levels)}));
     }).catch((failure) => { if (active) setError(failure instanceof Error ? failure.message : "No pudimos cargar el perfil."); });
     return () => { active = false; };
   }, [setName, setSearchPreferences]);

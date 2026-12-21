@@ -73,6 +73,7 @@ function JobsPage() {
   const overviewQuery = useQuery({
     queryKey: ["auto-apply-overview", user.id],
     queryFn: () => getAutoApplyOverview(),
+    refetchInterval:30000,
   });
 
   const jobs = useMemo(() => jobsQuery.data?.jobs ?? [], [jobsQuery.data]);
@@ -221,6 +222,11 @@ function JobsPage() {
           </div>
           <Activity userId={user.id}/>
         </div>
+        {subscribed&&overviewQuery.data?.available!=null&&<div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <strong>{overviewQuery.data.available} de {overviewQuery.data.weeklyLimit} envíos disponibles</strong>
+          <span className="text-muted-foreground">{overviewQuery.data.confirmed} confirmados · {overviewQuery.data.reserved} reservados</span>
+          <Link to="/upgrade" className="text-primary underline underline-offset-4">Ver plan</Link>
+        </div>}
         <AutoPilot userId={user.id} authorized={overviewQuery.data?.consentGranted===true}/>
         <ReusableAnswers userId={user.id} refresh={()=>jobsQuery.refetch()}/>
         <div className="segment mt-7" role="group" aria-label="Filtrar vacantes">
