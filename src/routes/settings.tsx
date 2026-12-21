@@ -40,7 +40,7 @@ function Settings(){
   <section className="flex flex-wrap items-center justify-between gap-4 border-y py-6">
    <div><h2 className="font-semibold">Plan e invitaciones</h2>
    <p className="mt-1 text-sm text-muted-foreground">{overview.isPending?"Consultando tu plan…":overview.error?"No pudimos consultar el plan.":overview.data?.subscriptionStatus==="active"?overview.data.planName:"Sin plan activo"}</p></div>
-   <Button variant="outline" asChild><Link to="/upgrade">Ver mi plan</Link></Button>
+   <Button variant="outline" asChild><Link to="/upgrade">Administrar suscripción</Link></Button>
   </section>
   <section className="mt-7">
    <h2 className="font-semibold">Sesión en este dispositivo</h2>

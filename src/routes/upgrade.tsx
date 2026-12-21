@@ -39,10 +39,10 @@ function Upgrade() {
    finally{setBusy(false)}
  };
  const overview=useQuery({queryKey:["auto-apply-overview",user.id],enabled:!!access.data?.plan,queryFn:()=>getAutoApplyOverview()});
- const checkout=useQuery({queryKey:["checkout-ready",user.id],enabled:!!access.data&&!access.data.plan,refetchInterval:60000,retry:1,queryFn:async()=>{
+ const checkout=useQuery({queryKey:["checkout-ready",user.id],enabled:!!access.data,refetchInterval:20000,retry:1,queryFn:async()=>{
    const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action:"status"}});
    if(error) throw error;
-   return {available:data?.available===true&&Number.isInteger(data.amount),amount:Number(data?.amount),
+   return {syncFailed:data?.syncFailed,state:data?.state,agreement:data?.agreement,plan:data?.plan,next:data?.next,initial:data?.initial,available:data?.available===true&&Number.isInteger(data.amount),amount:Number(data?.amount),
      ends:data?.deadline ? Date.now()+Date.parse(data.deadline)-Date.parse(data.serverTime) : 0};
 
  }});
@@ -58,23 +58,45 @@ function Upgrade() {
    return ()=>clearInterval(timer);
  },[ends]);
  const clock=[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(x=>String(x).padStart(2,"0")).join(":");
- const amount=checkout.data?.amount||14900;
- const discount=!!checkout.data?.available&&amount<14900&&left>0;
- const ready=!!checkout.data?.available&&(!ends||left>0);
+ const [monthly,setMonthly]=useState(false);
+ const [accepted,setAccepted]=useState("");
+ const [confirmCancel,setConfirmCancel]=useState(false);
+ const regular=monthly?39900:14900;
+ const discount=!!checkout.data?.available&&checkout.data.amount===11920&&left>0;
+ const amount=discount?regular*0.8:regular;
+ const plan=monthly?"monthly_ar":"weekly_ar";
+ const consentKey=plan+"-"+amount;
+ const ready=!!checkout.data?.available&&(!ends||left>0)&&!checkout.isError;
  const ars=(value:number)=>"ARS "+value.toLocaleString("es-AR");
- const review=new URLSearchParams(location.search).get("estado")==="revision";
- const whatsapp="https://wa.me/?text="+encodeURIComponent("¿Buscás trabajo? Aplica adapta tu CV a cada vacante. Si te registrás con mi enlace y confirmás la invitación, me ayudás a desbloquear envíos gratis. "+link);
- const pay=async()=>{
-   if(!ready||busy||review)return;
+ const period=monthly?"mes":"semana";
+ const current=checkout.data;
+ const review=!!current?.state;
+ const manage=async(action:"cancel"|"resume")=>{
+   if(busy||!current?.agreement)return;
    setBusy(true);setMessage("");
    try{
-    const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{expected:amount,base:new URL(import.meta.env.BASE_URL,location.origin).href}});
+     const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action,agreement:current.agreement}});
+     if(error)throw error;
+     if(data?.url){location.assign(data.url);return}
+     if(data?.cancelled)setMessage("Cancelación confirmada. No habrá nuevos cobros.");
+     else setMessage("Revisá el estado de la suscripción antes de continuar.");
+     setConfirmCancel(false);
+     await Promise.all([checkout.refetch(),access.refetch()]);
+   }catch{setMessage("No pudimos confirmar el cambio. Revisá tu suscripción en Mercado Pago antes de reintentar.")}
+   finally{setBusy(false)}
+ };
+ const whatsapp="https://wa.me/?text="+encodeURIComponent("¿Buscás trabajo? Aplica adapta tu CV a cada vacante. Si te registrás con mi enlace y confirmás la invitación, me ayudás a desbloquear envíos gratis. "+link);
+ const pay=async()=>{
+   if(!ready||busy||review||accepted!==consentKey)return;
+   setBusy(true);setMessage("");
+   try{
+    const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action:"subscribe",plan,consent:true,expected:amount,base:new URL(import.meta.env.BASE_URL,location.origin).href}});
     if(error)throw error;
     if(data.active){await access.refetch();return}
-    if(data.changed){await checkout.refetch();setMessage("La oferta venció. Revisá el nuevo precio antes de pagar.");return}
+    if(data.changed){setAccepted("");await checkout.refetch();setMessage("La oferta venció. Revisá el nuevo precio antes de pagar.");return}
     if(data.url){location.assign(data.url);return}
-    await checkout.refetch();setMessage("No se abrió Mercado Pago. No se hizo ningún cargo.")
-   }catch{setMessage("No se pudo abrir Mercado Pago. Volvé a intentar más tarde.")}
+    await checkout.refetch();setMessage("Revisá el estado de tu suscripción antes de reintentar.")
+   }catch{void checkout.refetch();setMessage("No se pudo abrir Mercado Pago. Volvé a intentar más tarde.")}
    finally{setBusy(false)}
  };
  return <main className="min-h-screen bg-surface px-5 py-6">
@@ -85,32 +107,50 @@ function Upgrade() {
  <p className="mt-4 text-muted-foreground">Adaptamos tu CV a cada aviso. Elegí los puestos o activá el envío automático. Cada envío confirmado usa un crédito.</p>
  {access.error&&<p role="alert">No pudimos consultar tu plan. Tocá Actualizar acceso para reintentar.</p>}
  {access.data?.plan?<Button className="mt-6" asChild><Link to="/jobs">Ver mis oportunidades</Link></Button>:<>
- {new URLSearchParams(location.search).get("estado")==="revision"&&<p className="mt-4">Esperando confirmación de Mercado Pago. No vuelvas a pagar.</p>}
+ {review&&<p className="mt-4">El acceso se activa cuando Mercado Pago confirma el cobro.</p>}
  </>}</section>
- {new URLSearchParams(location.search).get("estado")==="fallo"&&!access.data?.plan&&<p role="alert" className="mt-4 text-center">El pago no se aprobó. Podés volver a intentarlo.</p>}
+ {(checkout.isError||current?.syncFailed)&&<p className="mt-4 text-center" role="alert">No pudimos verificar tu suscripción. Podés administrarla en Mercado Pago.</p>}
+ {review&&<section className="mx-auto mt-6 max-w-xl rounded-2xl border bg-white p-6">
+   <h2 className="font-semibold">Suscripción {current.plan==="monthly_ar"?"mensual":"semanal"}</h2>
+   <p className="mt-2 text-sm">{current.state==="creating"?"Estamos preparando tu suscripción.":current.state==="paused"?"Pausada en Mercado Pago.":current.state==="pending"?"Falta completar la autorización en Mercado Pago.":"Renovación automática activa."}</p>
+   {current.state==="pending"&&<p className="mt-2 text-sm">Primer cobro de {ars(current.initial)}. Después, {ars(current.plan==="monthly_ar"?39900:14900)} por {current.plan==="monthly_ar"?"mes":"semana"}.</p>}
+   {current.next&&current.state==="authorized"&&<p className="mt-2 text-sm">Próxima renovación el {new Date(current.next).toLocaleDateString("es-AR")} por {ars(current.plan==="monthly_ar"?39900:14900)}.</p>}
+   {current.state==="pending"&&!current.syncFailed&&<Button disabled={busy} className="mt-4" onClick={()=>manage("resume")}>Continuar en Mercado Pago</Button>}
+   {current.agreement&&!confirmCancel&&<Button variant="ghost" className="mt-4" disabled={busy} onClick={()=>setConfirmCancel(true)}>{current.state==="pending"?"Descartar solicitud":"Cancelar suscripción"}</Button>}
+   {current.agreement&&confirmCancel&&<div className="mt-4 space-y-3"><p>¿Confirmás la cancelación? Conservás los envíos disponibles hasta el final del período pagado.</p>
+     <Button disabled={busy} onClick={()=>manage("cancel")}>Confirmar cancelación</Button>
+     <Button variant="ghost" disabled={busy} onClick={()=>setConfirmCancel(false)}>Volver</Button></div>}
+ </section>}
+ <p role="status" className="my-4 text-center">{message}</p>
  {!access.data?.plan&&<div className="mt-8 grid gap-4 md:grid-cols-2">
-   <article className="flex min-w-0 flex-col rounded-3xl border border-primary/30 bg-white p-6 shadow-sm sm:p-8">
+   {!review&&<article className="flex min-w-0 flex-col rounded-3xl border border-primary/30 bg-white p-6 shadow-sm sm:p-8">
+     <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+       {["Semanal","Mensual"].map((label,i)=><button key={label} type="button" aria-pressed={monthly===!!i} onClick={()=>{setMonthly(!!i);setAccepted("")}} disabled={busy}
+         className={"rounded-lg py-3 text-sm font-medium "+(monthly===!!i?"bg-white text-primary shadow-sm":"text-muted-foreground")}>{label}</button>)}
+     </div>
      <div className="flex items-center justify-between gap-2">
-       <h2 className="text-lg font-semibold">Pase de 7 días</h2>
-       {discount&&<span className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">{Math.round(100*(1-amount/14900))}% menos</span>}
+       <h2 className="text-lg font-semibold">{monthly?"100 envíos por mes":"25 envíos por semana"}</h2>
+       {discount&&<span className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">{Math.round(100*(1-amount/regular))}% menos</span>}
      </div>
      <div className="mt-5 flex flex-wrap items-baseline gap-x-3">
-       <strong className="text-3xl tracking-tight">{ars(discount?amount:14900)}</strong>
-       {discount&&<s className="text-sm text-muted-foreground">ARS 14.900</s>}
+       <strong className="text-3xl tracking-tight">{ars(amount)}</strong>
+       {discount&&<s className="text-sm text-muted-foreground">{ars(regular)}</s>}
      </div>
-     <p className="mt-1 text-sm text-muted-foreground">Pago único · Sin renovación automática</p>
+     <p className="mt-1 text-sm text-muted-foreground">{discount?"Primer período":"Por "+period} · Renovación automática</p>
      {discount&&<div className="mt-5 rounded-xl bg-primary/5 p-4 text-sm text-primary">
-       <p className="font-medium">Ahorrás {ars(14900-amount)} en tu primer pase</p>
+       <p className="font-medium">Ahorrás {ars(regular-amount)} en tu primer período</p>
        <p className="mt-1 flex items-center gap-2"><Clock3 size={16}/> La oferta termina en <strong className="tabular-nums">{clock}</strong></p>
      </div>}
      <div className="my-6 space-y-3 text-sm">
-       {["Hasta 25 envíos en 7 días","Un CV adaptado a cada vacante","Seguimiento de cada postulación"].map(t=><p key={t} className="flex items-center gap-2"><Check className="size-4 text-primary"/>{t}</p>)}
+       {["Cancelá desde tu cuenta cuando quieras","Un CV adaptado a cada vacante","Seguimiento de cada postulación"].map(t=><p key={t} className="flex items-center gap-2"><Check className="size-4 text-primary"/>{t}</p>)}
      </div>
-     <Button className="mt-auto min-h-12 w-full" disabled={busy||!ready||!access.data||review} onClick={pay}>
+     {ready&&<label className="mb-4 flex items-start gap-3 text-sm leading-5"><input className="mt-1 size-4 shrink-0 accent-primary" type="checkbox" checked={accepted===consentKey} onChange={e=>setAccepted(e.target.checked?consentKey:"")}/>
+       <span>Acepto pagar {ars(amount)} ahora y {ars(regular)} cada {monthly?"mes":"7 días"} hasta que cancele.</span></label>}
+     <Button className="mt-auto min-h-12 w-full" disabled={busy||!ready||!access.data||review||accepted!==consentKey} onClick={pay}>
        {review?"Pago en revisión":busy?"Conectando…":checkout.isFetching&&!ready?"Verificando cobros…":ready?"Pagar con Mercado Pago":"Cobros en pausa"}
      </Button>
-     <p className="mt-3 text-center text-xs text-muted-foreground">{ready?"Los 7 días empiezan cuando se aprueba el pago.":"Podés activar el plan por invitaciones sin tarjeta."}</p>
-   </article>
+     <p className="mt-3 text-center text-xs text-muted-foreground">{ready?"El período empieza con el pago aprobado.":"Podés activar el plan por invitaciones sin tarjeta."}</p>
+   </article>}
    <article className="flex min-w-0 flex-col rounded-3xl border bg-white p-6 sm:p-8">
      <h2 className="text-lg font-semibold">Invitá a 5 amigos</h2>
      <strong className="mt-5 text-3xl tracking-tight">Gratis</strong>
@@ -128,9 +168,9 @@ function Upgrade() {
    </article>
  </div>}
  {access.data?.plan&&<section className="mx-auto mt-7 max-w-xl rounded-2xl border bg-white p-6">
-   <h2 className="text-xl font-semibold">{access.data.plan==="invited"?"Plan por invitaciones":"Pase de 7 días"}</h2>
+   <h2 className="text-xl font-semibold">{access.data.plan==="invited"?"Plan por invitaciones":access.data.plan==="monthly_ar"?"Plan mensual":access.data.plan==="weekly_ar"?"Plan semanal":"Pase de 7 días"}</h2>
    {overview.data?.available!=null&&<p className="mt-3">{overview.data.available} de {overview.data.weeklyLimit} envíos disponibles · {overview.data.reserved} reservados</p>}
-   {overview.data?.expires&&<p className="mt-2 text-sm text-muted-foreground">Vence el {new Date(overview.data.expires).toLocaleString("es-AR")}</p>}
+   {overview.data?.expires&&<p className="mt-2 text-sm text-muted-foreground">Período pagado hasta el {new Date(overview.data.expires).toLocaleString("es-AR")}</p>}
    <p className="mt-4 text-sm text-muted-foreground">Los envíos pendientes reservan lugar. El crédito se descuenta cuando se confirma la recepción.</p>
    <Link to="/applications" className="mt-4 inline-block text-primary">Consultar mis envíos →</Link>
   </section>}
@@ -140,7 +180,6 @@ function Upgrade() {
      <Button variant="ghost" disabled={busy} onClick={confirmInvite}>Confirmar mi invitación por email</Button>
    </>}
  </aside>}
- <p role="status" className="my-4 text-center">{message}</p>
  <div className="flex flex-wrap justify-center gap-4"><Button variant="ghost" asChild><Link to="/"><ArrowLeft/>Volver al inicio</Link></Button><Button variant="outline" onClick={()=>void access.refetch()}>Actualizar acceso</Button></div>
  </div></main>
 }

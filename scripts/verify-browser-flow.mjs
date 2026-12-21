@@ -180,9 +180,28 @@ try {
  await page.setViewportSize({width:390,height:844});await page.reload();
  await page.getByText('ARS 11.920',{exact:true}).waitFor();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await page.getByRole('button',{name:'Pagar con Mercado Pago'}).click();
+ const subscribe=page.getByRole('button',{name:'Pagar con Mercado Pago'});
+ assert(await subscribe.isDisabled());
+ await page.getByRole('checkbox',{name:/Acepto pagar/}).check();
+ await page.getByRole('button',{name:'Mensual',exact:true}).click();
+ await page.getByText('ARS 31.920',{exact:true}).waitFor();
+ assert(await subscribe.isDisabled());
+ await page.getByRole('checkbox',{name:/Acepto pagar/}).check();
+ await subscribe.click();
  await page.getByText(/La oferta venció/).waitFor();
- assert.equal(expected,11920);
+ assert.equal(expected,31920);
+ let stopped=false;
+ await page.route('**/functions/v1/aplica-checkout',async route=>{
+   const body=route.request().postDataJSON();
+   if(body.action==="cancel"){assert.equal(body.agreement,"mine");stopped=true;return route.fulfill({json:{cancelled:true}})}
+   return route.fulfill({json:stopped?{available:false}:{state:"authorized",agreement:"mine",plan:"monthly_ar"}});
+ });
+ await page.reload();
+ await page.getByRole("button",{name:"Cancelar suscripción"}).click();
+ assert(!stopped);
+ await page.getByRole("button",{name:"Confirmar cancelación"}).click();
+ await page.getByText(/Cancelación confirmada/).waitFor();
+ assert(stopped);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/aplica-plans-mobile.png' ,fullPage:true});
  await page.close();
  page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(10000);

@@ -34,7 +34,7 @@ export function OnboardingShell({ children, trust = false, flow = false, classNa
             <Button asChild size="lg" className="home-primary mt-8 h-[66px] w-[330px] rounded-[12px] text-[19px] font-semibold">
               <Link to="/onboarding">Probar con mi CV <ArrowRight /></Link>
             </Button>
-            <small>Vista previa gratis · 25 envíos por ARS 14.900 o 5 por semana con 5 invitados confirmados.</small>
+            <small>Vista previa gratis · suscripción semanal o mensual o 5 por semana con 5 invitados confirmados.</small>
           </section>
 
           <section className={cn("onboarding-sheet", className)}>{children}</section>

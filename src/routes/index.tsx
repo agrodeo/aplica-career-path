@@ -66,7 +66,7 @@ function Index(){
    <div><strong>03</strong><h2>Seguí cada envío</h2><p>Consultá el estado, abrí el CV utilizado y revisá qué empresa confirmó la recepción.</p></div>
   </section>
   <section className="plan-band"><h2>Dos formas de enviar tu CV</h2>
-   <p>Pase de 7 días por ARS 14.900 con hasta 25 envíos, sujeto a disponibilidad de cobro. O 5 envíos por semana cuando 5 personas se registren con tu enlace y confirmen su correo.</p>
+   <p>25 envíos por ARS 14.900 cada 7 días o 100 por ARS 39.900 al mes. Renovación automática hasta que canceles. O 5 envíos por semana cuando 5 personas se registren con tu enlace y confirmen su correo.</p>
    <Link to={signedIn?"/upgrade":"/onboarding"}>{signedIn?"Ver mi plan":"Empezar gratis"} →</Link>
   </section></main>
   <footer className="front-nav"><Wordmark compact/><Link className="text-sm" to={signedIn?"/applications":"/login"}>Mis postulaciones</Link></footer>
