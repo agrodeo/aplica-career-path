@@ -1,36 +1,15 @@
 import {createFileRoute,Link} from "@tanstack/react-router";
 import {useEffect,useState} from "react";
-import {ArrowRight,ArrowDown,FileText,Check,ChevronRight} from "lucide-react";
+import {ArrowRight,ArrowDown} from "lucide-react";
 import {Board,usePaused,PauseNotice} from "@/components/jobs-preview";
 import {Wordmark} from "@/components/aplica";
-import {Status} from "@/components/activity";
+import {ProductDemo} from "@/components/product-demo";
 import {supabase} from "@/integrations/supabase/client";
 
 export const Route=createFileRoute("/")({
  head:()=>({meta:[{title:"Aplica · Tu CV para cada vacante"},{name:"description",content:"Buscá vacantes en LATAM, adaptá tu CV y seguí cada postulación desde un solo lugar."}]}),
  component:Index
 });
-const example=[
- {title:"Analista de marketing",company:"Sur Estudio",status:"verified",description:"La empresa confirmó la recepción de tu postulación.",file:"CV · Marketing.pdf"},
- {title:"Analista de datos",company:"Lago",status:"resume_generating",description:"Aplica está destacando tus conocimientos de SQL y Excel.",file:""},
- {title:"Asistente comercial",company:"Oficina Norte",status:"unsupported",description:"Falta que confirmes tu disponibilidad para viajar.",file:""}
-];
-function Example(){
- const [index,choose]=useState(0);
- const item=example[index];
- return <section aria-label="Ejemplo interactivo de postulaciones" className="paper-stage">
-  <div className="paper-panel">
-   <div className="flex items-center justify-between gap-2 border-b pb-4"><strong>Mis postulaciones</strong><span className="text-xs font-medium text-muted-foreground">Ejemplo interactivo</span></div>
-   {example.map((row,i)=><button type="button" key={row.title} aria-pressed={i===index} className="sample-row" onClick={()=>choose(i)}>
-    <span className="min-w-0"><strong className="block">{row.title}</strong><small>{row.company}</small></span>
-    <Status status={row.status}/><ChevronRight aria-hidden size={16}/>
-   </button>)}
-   <div className="sample-note" aria-live="polite"><p>{item.description}</p>
-    {item.file&&<div className="mt-3 flex items-center gap-2 text-xs font-medium"><FileText size={16}/>{item.file}<Check size={15}/></div>}
-   </div>
-  </div>
- </section>
-}
 function Index(){
  const paused=usePaused();
  const [signedIn,setSignedIn]=useState(false);
@@ -57,7 +36,12 @@ function Index(){
     </div>
     <small className="mt-4 block text-sm text-muted-foreground">Vista previa gratis. Para enviar necesitás un plan.</small>
    </div>
-   <Example/>
+   <section className="paper-stage" aria-label="Cómo funciona Aplica">
+    <div className="paper-panel">
+     <small className="absolute inset-x-0 top-3 z-10 text-center text-xs text-muted-foreground">Ejemplo ilustrativo</small>
+     <ProductDemo/>
+    </div>
+   </section>
   </div>
   <section className="steps-band" id="como-funciona" aria-label="Cómo funciona">
    <div><strong>01</strong><h2>Definí tu búsqueda</h2><p>Elegí el puesto, la ubicación y la modalidad. Subí tu CV o completá el perfil a mano.</p></div>

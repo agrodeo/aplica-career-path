@@ -33,9 +33,13 @@ try {
  const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,await page.url());
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/');
- await page.getByRole('button',{name:/Analista de datos/}).click();
- await page.getByText(/destacando tus conocimientos/).waitFor();
- await fits();
+ const demo=page.locator('.product-demo-frame:not(.is-exiting)');
+ for(const name of [/Subí tu CV/,/Analizando tu perfil/,/Buscando trabajos/,/Trabajos que encajan/,/Adaptando tu CV/,/Aplicando por vos/,/aplicaciones enviadas/,/Subí tu CV/]){
+   await demo.getByRole('heading',{name}).waitFor();
+   await fits();
+   assert.ok(await demo.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1),String(name));
+ }
+ console.log('PASS: original animated walkthrough plays all seven stages and loops on mobile.');
  const fixtureJob = { id:'00000000-0000-0000-0000-000000000021', title:'Nurse', description:'Nursing role.', location:'Argentina', country:'ar', remote_type:'onsite', employment_type:'full-time', seniority:null, company_id:'company', is_active:true, auto_apply_eligible:true, application_schema_id:'schema', application_url:'https://example.com/apply', auto_apply_adapter:'greenhouse_public', discovered_at:new Date().toISOString(), published_at:null, companies:{name:'Beta Fixture',logo_url:null,last_scanned_at:new Date().toISOString()} };
  const prefs = { target_roles:['Nurse'], target_locations:['Argentina'], remote_allowed:false, hybrid_allowed:false, onsite_allowed:true, employment_types:['full_time'], seniority_levels:[], minimum_match_score:70 };
  let pilot=[],memory=[],choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
