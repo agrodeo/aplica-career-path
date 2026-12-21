@@ -1,3 +1,4 @@
+import { AutoPilot } from "@/components/auto-pilot";
 import { ReusableAnswers } from "@/components/reusable-answers";
 import { cloudDraft, suggest, type Context } from "@/lib/auto-apply/drafts";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
@@ -242,6 +243,7 @@ function JobsPage() {
           <MatchInfo />
         </div>
 
+        <AutoPilot userId={user.id} authorized={overviewQuery.data?.consentGranted===true}/>
         <ReusableAnswers userId={user.id} refresh={()=>jobsQuery.refetch()}/>
         <div className="mt-9 flex flex-col gap-3 border-y border-border py-4 sm:flex-row">
           <div className="relative flex-1">

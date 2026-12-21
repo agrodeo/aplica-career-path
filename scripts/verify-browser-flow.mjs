@@ -32,7 +32,7 @@ try {
  // Complete a controlled application flow without sending applicant data to an employer.
  const fixtureJob = { id:'00000000-0000-0000-0000-000000000021', title:'Nurse', description:'Nursing role.', location:'Argentina', country:'ar', remote_type:'onsite', employment_type:'full-time', seniority:null, company_id:'company', is_active:true, auto_apply_eligible:true, application_schema_id:'schema', application_url:'https://example.com/apply', auto_apply_adapter:'greenhouse_public', discovered_at:new Date().toISOString(), published_at:null, companies:{name:'Beta Fixture',logo_url:null,last_scanned_at:new Date().toISOString()} };
  const prefs = { target_roles:['Nurse'], target_locations:['Argentina'], remote_allowed:false, hybrid_allowed:false, onsite_allowed:true, employment_types:['full_time'], seniority_levels:[], minimum_match_score:70 };
- let memory=[],choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
+ let pilot=[],memory=[],choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
  const application = () => ({id:'attempt-fixture',job_id:fixtureJob.id,status:attemptStatus,queued_at:new Date().toISOString(),verified_at:attemptStatus==='verified'?new Date().toISOString():null,adapter:'greenhouse_public',error_code:null,resume_variant_id:null,submission_reference:attemptStatus==='verified'?'CONFIRMED-FIXTURE':null,jobs:{title:fixtureJob.title,companies:{name:'Beta Fixture'},application_url:fixtureJob.application_url}});
  await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/rest/v1/**', async route => {
    const req=route.request(),url=new URL(req.url()),table=url.pathname.split('/').pop(); let body=[]; let status=200;
@@ -41,6 +41,12 @@ try {
    else if(table==='experiences') body=[{title:'Nurse',company:'Fixture',achievements:[]}];
    else if(table==='skills') body=[{name:'Nursing'}];
    else if(table==='application_answers') { if(req.method()==='POST'){const rows=req.postDataJSON();if(rows[0].canonical_key.startsWith('memory:')) memory=rows;else choiceAnswers=rows;body=null;}else body=[...choiceAnswers,...memory.filter(a=>a.user_confirmed)]; }
+   else if(table==='aplica_autopilot') body=pilot;
+   else if(table==='set_aplica_autopilot') {
+     const args=req.postDataJSON();
+     pilot=args.p_enabled?[{enabled:true,daily_limit:args.p_limit,prefs:args.p_prefs,valid_until:new Date(Date.now()+86400000).toISOString()}]:[];
+     body=null;
+   }
    else if(table==='job_preferences') body=prefs;
    else if(table==='jobs') body=[fixtureJob];
    else if(table==='job_matches') { if(req.method()==='POST'){writtenMatches=req.postDataJSON();body=null;}else body=writtenMatches??[]; }
@@ -59,6 +65,14 @@ try {
  await page.goto(origin+'/jobs');
  await page.setViewportSize({width:390,height:844});
  await page.getByRole('button',{name:'Responder 3 preguntas',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Configurar envíos'}).click();
+ const activate=page.getByRole('button',{name:'Activar postulaciones'});
+ assert.ok(await activate.isDisabled());
+ await page.getByLabel(/Autorizo a Aplica a enviar sin revisión/).check();
+ await activate.click();
+ await page.getByRole('button',{name:'Pausar envíos'}).click();
+ await page.getByRole('button',{name:'Configurar envíos'}).waitFor();
+ assert.equal(pilot.length,0);assert.equal(enqueued,false);
  const memoryToggle=page.getByRole('button',{name:/Respuestas para varias vacantes/});
  for (const level of ['B2','','B2']){
    await memoryToggle.click();
