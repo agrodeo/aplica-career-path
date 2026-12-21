@@ -31,6 +31,10 @@ try {
   await p.locator(".sheet-step").first().waitFor();
   console.log("Onboarding",width,(await p.locator("body").innerText()).slice(0,200));
   await p.getByRole("button",{name:"Continuar",exact:true}).click();
+  await p.getByText("Indicá una ciudad, un país o una región.",{exact:true}).waitFor();
+  await p.getByPlaceholder("Buenos Aires",{exact:true}).fill("Argentina");
+  await p.getByRole("button",{name:"Continuar",exact:true}).click();
+  await p.getByRole("heading",{name:"Subí tu CV",exact:true}).waitFor();
   const fixture=["Ana Perez","ana@example.invalid","Data Analyst","Demo Company","Mar 2023 - Nov 2025","SQL Excel","English Intermediate"];
   if(width===390){
     const doc=await browser.newPage();
