@@ -72,7 +72,7 @@ function JobsPage() {
     queryFn: () => getAutoApplyOverview(),
   });
 
-  const jobs = jobsQuery.data?.jobs ?? [];
+  const jobs = useMemo(() => jobsQuery.data?.jobs ?? [], [jobsQuery.data]);
   const subscribed = overviewQuery.data?.subscriptionStatus === "active";
   const [query, setQuery] = useState("");
   const [min, setMin] = useState(70);
@@ -91,7 +91,6 @@ function JobsPage() {
       jobs.filter((job) => job.readyForUser).map((job) => job.id),
     );
     setSelected((current) => {
-      if (!current.size) return new Set(readyIds);
       return new Set([...current].filter((id) => readyIds.has(id)));
     });
   }, [jobs]);
@@ -116,7 +115,7 @@ function JobsPage() {
     [jobs, query, min, sortMode],
   );
 
-  const selectedIds = jobs
+  const selectedIds = filtered
     .filter((job) => job.readyForUser && selected.has(job.id))
     .map((job) => job.id);
 
@@ -282,7 +281,7 @@ function JobsPage() {
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={selectVisible}>
-              Seleccionar listas
+              Seleccionar las visibles
             </Button>
           </div>
         )}
@@ -317,7 +316,6 @@ function JobsPage() {
                 selected={selected.has(job.id)}
                 onToggle={() => toggle(job.id)}
                 onAnswersSaved={async () => {
-                  setSelected((current) => new Set(current).add(job.id));
                   await jobsQuery.refetch();
                 }}
               />
@@ -358,7 +356,7 @@ function JobsPage() {
               {subscribed ? "seleccionados" : "listos para aplicar"}
             </p>
             <p className="hidden text-xs text-muted-foreground sm:block">
-              CV específico por puesto · respuestas verificadas
+              Solo se envían las vacantes visibles que marcaste
             </p>
           </div>
           <Button

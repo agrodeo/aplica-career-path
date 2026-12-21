@@ -72,6 +72,8 @@ try {
  assert.equal(choiceAnswers[0].user_confirmed,true);
  assert.equal(choiceAnswers[0].text_value,'Reviewed answer');
  assert.deepEqual(JSON.parse(choiceAnswers[1].text_value),['website','referral']);
+ assert.equal(await page.getByRole('button',{name:'Aplicar a 0',exact:true}).isDisabled(),true);
+ await page.getByRole('checkbox',{name:'Seleccionar Nurse en Beta Fixture'}).check();
  await page.getByRole('button',{name:'Aplicar a 1',exact:true}).click();
  await page.waitForURL('**/applying?batch=batch-fixture');
  await page.getByText('En cola',{exact:true}).last().waitFor();
