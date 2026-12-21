@@ -21,6 +21,8 @@ export async function processApplication(item: QueueItem): Promise<void> {
   const config = loadConfig();
   const log = logger.child({ queueId: item.id, jobId: item.job_id });
 
+  // A timeout after the click is not evidence that the employer rejected the form.
+  let submitStarted = false;
   try {
     const checkPermission = async () => {
       const {data,error}=await db().rpc("aplica_dispatch_mode",{p_attempt:item.attempt_id});
@@ -62,12 +64,17 @@ export async function processApplication(item: QueueItem): Promise<void> {
       void generatedInterest;
 
       await reportStatus(item.id, "submitting");
-      const beforeSubmit = automatic ? async () => {
-        if(await checkPermission()!=="auto") throw new ApplicationError("PROFILE_INCOMPLETE","Autorización vencida.");
-      } : undefined;
-      await beforeSubmit?.();
+      const confirmActive = async () => {
+        if(automatic && await checkPermission()!=="auto") throw new ApplicationError("PROFILE_INCOMPLETE","Autorización vencida.");
+      };
+      await confirmActive();
+      const beforeSubmit = async () => {
+        await confirmActive();
+        submitStarted = true;
+      };
       const submission = await adapter.submit({ beforeSubmit, job, profile, schema, answers, resumePath: resume.localPath, page, dryRun: config.DRY_RUN });
 
+      if (submission.submitted) submitStarted = true;
       if (submission.dryRun) {
         log.warn("dry run: stopped before final submit, no credit consumed");
         await reportFailure(item.id, { errorCode: "VERIFICATION_FAILED", errorMessage: "Dry run: se completó todo menos el envío final.", retryable: false, status: "unsupported" });
@@ -108,6 +115,15 @@ export async function processApplication(item: QueueItem): Promise<void> {
   } catch (error) {
     const appError = toApplicationError(error);
     log.error({ code: appError.code, err: appError.message }, "application failed");
+    if (submitStarted) {
+      await reportFailure(item.id, {
+        errorCode: "VERIFICATION_FAILED",
+        errorMessage: "No pudimos confirmar la recepción. Revisá tu correo antes de volver a postularte. No reintentamos el envío.",
+        retryable: false,
+        status: "submitted_unverified",
+      }).catch(() => log.error("could not record unconfirmed submission"));
+      return;
+    }
     if (makesJobUnsupported(appError.code)) await markJobUnsupported(item.job_id, appError.code);
     await reportFailure(item.id, {
       errorCode: appError.code,

@@ -18,7 +18,8 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
   const destination='https://job-boards.greenhouse.io/fixture/jobs/12345';
   const item={id:'queue',attempt_id:'attempt',job_id:'ready',user_id:'fixture',batch_id:null};
   const completed=[],posts=[],snapshots=[];
-  let guards=0,pause=false;
+  const failures=[],retries=[];
+  let guards=0,pause=false,loseReceipt=false;
   t.mock.method(globalThis,'fetch',async(input,init)=>{
     const url=new URL(input.toString());
     assert.equal(url.host,'fixture.invalid');
@@ -30,6 +31,9 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
     if(table==='resume_variants'&&init.method==='POST')result=[{id:'resume'}];
     if(table==='application_snapshots')snapshots.push(JSON.parse(init.body));
     if(table==='application_queue')result=[{attempt_id:item.attempt_id}];
+    if(table==='fail_application')failures.push(JSON.parse(init.body));
+    if(table==='retry_application')retries.push(JSON.parse(init.body));
+    if(table==='complete_application'&&loseReceipt)return Response.json({message:'network timeout'},{status:400});
     if(table==='complete_application'){completed.push(JSON.parse(init.body));result='verified';}
     if(table==='aplica_autopilot'){
       if(init.method==='PATCH') writes.push(JSON.parse(init.body));
@@ -38,7 +42,7 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
     if(table==='jobs')result=['old','blocked','ready','other'].map(id=>({...job,id,is_active:true,auto_apply_eligible:true,application_url:id==='ready'?destination:job.application_url+id,ats_type:id==='ready'?'greenhouse':'ashby',application_schema_id:id,title:id==='other'?'Director':job.title}));
     if(table==='jobs'&&url.searchParams.has('id'))result=result.filter(j=>j.id==='ready');
     if(table==='profiles')result=[{first_name:'Test',last_name:'Candidate',email:'test@example.invalid'}];
-    if(table==='experiences')result=[{title:'Data Analyst',id:'1',company:'Fixture',start_date:'2024-01-01',is_current:true,description:'Prepared reports.'}];
+    if(table==='experiences')result=[{title:'Data Analyst',id:'1',company:'Fixture',start_date:'2024-01-01',end_date:null,is_current:true,description:'Prepared reports.'}];
     if(table==='application_attempts'&&!url.searchParams.has('status'))result=[{job_id:'old'}];
     if(table==='application_schemas'){
       const id=url.searchParams.get('id').slice(3);
@@ -96,4 +100,12 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
   assert.equal(snapshots.length,1);
   assert.equal(completed.length,1);
   assert.match(completed[0]._submission_reference,/123456789/);
+  // A new synthetic attempt loses its DB acknowledgement after the employer's POST.
+  loseReceipt=true;
+  await processApplication({...claimed,id:'queue3',attempt_id:'attempt3'});
+  assert.equal(posts.length,2);
+  assert.equal(completed.length,1);
+  assert.equal(failures.at(-1)._status,'submitted_unverified');
+  assert.equal(failures.at(-1)._queue_id,'queue3');
+  assert.equal(retries.length,0);
 });
