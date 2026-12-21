@@ -75,9 +75,21 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
         <label for="last_name">Last Name</label><input required id="last_name" name="last_name">
         <label for="email">Email</label><input required type="email" id="email" name="email">
         <label for="resume">Resume/CV</label><input required id="resume" name="resume" type="file" accept=".pdf">
-        <button type="submit" id="submit_app">Submit application</button></form>`});
+        <button type="submit" id="submit_app">Submit application</button></form>
+        <script>
+        // Chromium omits file bytes from intercepted multipart bodies. Serialize
+        // the selected file in this isolated form so the receiver can verify it.
+        document.querySelector('form').onsubmit=async event=>{
+          event.preventDefault();
+          const data=new FormData(event.currentTarget);
+          const bytes=new Uint8Array(await data.get('resume').arrayBuffer());
+          const pdf=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
+          const response=await fetch('/receipt',{method:'POST',body:JSON.stringify({email:data.get('email'),pdf})});
+          document.body.innerText=await response.text();
+        };
+        </script>`});
       if(request.url()===new URL('/receipt',destination).href && request.method()==='POST'){
-        posts.push(request.postDataBuffer());
+        posts.push(JSON.parse(request.postData()));
         return route.fulfill({contentType:'text/html',body:'Thank you for applying. Application ID: 123456789'});
       }
       return route.abort();
@@ -95,8 +107,8 @@ test('unattended scan through a verified receipt, with a final pause check',asyn
   await processApplication({...claimed,id:'queue2',attempt_id:'attempt2'});
   assert.equal(guards,3);
   assert.equal(posts.length,1);
-  assert.ok(posts[0].includes('%PDF-'));
-  assert.ok(posts[0].includes('test@example.invalid'));
+  assert.equal(Buffer.from(posts[0].pdf,'base64').subarray(0,5).toString(),'%PDF-');
+  assert.equal(posts[0].email,'test@example.invalid');
   assert.equal(snapshots.length,1);
   assert.equal(completed.length,1);
   assert.match(completed[0]._submission_reference,/123456789/);
