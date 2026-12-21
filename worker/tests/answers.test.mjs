@@ -1,3 +1,4 @@
+import { jobAnswerKey } from "../dist/adapters/field-map.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { prepareAnswers, generatedInterest, validateGeneratedAnswer } from "../dist/application/answers.js";
@@ -13,10 +14,15 @@ test("an explicit option answer can complete a previously missing question", () 
   assert.equal(prepareAnswers({ fields: [country] }, answered, job)[0].value, "CL");
 });
 test("sensitive answers are never inferred and unconfirmed answers are ignored", () => {
-  const field = { ...country, canonicalKey: "sponsorship", answerKey: "sponsorship", options: [{ label: "Yes", value: "Y" }, { label: "No", value: "N" }] };
+  const field = { ...country, label:"Will you require sponsorship?", canonicalKey: "sponsorship", answerKey: "sponsorship", options: [{ label: "Yes", value: "Y" }, { label: "No", value: "N" }] };
   assert.throws(() => prepareAnswers({ fields: [field] }, profile, job), { code: "PROFILE_INCOMPLETE" });
   const answered = { ...profile, verifiedApplicationAnswers: [{ canonicalKey: "sponsorship", answerType: "boolean", booleanValue: false, textValue: null, numericValue: null, userConfirmed: true }] };
-  assert.equal(prepareAnswers({ fields: [field] }, answered, job)[0].value, "N");
+  assert.throws(() => prepareAnswers({fields:[field]}, answered, job), {code:"PROFILE_INCOMPLETE"});
+  const fact={...answered.verifiedApplicationAnswers[0],canonicalKey:jobAnswerKey(field.label,field.canonicalKey,job.applicationUrl)};
+  const scoped={...profile,verifiedApplicationAnswers:[fact]};
+  assert.throws(()=>prepareAnswers({fields:[field]}, {...scoped,verifiedApplicationAnswers:[{...fact,userConfirmed:false}]}, job),{code:"PROFILE_INCOMPLETE"});
+  assert.equal(prepareAnswers({fields:[field]}, scoped, job)[0].value,"N");
+  assert.throws(()=>prepareAnswers({fields:[field]},scoped,{...job,applicationUrl:job.applicationUrl+"/other"}),{code:"PROFILE_INCOMPLETE"});
 });
 test("required consent needs the user's explicit true answer", () => {
   const field = { ...country, type: "checkbox", canonicalKey: null, answerKey: "consent", options: undefined };
