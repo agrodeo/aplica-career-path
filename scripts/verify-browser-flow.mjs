@@ -180,7 +180,7 @@ try {
  await page.setViewportSize({width:390,height:844});await page.reload();
  await page.getByText('ARS 11.920',{exact:true}).waitFor();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- const subscribe=page.getByRole('button',{name:'Pagar con Mercado Pago'});
+ const subscribe=page.getByRole('button',{name:'Pagar con Rebill'});
  assert(await subscribe.isDisabled());
  await page.getByRole('checkbox',{name:/Acepto pagar/}).check();
  await page.getByRole('button',{name:'Mensual',exact:true}).click();

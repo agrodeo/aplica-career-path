@@ -191,7 +191,7 @@ export function OnboardingFlow() {
             "Marcá todos los tipos de contrato que aceptarías. Si dejás el nivel en blanco, tu búsqueda queda abierta a cualquier nivel.",
             "Elegí un aviso y mirá cómo queda tu CV. Todavía no enviamos nada.",
             "Las empresas van a responder a este email. Solo necesitamos tu nombre, apellido y correo para continuar.",
-            "Guardá el perfil gratis. Antes de enviar vas a poder elegir una suscripción o desbloquear envíos con invitaciones."
+            "Guardá el perfil gratis. Antes de enviar vas a poder elegir un pase, suscribirte o desbloquear envíos con invitaciones."
           ][step-1]}</p>
           <div className="sheet-step-body">
             {step===1&&part(1)}

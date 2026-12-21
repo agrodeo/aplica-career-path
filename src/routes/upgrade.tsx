@@ -42,7 +42,7 @@ function Upgrade() {
  const checkout=useQuery({queryKey:["checkout-ready",user.id],enabled:!!access.data,refetchInterval:20000,retry:1,queryFn:async()=>{
    const {data,error}=await supabase.functions.invoke("aplica-checkout",{body:{action:"status"}});
    if(error) throw error;
-   return {syncFailed:data?.syncFailed,state:data?.state,agreement:data?.agreement,plan:data?.plan,next:data?.next,initial:data?.initial,available:data?.available===true&&Number.isInteger(data.amount),amount:Number(data?.amount),
+   return {syncFailed:data?.syncFailed,state:data?.state==="cancelled"?undefined:data?.state,agreement:data?.agreement,plan:data?.plan,next:data?.next,initial:data?.initial,available:data?.available===true&&Number.isInteger(data.amount),amount:Number(data?.amount),
      ends:data?.deadline ? Date.now()+Date.parse(data.deadline)-Date.parse(data.serverTime) : 0};
 
  }});
@@ -82,7 +82,7 @@ function Upgrade() {
      else setMessage("Revisá el estado de la suscripción antes de continuar.");
      setConfirmCancel(false);
      await Promise.all([checkout.refetch(),access.refetch()]);
-   }catch{setMessage("No pudimos confirmar el cambio. Revisá tu suscripción en Mercado Pago antes de reintentar.")}
+   }catch{setMessage("No pudimos confirmar el cambio. Actualizá el estado del pago antes de reintentar.")}
    finally{setBusy(false)}
  };
  const whatsapp="https://wa.me/?text="+encodeURIComponent("¿Buscás trabajo? Aplica adapta tu CV a cada vacante. Si te registrás con mi enlace y confirmás la invitación, me ayudás a desbloquear envíos gratis. "+link);
@@ -96,7 +96,7 @@ function Upgrade() {
     if(data.changed){setAccepted("");await checkout.refetch();setMessage("La oferta venció. Revisá el nuevo precio antes de pagar.");return}
     if(data.url){location.assign(data.url);return}
     await checkout.refetch();setMessage("Revisá el estado de tu suscripción antes de reintentar.")
-   }catch{void checkout.refetch();setMessage("No se pudo abrir Mercado Pago. Volvé a intentar más tarde.")}
+   }catch{void checkout.refetch();setMessage("No se pudo abrir Rebill. Volvé a intentar más tarde.")}
    finally{setBusy(false)}
  };
  return <main className="min-h-screen bg-surface px-5 py-6">
@@ -107,15 +107,15 @@ function Upgrade() {
  <p className="mt-4 text-muted-foreground">Adaptamos tu CV a cada aviso. Elegí los puestos o activá el envío automático. Cada envío confirmado usa un crédito.</p>
  {access.error&&<p role="alert">No pudimos consultar tu plan. Tocá Actualizar acceso para reintentar.</p>}
  {access.data?.plan?<Button className="mt-6" asChild><Link to="/jobs">Ver mis oportunidades</Link></Button>:<>
- {review&&<p className="mt-4">El acceso se activa cuando Mercado Pago confirma el cobro.</p>}
+ {review&&<p className="mt-4">El acceso se activa cuando Rebill confirma el cobro.</p>}
  </>}</section>
- {(checkout.isError||current?.syncFailed)&&<p className="mt-4 text-center" role="alert">No pudimos verificar tu suscripción. Podés administrarla en Mercado Pago.</p>}
+ {(checkout.isError||current?.syncFailed)&&<p className="mt-4 text-center" role="alert">No pudimos consultar tu plan. Actualizá el acceso antes de volver a pagar.</p>}
  {review&&<section className="mx-auto mt-6 max-w-xl rounded-2xl border bg-white p-6">
-   <h2 className="font-semibold">Suscripción {current.plan==="monthly_ar"?"mensual":"semanal"}</h2>
-   <p className="mt-2 text-sm">{current.state==="creating"?"Estamos preparando tu suscripción.":current.state==="paused"?"Pausada en Mercado Pago.":current.state==="pending"?"Falta completar la autorización en Mercado Pago.":"Renovación automática activa."}</p>
-   {current.state==="pending"&&<p className="mt-2 text-sm">Primer cobro de {ars(current.initial)}. Después, {ars(current.plan==="monthly_ar"?39900:14900)} por {current.plan==="monthly_ar"?"mes":"semana"}.</p>}
+   <h2 className="font-semibold">{current.plan==="monthly_ar"?"Suscripción mensual":"Pase de 7 días"}</h2>
+   <p className="mt-2 text-sm">{current.state==="creating"?"Estamos preparando el pago.":current.state==="paused"?"Pausada en Rebill.":current.state==="pending"?"Estamos esperando que Rebill confirme el pago.":"Renovación automática activa."}</p>
+   {current.state==="pending"&&<p className="mt-2 text-sm">{current.plan==="monthly_ar"?"Primer mes por "+ars(current.initial)+". Después, ARS 39.900 por mes.":"Pago único de "+ars(current.initial)+". Sin renovación."}</p>}
    {current.next&&current.state==="authorized"&&<p className="mt-2 text-sm">Próxima renovación el {new Date(current.next).toLocaleDateString("es-AR")} por {ars(current.plan==="monthly_ar"?39900:14900)}.</p>}
-   {current.state==="pending"&&!current.syncFailed&&<Button disabled={busy} className="mt-4" onClick={()=>manage("resume")}>Continuar en Mercado Pago</Button>}
+   {current.state==="pending"&&!current.syncFailed&&<Button disabled={busy} className="mt-4" onClick={()=>manage("resume")}>Continuar en Rebill</Button>}
    {current.agreement&&!confirmCancel&&<Button variant="ghost" className="mt-4" disabled={busy} onClick={()=>setConfirmCancel(true)}>{current.state==="pending"?"Descartar solicitud":"Cancelar suscripción"}</Button>}
    {current.agreement&&confirmCancel&&<div className="mt-4 space-y-3"><p>¿Confirmás la cancelación? Conservás los envíos disponibles hasta el final del período pagado.</p>
      <Button disabled={busy} onClick={()=>manage("cancel")}>Confirmar cancelación</Button>
@@ -125,29 +125,29 @@ function Upgrade() {
  {!access.data?.plan&&<div className="mt-8 grid gap-4 md:grid-cols-2">
    {!review&&<article className="flex min-w-0 flex-col rounded-3xl border border-primary/30 bg-white p-6 shadow-sm sm:p-8">
      <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-       {["Semanal","Mensual"].map((label,i)=><button key={label} type="button" aria-pressed={monthly===!!i} onClick={()=>{setMonthly(!!i);setAccepted("")}} disabled={busy}
+       {["7 días","Mensual"].map((label,i)=><button key={label} type="button" aria-pressed={monthly===!!i} onClick={()=>{setMonthly(!!i);setAccepted("")}} disabled={busy}
          className={"rounded-lg py-3 text-sm font-medium "+(monthly===!!i?"bg-white text-primary shadow-sm":"text-muted-foreground")}>{label}</button>)}
      </div>
      <div className="flex items-center justify-between gap-2">
-       <h2 className="text-lg font-semibold">{monthly?"100 envíos por mes":"25 envíos por semana"}</h2>
+       <h2 className="text-lg font-semibold">{monthly?"100 envíos por mes":"25 envíos en 7 días"}</h2>
        {discount&&<span className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">{Math.round(100*(1-amount/regular))}% menos</span>}
      </div>
      <div className="mt-5 flex flex-wrap items-baseline gap-x-3">
        <strong className="text-3xl tracking-tight">{ars(amount)}</strong>
        {discount&&<s className="text-sm text-muted-foreground">{ars(regular)}</s>}
      </div>
-     <p className="mt-1 text-sm text-muted-foreground">{discount?"Primer período":"Por "+period} · Renovación automática</p>
+     <p className="mt-1 text-sm text-muted-foreground">{monthly?(discount?"Primer mes":"Por "+period)+" · Renovación automática":"Pago único · Sin renovación"}</p>
      {discount&&<div className="mt-5 rounded-xl bg-primary/5 p-4 text-sm text-primary">
        <p className="font-medium">Ahorrás {ars(regular-amount)} en tu primer período</p>
        <p className="mt-1 flex items-center gap-2"><Clock3 size={16}/> La oferta termina en <strong className="tabular-nums">{clock}</strong></p>
      </div>}
      <div className="my-6 space-y-3 text-sm">
-       {["Cancelá desde tu cuenta cuando quieras","Un CV adaptado a cada vacante","Seguimiento de cada postulación"].map(t=><p key={t} className="flex items-center gap-2"><Check className="size-4 text-primary"/>{t}</p>)}
+       {[monthly?"Cancelá desde tu cuenta cuando quieras":"Acceso durante 7 días","Un CV adaptado a cada vacante","Seguimiento de cada postulación"].map(t=><p key={t} className="flex items-center gap-2"><Check className="size-4 text-primary"/>{t}</p>)}
      </div>
      {ready&&<label className="mb-4 flex items-start gap-3 text-sm leading-5"><input className="mt-1 size-4 shrink-0 accent-primary" type="checkbox" checked={accepted===consentKey} onChange={e=>setAccepted(e.target.checked?consentKey:"")}/>
-       <span>Acepto pagar {ars(amount)} ahora y {ars(regular)} cada {monthly?"mes":"7 días"} hasta que cancele.</span></label>}
+       <span>Acepto pagar {ars(amount)} {monthly?"ahora y "+ars(regular)+" cada mes hasta que cancele.":"una sola vez por 7 días."}</span></label>}
      <Button className="mt-auto min-h-12 w-full" disabled={busy||!ready||!access.data||review||accepted!==consentKey} onClick={pay}>
-       {review?"Pago en revisión":busy?"Conectando…":checkout.isFetching&&!ready?"Verificando cobros…":ready?"Pagar con Mercado Pago":"Cobros en pausa"}
+       {review?"Pago en revisión":busy?"Conectando…":checkout.isFetching&&!ready?"Verificando cobros…":ready?"Pagar con Rebill":"Cobros en pausa"}
      </Button>
      <p className="mt-3 text-center text-xs text-muted-foreground">{ready?"El período empieza con el pago aprobado.":"Podés activar el plan por invitaciones sin tarjeta."}</p>
    </article>}
@@ -168,7 +168,7 @@ function Upgrade() {
    </article>
  </div>}
  {access.data?.plan&&<section className="mx-auto mt-7 max-w-xl rounded-2xl border bg-white p-6">
-   <h2 className="text-xl font-semibold">{access.data.plan==="invited"?"Plan por invitaciones":access.data.plan==="monthly_ar"?"Plan mensual":access.data.plan==="weekly_ar"?"Plan semanal":"Pase de 7 días"}</h2>
+   <h2 className="text-xl font-semibold">{access.data.plan==="invited"?"Plan por invitaciones":access.data.plan==="monthly_ar"?"Plan mensual":access.data.plan==="weekly_ar"?"Pase de 7 días":"Pase de 7 días"}</h2>
    {overview.data?.available!=null&&<p className="mt-3">{overview.data.available} de {overview.data.weeklyLimit} envíos disponibles · {overview.data.reserved} reservados</p>}
    {overview.data?.expires&&<p className="mt-2 text-sm text-muted-foreground">Período pagado hasta el {new Date(overview.data.expires).toLocaleString("es-AR")}</p>}
    <p className="mt-4 text-sm text-muted-foreground">Los envíos pendientes reservan lugar. El crédito se descuenta cuando se confirma la recepción.</p>
