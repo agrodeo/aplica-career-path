@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 type Job={verifiedAt?:string;title:string;company:string;location:string;description:string;applicationUrl:string};
 const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function verified(j:Job){return !!j.verifiedAt && Date.now()-Date.parse(j.verifiedAt)<48*3600000}
+export function verified(j:Job){return !!j.verifiedAt && Date.now()-Date.parse(j.verifiedAt)<48*3600000}
 function safeJob(j:Job){
  try {
   const u=new URL(j.applicationUrl);
@@ -37,14 +37,15 @@ export function useBoard(){
  return()=>{live=false}},[]);
  return board
 }
-export function Board(){
- const board=useBoard(),[query,setQuery]=useState(""),[limit,setLimit]=useState(6);
- const [onlyChecked,filterChecked]=useState(false);
- const jobs=board?.jobs.filter(j=>(!onlyChecked||verified(j))&&normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
+export function Board({board,company=""}:{board:ReturnType<typeof useBoard>;company?:string}){
+ const [query,setQuery]=useState(company),[limit,setLimit]=useState(6);
+ const [onlyChecked,filterChecked]=useState(!!company);
+ const jobs=board?.jobs.filter(j=>(!company||query!==company||normalize(j.company)===normalize(company))&&(!onlyChecked||verified(j))&&normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
  return <section id="vacantes" className="mx-auto max-w-5xl px-5 pb-24">
  <p className="text-sm text-primary">Búsqueda laboral · LATAM</p>
  <h2 className="my-3 text-3xl font-medium tracking-tight">Explorá las vacantes</h2>
  <p className="mb-5 text-sm text-muted-foreground">{!board?"Buscando vacantes…":board.asOf?board.jobs.length+" avisos consultados el "+new Date(board.asOf).toLocaleString("es-AR")+". Verificá el estado en el aviso original.":"Sin actualización disponible."} Los enlaces abren el formulario oficial. El envío automático requiere acceso y un formulario compatible.</p>
+ {(query||onlyChecked)&&<button className="mb-3 text-sm font-medium text-primary" onClick={()=>{setQuery("");filterChecked(false);setLimit(6)}}>Limpiar filtros</button>}
  <input aria-label="Filtrar puestos" className="w-full rounded-xl border bg-white p-4 text-base focus:outline-primary" placeholder="Puesto, empresa o ubicación" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}}/>
  <div className="mt-4 flex flex-wrap items-center gap-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={onlyChecked} onChange={e=>{filterChecked(e.target.checked);setLimit(6)}}/>Solo formularios verificados</label><span aria-live="polite">{jobs.length} resultados</span></div>
  {onlyChecked&&<p className="mt-2 text-sm text-muted-foreground">Aplica revisó el formulario en las últimas 48 horas. Puede pedirte respuestas adicionales.</p>}

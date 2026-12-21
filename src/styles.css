@@ -594,7 +594,7 @@ label:has(>input[type=search]:focus){border-color:var(--primary)}
 .front-nav,.front-grid,.steps-band,.plan-band{width:min(1176px,92%);margin-inline:auto}
 .front-nav{display:flex;justify-content:space-between;align-items:center;padding:26px 0}
 .front-nav>a:first-child{letter-spacing:-.06em}
-.front-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,75px) 0 84px}
+.front-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,75px) 0 36px}
 .front-copy h1{font-size:clamp(46px,5.15vw,71px);font-weight:620;letter-spacing:-.064em;line-height:1.035}
 .front-copy h1 span,.steps-band strong,.plan-band a{color:var(--primary)}
 .front-copy>p{margin-top:24px;max-width:455px;color:#545064;font-size:18px;line-height:1.55}
@@ -650,4 +650,27 @@ label:has(>input[type=search]:focus){border-color:var(--primary)}
  .segment button b{font-size:20px;background:transparent;padding:0}
  .account-form{margin-top:2vh}
  input:not([type=checkbox]),select,textarea{font-size:16px}
+}
+
+.company-strip{width:min(1176px,92%);margin:0 auto 48px;text-align:center}
+.strip-title{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500;color:var(--muted-foreground)}
+.strip-title button{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--border);border-radius:50%;cursor:pointer}
+.brand-window{overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.brand-belt,.brand-set,.brand-set a{display:flex;align-items:center}
+.brand-belt{width:max-content;margin:auto}
+.brand-set a{gap:9px;justify-content:center;min-width:200px;height:86px;font-size:22px;letter-spacing:-.055em;font-weight:650;white-space:nowrap;color:#282632;outline-offset:-5px}
+.brand-set a:hover{color:var(--primary)}
+.brand-belt.moving{animation:brand-scroll 36s linear infinite}
+@keyframes brand-scroll{to{transform:translateX(-50%)}}
+.brand-belt:is(.paused,:hover,:focus-within){animation-play-state:paused}
+@media(max-width:690px){
+ .company-strip{margin-bottom:22px}
+ .strip-title{font-size:13px}
+ .brand-set a{min-width:162px;font-size:19px;height:74px}
+ .brand-set svg{width:26px;height:26px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brand-belt.moving{animation:none}
+ .brand-set[aria-hidden=true],.strip-title button{display:none}
+ .brand-window{overflow-x:auto;mask-image:none}
 }

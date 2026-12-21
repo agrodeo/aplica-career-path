@@ -5,6 +5,7 @@ try {
  const fallback=await browser.newPage();
  await fallback.route("**/bolsa.json",r=>r.fulfill({status:200,contentType:"text/html",body:"<html></html>"}));
  await fallback.goto("https://agrodeo.github.io/aplica-career-path/?fallback="+Date.now());
+ await fallback.getByRole("link",{name:"Ver vacantes",exact:true}).click();
  await fallback.locator("#vacantes article").first().waitFor({timeout:20000});
  console.log("Verified live inventory fallback");
  await fallback.close();
@@ -14,6 +15,16 @@ try {
   p.setDefaultTimeout(18000);
   await p.goto("https://agrodeo.github.io/aplica-career-path/?build="+Date.now());
   const board=p.locator("#vacantes");
+  assert.equal(await board.count(),0);
+  await p.getByRole('heading',{name:/Buscar trabajo no debería ser otro trabajo/}).waitFor();
+  const company=p.getByRole('link',{name:/Ver vacantes de /}).first();
+  await company.waitFor();
+  await p.getByRole('button',{name:'Pausar carrusel'}).click();
+  const companyName=(await company.getAttribute('aria-label')).replace('Ver vacantes de ','');
+  await company.click();
+  await board.locator("article").first().waitFor();
+  assert.equal(await board.getByLabel("Filtrar puestos").inputValue(),companyName);
+  await board.getByText("Limpiar filtros").click();
   await board.locator("article").first().waitFor();
   await board.getByLabel("Filtrar puestos").fill("Argentina");
   const filter=board.getByLabel("Solo formularios verificados");

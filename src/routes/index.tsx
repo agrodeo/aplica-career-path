@@ -1,17 +1,32 @@
 import {createFileRoute,Link} from "@tanstack/react-router";
 import {useEffect,useState} from "react";
 import {ArrowRight,ArrowDown} from "lucide-react";
-import {Board,usePaused,PauseNotice} from "@/components/jobs-preview";
+import {CompanyStrip} from "@/components/company-strip";
+import {Board,useBoard,verified,usePaused,PauseNotice} from "@/components/jobs-preview";
 import {Wordmark} from "@/components/aplica";
 import {ProductDemo} from "@/components/product-demo";
 import {supabase} from "@/integrations/supabase/client";
 
 export const Route=createFileRoute("/")({
- head:()=>({meta:[{title:"Aplica · Tu CV para cada vacante"},{name:"description",content:"Buscá vacantes en LATAM, adaptá tu CV y seguí cada postulación desde un solo lugar."}]}),
+ head:()=>({meta:[{title:"Aplica · Buscar trabajo no debería ser otro trabajo"},{name:"description",content:"Buscá vacantes en LATAM, adaptá tu CV y seguí cada postulación desde un solo lugar."}]}),
  component:Index
 });
 function Index(){
  const paused=usePaused();
+ const board=useBoard();
+ const [showBoard,setShowBoard]=useState(false);
+ const [company,setCompany]=useState("");
+ const companies=new Set(board?.jobs.filter(verified).map(j=>j.company.toLowerCase()));
+ useEffect(()=>{
+  const sync=()=>setShowBoard(location.hash==="#vacantes");
+  sync();
+  window.addEventListener("hashchange",sync);
+  return ()=>window.removeEventListener("hashchange",sync);
+ },[]);
+ useEffect(()=>{
+  if(showBoard)document.getElementById("vacantes")?.scrollIntoView();
+ },[showBoard,company]);
+ const openBoard=(name:string)=>{setCompany(name);setShowBoard(true)};
  const [signedIn,setSignedIn]=useState(false);
  useEffect(()=>{
   const ref=new URLSearchParams(location.search).get("ref");
@@ -23,16 +38,16 @@ function Index(){
   {paused&&<PauseNotice/>}
   <header className="front-nav"><Wordmark/><nav className="flex items-center gap-4 text-sm sm:gap-7">
     <a className="hidden sm:inline" href="#como-funciona">Cómo funciona</a>
-    <a href="#vacantes">Vacantes</a>
+    <a href="#vacantes" onClick={()=>openBoard("")}>Vacantes</a>
     <Link className="rounded-lg border bg-white px-4 py-2 font-medium" to={signedIn?"/applications":"/login"}>{signedIn?"Mi panel":"Ingresar"}</Link>
   </nav></header>
   <main><div className="front-grid">
    <div className="front-copy">
-    <h1>Un CV para<br/>cada vacante.<br/><span>Todo en un lugar.</span></h1>
-    <p>Aplica busca puestos que encajan con vos y adapta tu CV a cada aviso. Elegí dónde postularte o activá el envío automático.</p>
+    <h1>Buscar trabajo<br/>no debería ser<br/><span>otro trabajo.</span></h1>
+    <p>Subí tu CV una vez. Aplica encuentra vacantes para vos, adapta tu CV a cada puesto y, si lo autorizás, se postula por vos.</p>
     <div className="mt-7 flex flex-wrap items-center gap-5">
      <Link className="home-primary inline-flex items-center gap-4 rounded-xl px-6 py-4 font-semibold" to={signedIn?"/jobs":"/onboarding"}>{signedIn?"Ver mis vacantes":"Probar con mi CV"}<ArrowRight size={19}/></Link>
-     <a className="inline-flex items-center gap-1 text-sm font-medium" href="#vacantes">Ver vacantes <ArrowDown size={16}/></a>
+     <a className="inline-flex items-center gap-1 text-sm font-medium" href="#vacantes" onClick={()=>openBoard("")}>Ver vacantes <ArrowDown size={16}/></a>
     </div>
     <small className="mt-4 block text-sm text-muted-foreground">Vista previa gratis. Para enviar necesitás un plan.</small>
    </div>
@@ -43,12 +58,13 @@ function Index(){
     </div>
    </section>
   </div>
+  <CompanyStrip companies={companies} select={openBoard}/>
+  {showBoard&&<Board key={company} board={board} company={company}/>}
   <section className="steps-band" id="como-funciona" aria-label="Cómo funciona">
    <div><strong>01</strong><h2>Definí tu búsqueda</h2><p>Elegí el puesto, la ubicación y la modalidad. Subí tu CV o completá el perfil a mano.</p></div>
    <div><strong>02</strong><h2>Revisá tu CV</h2><p>Destacamos la experiencia y las habilidades que pide cada aviso. Vos confirmás los datos que falten.</p></div>
    <div><strong>03</strong><h2>Seguí cada envío</h2><p>Consultá el estado, abrí el CV utilizado y revisá qué empresa confirmó la recepción.</p></div>
   </section>
-  <Board/>
   <section className="plan-band"><h2>Dos formas de enviar tu CV</h2>
    <p>Pase de 7 días por ARS 14.900 con hasta 25 envíos, sujeto a disponibilidad de cobro. O 5 envíos por semana cuando 5 personas se registren con tu enlace y confirmen su correo.</p>
    <Link to={signedIn?"/upgrade":"/onboarding"}>{signedIn?"Ver mi plan":"Empezar gratis"} →</Link>
