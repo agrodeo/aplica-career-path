@@ -12,22 +12,34 @@ test('pilot blocks mismatched or unverified scope',()=>{
  assert.equal(score(job,{...prefs,...change},[]),0);
 });
 
-test('scheduled scan skips incomplete forms, past attempts and excluded jobs before queueing without a browser',async t=>{
+test('unattended scan through a verified receipt, with a final pause check',async t=>{
   Object.assign(process.env,{SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-only-local-testing',DRY_RUN:'false',RUN_TARGET:'applications'});
   const queued=[],checked=[],writes=[];
+  const destination='https://job-boards.greenhouse.io/fixture/jobs/12345';
+  const item={id:'queue',attempt_id:'attempt',job_id:'ready',user_id:'fixture',batch_id:null};
+  const completed=[],posts=[],snapshots=[];
+  let guards=0,pause=false;
   t.mock.method(globalThis,'fetch',async(input,init)=>{
     const url=new URL(input.toString());
     assert.equal(url.host,'fixture.invalid');
     const table=url.pathname.split('/').pop();
     let result=[];
+    if(url.pathname.startsWith('/storage/'))return Response.json({Key:'fixture'});
+    if(table==='claim_application')result=queued.map(()=>item);
+    if(table==='aplica_dispatch_mode')result=(++guards===3 && pause)?'paused':'auto';
+    if(table==='resume_variants'&&init.method==='POST')result=[{id:'resume'}];
+    if(table==='application_snapshots')snapshots.push(JSON.parse(init.body));
+    if(table==='application_queue')result=[{attempt_id:item.attempt_id}];
+    if(table==='complete_application'){completed.push(JSON.parse(init.body));result='verified';}
     if(table==='aplica_autopilot'){
       if(init.method==='PATCH') writes.push(JSON.parse(init.body));
       else result=[{user_id:'fixture',token:'session',daily_limit:1,prefs}];
     }
-    if(table==='jobs')result=['old','blocked','ready','other'].map(id=>({...job,id,application_url:job.application_url+id,application_schema_id:id,title:id==='other'?'Director':job.title}));
+    if(table==='jobs')result=['old','blocked','ready','other'].map(id=>({...job,id,is_active:true,auto_apply_eligible:true,application_url:id==='ready'?destination:job.application_url+id,ats_type:id==='ready'?'greenhouse':'ashby',application_schema_id:id,title:id==='other'?'Director':job.title}));
+    if(table==='jobs'&&url.searchParams.has('id'))result=result.filter(j=>j.id==='ready');
     if(table==='profiles')result=[{first_name:'Test',last_name:'Candidate',email:'test@example.invalid'}];
-    if(table==='experiences')result=[{title:'Data Analyst'}];
-    if(table==='application_attempts')result=[{job_id:'old'}];
+    if(table==='experiences')result=[{title:'Data Analyst',id:'1',company:'Fixture',start_date:'2024-01-01',is_current:true,description:'Prepared reports.'}];
+    if(table==='application_attempts'&&!url.searchParams.has('status'))result=[{job_id:'old'}];
     if(table==='application_schemas'){
       const id=url.searchParams.get('id').slice(3);
       checked.push(id);
@@ -40,6 +52,48 @@ test('scheduled scan skips incomplete forms, past attempts and excluded jobs bef
   });
   await import('../scripts/autopilot.mjs');
   assert.deepEqual(checked,['blocked','ready']);
-  assert.deepEqual(queued,[{p_job:'ready',p_schema:'ready',p_token:'session',p_url:job.application_url+'ready',p_user:'fixture'}]);
+  assert.deepEqual(queued,[{p_job:'ready',p_schema:'ready',p_token:'session',p_url:destination,p_user:'fixture'}]);
   assert.equal(writes[0].last_result,'1 en cola.');
+  const {getBrowser,closeBrowser}=await import('../dist/browser/browser.js');
+  const {processApplication}=await import('../dist/queue/processor.js');
+  const {claimApplications}=await import('../dist/queue/claim.js');
+  const browser=await getBrowser();
+  t.after(closeBrowser);
+  const contextFactory=browser.newContext.bind(browser);
+  // Intercept every Chromium request, including all unknown routes. No external traffic.
+  t.mock.method(browser,'newContext',async options=>{
+    const ctx=await contextFactory({...options,serviceWorkers:'block'});
+    await ctx.route('**/*',async route=>{
+      const request=route.request();
+      if(request.url()===destination && request.method()==='GET')return route.fulfill({contentType:'text/html',body:`
+        <form id="application-form" method="post" action="/receipt" enctype="multipart/form-data">
+        <label for="first_name">First Name</label><input required id="first_name" name="first_name">
+        <label for="last_name">Last Name</label><input required id="last_name" name="last_name">
+        <label for="email">Email</label><input required type="email" id="email" name="email">
+        <label for="resume">Resume/CV</label><input required id="resume" name="resume" type="file" accept=".pdf">
+        <button type="submit" id="submit_app">Submit application</button></form>`});
+      if(request.url()===new URL('/receipt',destination).href && request.method()==='POST'){
+        posts.push(request.postDataBuffer());
+        return route.fulfill({contentType:'text/html',body:'Thank you for applying. Application ID: 123456789'});
+      }
+      return route.abort();
+    });
+    return ctx;
+  });
+  const [claimed]=await claimApplications();
+  assert.deepEqual(claimed,item);
+  pause=true;
+  await processApplication(claimed);
+  assert.equal(guards,3);
+  assert.equal(posts.length,0);
+  assert.equal(completed.length,0);
+  pause=false; guards=0;
+  await processApplication({...claimed,id:'queue2',attempt_id:'attempt2'});
+  assert.equal(guards,3);
+  assert.equal(posts.length,1);
+  assert.ok(posts[0].includes('%PDF-'));
+  assert.ok(posts[0].includes('test@example.invalid'));
+  assert.equal(snapshots.length,1);
+  assert.equal(completed.length,1);
+  assert.match(completed[0]._submission_reference,/123456789/);
 });
