@@ -1,3 +1,4 @@
+import { Activity } from "@/components/activity";
 import { AutoPilot } from "@/components/auto-pilot";
 import { ReusableAnswers } from "@/components/reusable-answers";
 import { cloudDraft, suggest, type Context } from "@/lib/auto-apply/drafts";
@@ -77,7 +78,8 @@ function JobsPage() {
   const jobs = useMemo(() => jobsQuery.data?.jobs ?? [], [jobsQuery.data]);
   const subscribed = overviewQuery.data?.subscriptionStatus === "active";
   const [query, setQuery] = useState("");
-  const [min, setMin] = useState(70);
+  const [min, setMin] = useState(0);
+  const [scope,setScope]=useState("all");
   const [sortMode, setSortMode] = useState<"match" | "recent">("match");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [partial,setPartial]=useState<{id:string;queued:number;skipped:number}|null>(null);
@@ -102,7 +104,7 @@ function JobsPage() {
       jobs
         .filter(
           (job) =>
-            (job.matchScore ?? 0) >= min &&
+            (scope==="all" || (scope==="ready"?job.readyForUser:job.needsUserAnswers)) && (job.matchScore ?? 0) >= min &&
             `${job.title} ${job.company} ${job.location ?? ""}`
               .toLowerCase()
               .includes(query.toLowerCase()),
@@ -114,7 +116,7 @@ function JobsPage() {
           const scoreDiff = (b.matchScore ?? 0) - (a.matchScore ?? 0);
           return scoreDiff || freshnessTimestamp(b) - freshnessTimestamp(a);
         }),
-    [jobs, query, min, sortMode],
+    [jobs, query, min, sortMode,scope],
   );
 
   const selectedIds = filtered
@@ -200,7 +202,7 @@ function JobsPage() {
   const serverMinimum = jobsQuery.data?.minimumMatchScore ?? 70;
   const matchedCount = jobsQuery.data?.matchedCount ?? 0;
   const readyCount = jobsQuery.data?.readyCount ?? 0;
-  const manualApplyCount = jobsQuery.data?.manualApplyCount ?? 0;
+
   const needsAnswersCount = jobsQuery.data?.needsAnswersCount ?? 0;
   const inventoryUpdatedAt = jobsQuery.data?.inventoryUpdatedAt ?? null;
 
@@ -208,48 +210,29 @@ function JobsPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <PageShell className="pb-32">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div className="grid items-center gap-5 lg:grid-cols-[1fr_420px]">
           <div>
-            <p className="text-sm font-medium text-primary">
-              Selección calculada con tu perfil real
-            </p>
-            <h1 className="mt-2 text-3xl font-medium tracking-normal md:text-[40px]">
-              {loading
-                ? "Buscando trabajos…"
-                : `${matchedCount} trabajos que encajan con tu perfil`}
-            </h1>
-            <p className="mt-3 text-sm text-muted-foreground">
-              {readyCount} con Auto Apply · {manualApplyCount} para aplicar en
-              el sitio de la empresa.
-              {needsAnswersCount > 0
-                ? ` ${needsAnswersCount} necesitan una respuesta tuya antes de poder enviarse.`
-                : ""}{" "}
-              Mostramos sólo matches ≥ {serverMinimum}%. El porcentaje compara
-              perfil y vacante; no estima tus chances de contratación.
-            </p>
-            {inventoryUpdatedAt && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                Inventario sincronizado{" "}
-                {new Date(inventoryUpdatedAt).toLocaleString("es-AR", {
-                  day: "2-digit",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-                .
-              </p>
-            )}
+            <p className="mb-3 text-sm font-medium text-primary">Mi búsqueda</p>
+            <h1 className="page-head">{loading?"Buscando trabajos…":matchedCount===0?"0 trabajos que encajan con tu perfil":"Vacantes para vos"}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span>Afinidad desde {serverMinimum}%</span><MatchInfo />
+              {inventoryUpdatedAt&&<span>Actualizado el {new Date(inventoryUpdatedAt).toLocaleDateString("es-AR")}</span>}
+            </div>
           </div>
-          <MatchInfo />
+          <Activity userId={user.id}/>
         </div>
-
         <AutoPilot userId={user.id} authorized={overviewQuery.data?.consentGranted===true}/>
         <ReusableAnswers userId={user.id} refresh={()=>jobsQuery.refetch()}/>
-        <div className="mt-9 flex flex-col gap-3 border-y border-border py-4 sm:flex-row">
-          <div className="relative flex-1">
+        <div className="segment mt-7" role="group" aria-label="Filtrar vacantes">
+          {([["all","Todas",matchedCount],["ready","Listas para enviar",readyCount],["ask","Faltan respuestas",needsAnswersCount]] as const).map(([id,label,count])=>
+            <button key={id} aria-pressed={scope===id} onClick={()=>setScope(id)}>{label} <b>{loading?"…":count}</b></button>)}
+        </div>
+        <div className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]">
+
+          <div className="relative col-span-2 sm:col-span-1">
             <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
             <Input
-              className="pl-10"
+              aria-label="Buscar vacantes" className="pl-10"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Puesto, empresa o ubicación"
@@ -257,10 +240,10 @@ function JobsPage() {
           </div>
           <Button
             variant="outline"
-            onClick={() => setMin(min === 70 ? 80 : 70)}
+            aria-pressed={min>0} onClick={() => setMin(min ? 0 : Math.max(serverMinimum,90))}
           >
             <SlidersHorizontal />
-            Match mínimo: {min}%
+            {min?"Quitar filtro":"Afinidad ≥ "+Math.max(serverMinimum,90)+"%"}
           </Button>
           <Button
             variant="outline"
@@ -271,12 +254,12 @@ function JobsPage() {
             }
           >
             <ArrowUpDown />
-            {sortMode === "match" ? "Mejor match" : "Más recientes"}
+            {sortMode === "match" ? "Mayor afinidad" : "Más recientes"}
           </Button>
         </div>
 
-        {subscribed && jobs.length > 0 && (
-          <div className="mt-7 flex items-center justify-between gap-4 rounded-lg bg-surface p-4">
+        {subscribed && filtered.some(job=>job.readyForUser) && (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-4">
             <div>
               <p className="text-sm font-medium">Elegí dónde querés aplicar</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -285,7 +268,7 @@ function JobsPage() {
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={selectVisible}>
-              Seleccionar las visibles
+              Seleccionar listas
             </Button>
           </div>
         )}
@@ -328,30 +311,27 @@ function JobsPage() {
             <div className="py-24 text-center">
               <BriefcaseBusiness className="mx-auto h-8 w-8 text-muted-foreground" />
               <h2 className="mt-5 text-xl font-medium">
-                Todavía no hay suficientes trabajos que encajen con tus
-                criterios.
+                {matchedCount?"No hay vacantes con estos filtros":"Todavía no encontramos coincidencias"}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
-                Puede ser porque todavía no sincronizamos suficientes fuentes
-                compatibles o porque tus filtros son estrictos. Nunca inventamos
-                un número de oportunidades.
+                {matchedCount?"Probá otro puesto o quitá los filtros.":"Revisá los puestos y ubicaciones que elegiste en tu perfil."}
               </p>
               <Button
                 className="mt-6"
                 variant="outline"
                 onClick={() => {
-                  setMin(70);
+                  setMin(0);setScope("all");if(!matchedCount)void navigate({to:"/profile"});
                   setQuery("");
                 }}
               >
-                Mostrar todos los matches disponibles
+                {matchedCount?"Quitar filtros":"Revisar perfil"}
               </Button>
             </div>
           )}
         </div>
       </PageShell>
 
-      {readyCount > 0 && (
+      {filtered.some(job=>job.readyForUser) && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 py-3 md:px-8">
           <div>
@@ -567,7 +547,7 @@ function RealJobRow({
           <div className="text-right">
             <div className="text-xl font-semibold text-primary">
               {Math.round(job.matchScore ?? 0)}%{" "}
-              <span className="text-sm font-medium">match</span>
+              <span className="text-sm font-medium">afinidad</span>
             </div>
             <div className="mt-0.5 text-xs text-muted-foreground">
               perfil ↔ vacante

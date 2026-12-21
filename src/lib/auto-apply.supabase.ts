@@ -267,7 +267,7 @@ export async function listAutoApplyJobs() {
   const userId = await currentUserId();
   const [{ data: preferences }, { data: verifiedAttempts }, { data: queuedApplications }] = await Promise.all([
     supabase.from("job_preferences").select("minimum_match_score").eq("user_id", userId).maybeSingle(),
-    supabase.from("application_attempts").select("job_id").eq("user_id", userId).eq("status", "verified"),
+    supabase.from("application_attempts").select("job_id").eq("user_id", userId).in("status", ["verified","submitted_unverified"]),
     supabase.from("application_queue").select("job_id").eq("user_id", userId),
   ]);
   const minimum = Number(preferences?.minimum_match_score ?? 70);
@@ -415,7 +415,11 @@ export async function listMyApplications() {
     .select("id,job_id,status,queued_at,submitted_at,verified_at,error_code,error_message,resume_variant_id,adapter,submission_reference,jobs(title,location,application_url,companies(name))")
     .eq("user_id", userId).order("queued_at", { ascending: false }).limit(200);
   if (error) throw new Error(error.message);
+  const ids=(data??[]).map(row=>row.id);
+  const origins=ids.length ? await supabase.from("aplica_auto_dispatch" as never).select("attempt_id").in("attempt_id",ids) : {data:[],error:null};
+  const autoIds=new Set((origins.data as {attempt_id:string}[]|null)?.map(row=>row.attempt_id));
   return (data ?? []).map((a) => ({
+    automatic:origins.error?null:autoIds.has(a.id), location:a.jobs?.location??null,
     id: a.id, jobId: a.job_id, status: a.status, title: a.jobs?.title ?? "Vacante no disponible",
     company: a.jobs?.companies?.name ?? "", adapter: a.adapter, queuedAt: a.queued_at,
     submittedAt: a.submitted_at, verifiedAt: a.verified_at, reference: a.submission_reference,

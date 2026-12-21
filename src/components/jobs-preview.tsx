@@ -43,11 +43,11 @@ export function Board(){
  const jobs=board?.jobs.filter(j=>(!onlyChecked||verified(j))&&normalize(j.title+" "+j.company+" "+j.location).includes(normalize(query.trim())))??[];
  return <section id="vacantes" className="mx-auto max-w-5xl px-5 pb-24">
  <p className="text-sm text-primary">Búsqueda laboral · LATAM</p>
- <h2 className="my-3 text-3xl font-medium tracking-tight">Vacantes publicadas por empresas</h2>
+ <h2 className="my-3 text-3xl font-medium tracking-tight">Explorá las vacantes</h2>
  <p className="mb-5 text-sm text-muted-foreground">{!board?"Buscando vacantes…":board.asOf?board.jobs.length+" avisos consultados el "+new Date(board.asOf).toLocaleString("es-AR")+". Verificá el estado en el aviso original.":"Sin actualización disponible."} Los enlaces abren el formulario oficial. El envío automático requiere acceso y un formulario compatible.</p>
- <input aria-label="Filtrar puestos" className="w-full rounded-xl border bg-white p-4 text-base" placeholder="Puesto, empresa o ubicación" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}}/>
+ <input aria-label="Filtrar puestos" className="w-full rounded-xl border bg-white p-4 text-base focus:outline-primary" placeholder="Puesto, empresa o ubicación" value={query} onChange={e=>{setQuery(e.target.value);setLimit(6)}}/>
  <div className="mt-4 flex flex-wrap items-center gap-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={onlyChecked} onChange={e=>{filterChecked(e.target.checked);setLimit(6)}}/>Solo formularios verificados</label><span aria-live="polite">{jobs.length} resultados</span></div>
- {onlyChecked&&<p className="mt-2 text-sm text-muted-foreground">Aplica revisó el formulario en las últimas 48 horas. Puede pedirte respuestas adicionales. Siempre elegís si querés enviarlo.</p>}
+ {onlyChecked&&<p className="mt-2 text-sm text-muted-foreground">Aplica revisó el formulario en las últimas 48 horas. Puede pedirte respuestas adicionales.</p>}
  {jobs.slice(0,limit).map(j=><article key={j.applicationUrl} className="flex flex-wrap items-center justify-between gap-4 border-b py-5">
  <div className="min-w-0 flex-1 basis-64"><b className="capitalize text-primary">{j.company}</b><h3 className="my-1 text-lg font-medium">{j.title}</h3><span className="text-sm text-muted-foreground">{j.location}</span>{verified(j)&&<span className="block text-xs font-medium text-emerald-800">Formulario verificado · {new Date(j.verifiedAt!).toLocaleDateString("es-AR")}</span>}</div>
  <a className="text-sm underline" href={j.applicationUrl} target="_blank" rel="noopener noreferrer">Ver aviso ↗</a>

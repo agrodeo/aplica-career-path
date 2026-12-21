@@ -42,7 +42,7 @@ export function AutoPilot({userId,authorized}:{userId:string;authorized:boolean}
   const blocked=!authorized||!p?.target_roles?.length||!p.target_locations?.length||!modes.length||
     Number(p.minimum_salary)>0||!!p.excluded_industries?.length;
   const changed=active&&(!authorized||!p||JSON.stringify(a.prefs,Object.keys(a.prefs).sort())!==JSON.stringify(p,Object.keys(p).sort()));
-  return <section className="my-5 rounded-2xl border border-primary/20 bg-primary/[.035] p-5 text-sm">
+  return <section className="my-6 rounded-2xl border border-primary/20 bg-primary/[.035] p-5 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <h2 className="text-base font-semibold">Postulación automática{active?(changed?" · En pausa":" · Activa"):""}</h2>
@@ -56,7 +56,7 @@ export function AutoPilot({userId,authorized}:{userId:string;authorized:boolean}
         <Button variant="outline" aria-expanded={open} onClick={()=>{setConsent(false);setOpen(!open)}}>{open?"Cerrar":"Configurar envíos"}</Button>}
     </div>
     {active&&<div className="mt-3 text-xs leading-relaxed">
-      {a.last_scan?"Última revisión · "+when(a.last_scan)+" · "+a.last_result:"Primera revisión pendiente."}{" "}
+      {a.last_scan?"Última revisión · "+when(a.last_scan)+" · "+a.last_result:"Primera revisión pendiente. Podés cerrar la página."}{" "}
       <Link to="/applications" className="underline">Ver postulaciones</Link>
     </div>}
     {(open||active)&&p&&<div className="mt-4 break-words border-t pt-4 leading-relaxed">
@@ -66,7 +66,7 @@ export function AutoPilot({userId,authorized}:{userId:string;authorized:boolean}
     </div>}
     {open&&!active&&(blocked?<p className="mt-3">Revisá los puestos, ubicaciones, modalidades y el permiso de envío en <Link to="/profile" className="underline">tu perfil</Link>. Por ahora, el envío automático no admite filtros de sueldo mínimo ni industrias excluidas.</p>:
       <div className="mt-4 space-y-4 leading-relaxed">
-        <p>Revisamos Greenhouse y Ashby cada 20 minutos. El título debe incluir uno de tus puestos. Si falta una respuesta obligatoria, salteamos el aviso.</p>
+        <p>Buscamos en Greenhouse y Ashby con la página cerrada. Las revisiones se programan cada 20 minutos y pueden demorarse. El título debe incluir uno de tus puestos. Si falta una respuesta obligatoria, salteamos el aviso.</p>
         <label className="flex flex-wrap items-center gap-3">Intentos por cada 24 horas
           <select className="rounded-lg border bg-background px-4 py-2" value={limit} onChange={e=>{setLimit(Number(e.target.value));setConsent(false)}}>
             {[1,2,3].map(n=><option key={n}>{n}</option>)}

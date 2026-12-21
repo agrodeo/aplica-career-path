@@ -56,6 +56,7 @@ export function OnboardingFlow() {
     [group]: current[group]?.includes(value) ? current[group].filter((item) => item !== value) : [...(current[group] ?? []), value],
   }));
   const next = () => {
+    if(step===1&&!searchPreferences.location.trim()){setError("Indicá una ciudad, un país o una región.");return}
     if(step===1&&!selected.mode?.length){setError("Elegí al menos una modalidad de trabajo.");return}
     if(step===1&&!searchPreferences.role.trim()){setError("Escribí un puesto o área para personalizar tu CV.");return}
     if(step===3){
@@ -164,13 +165,20 @@ export function OnboardingFlow() {
   return (
     <OnboardingShell flow className="onboarding-sheet-flow job-start">
         <div className="sheet-progress">
-          <span>Paso {step} de {TOTAL}</span>
+          <span>Paso {step} de {TOTAL} · {["Búsqueda","CV","Experiencia","Vista previa","Cuenta"][step-1]}</span>
           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => { saveDraft(); void navigate({ to: "/" }); }}>Guardar y salir</Button>
         </div>
         <div className="sheet-progress-track"><span style={{ width: `${(step / TOTAL) * 100}%` }} /></div>
 
         <div key={step} className="sheet-step">
           <h2>{step===5&&paused?"Postulate en la web de la empresa":titles[step - 1]}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{[
+            "Usamos estos datos para filtrar las vacantes. Escribí el puesto como aparece en los avisos.",
+            "Leemos tu experiencia y tus estudios. En el próximo paso podés corregir los datos.",
+            "Revisá las fechas y agregá logros concretos. Solo usaremos lo que confirmes.",
+            "Esta es una vista previa. Todavía no enviamos nada a ninguna empresa.",
+            "Usá el correo donde querés recibir respuestas de las empresas."
+          ][step-1]}</p>
           <div className="sheet-step-body">
             {step===1&&part(1)}
             {step===2&&<>{part(2)}<details><summary className="cursor-pointer text-sm font-medium text-primary">Pegar el texto de mi CV</summary>
@@ -181,7 +189,7 @@ export function OnboardingFlow() {
  }}>Leer texto</Button></details><p className="text-xs text-muted-foreground">La lectura se hace en tu dispositivo. Revisá los datos que se completan antes de guardar.</p></>}
             {step===3&&<>{part(4)}<SectionLabel>Habilidades</SectionLabel>{part(6)}<details><summary>Estudios e idioma</summary>{part(5)}{part(7)}</details><details><summary>Tipo de trabajo y nivel</summary>{part(9)}{part(12)}</details></>}
             {step===4&&<Preview place={searchPreferences.location} modes={selected.mode??[]} role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
-            {step===5&&paused&&<PauseNotice/>}{step===5&&!paused&&<>{part(3)}<p>Después de crear la cuenta podés elegir entre un pase de 7 días por ARS 14.900 y un plan gratis con 5 invitados que confirmen su email.</p>{part(14)}</>}
+            {step===5&&paused&&<PauseNotice/>}{step===5&&!paused&&<>{part(3)}<p>Para enviar necesitás un plan. Podés desbloquearlo con 5 invitados que confirmen su correo.</p>{part(14)}</>}
           </div>
         </div>
 
@@ -226,7 +234,7 @@ function renderStep(step: number, p: StepProps): ReactNode {
     case 11: return <><div className="sheet-field-grid sheet-field-grid-3"><Field label="Moneda"><SelectLike options={["USD", "ARS", "MXN", "BRL"]} /></Field><Field label="Mínimo esperado"><Input inputMode="numeric" defaultValue="3200" /></Field><Field label="Período"><SelectLike options={["Mensual", "Anual"]} /></Field></div><label className="mt-5 flex items-center gap-3 text-sm"><Checkbox /> No quiero filtrar por salario</label></>;
     case 12: return <>{chips("seniority", ["Entry level", "Junior", "Semi Senior", "Senior", "Lead", "Manager", "Director"])}<p className="sheet-help">Podés elegir niveles adyacentes.</p></>;
     case 13: return <p className="sheet-copy">La autorización laboral, las visas y otras preguntas específicas se responden al elegir las vacantes. Guardamos únicamente tus respuestas explícitas para cada formulario.</p>;
-    case 14: return <><p className="text-sm">Las preguntas de visa y autorización laboral se responden por vacante. Nunca las inferimos del CV.</p><div className="mt-5 space-y-3">{["La información que proporcioné es verdadera.", "Aplica puede reformular mi CV, pero nunca inventar experiencia, estudios o habilidades.", "Autorizo a Aplica a enviar postulaciones a las vacantes que yo seleccione. (Opcional)"].map((text, index) => <label key={text} className="sheet-consent"><Checkbox checked={p.consents[index] ?? false} onCheckedChange={() => { const next = [...p.consents]; next[index] = !next[index]; p.setConsents(next); }} /><span>{text}</span></label>)}</div></>;
+    case 14: return <><p className="text-sm">Las preguntas de visa y autorización laboral se responden por vacante. Nunca las inferimos del CV.</p><div className="mt-5 space-y-3">{["La información que proporcioné es verdadera.", "Aplica puede reformular mi CV, pero nunca inventar experiencia, estudios o habilidades.", "Permito enviar el CV a los puestos que seleccione. Para envíos automáticos voy a dar una autorización adicional en Vacantes. (Opcional)"].map((text, index) => <label key={text} className="sheet-consent"><Checkbox checked={p.consents[index] ?? false} onCheckedChange={() => { const next = [...p.consents]; next[index] = !next[index]; p.setConsents(next); }} /><span>{text}</span></label>)}</div></>;
     default: return null;
   }
 }

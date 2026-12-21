@@ -12,7 +12,8 @@ export function OnboardingShell({ children, trust = false, flow = false, classNa
         <Wordmark compact />
         <nav className="flex items-center gap-5 sm:gap-7" aria-label="Principal">
           {!flow && <a className="hidden text-sm text-foreground/75 transition-colors hover:text-foreground sm:block" href="#vacantes">Ver vacantes</a>}
-          <Link className="text-sm text-foreground/75 transition-colors hover:text-foreground" to="/login">Ingresar</Link>
+          {flow&&<Link className="text-sm text-muted-foreground" to="/applications">Mi panel</Link>}
+          {!flow&&<Link className="text-sm text-foreground/75 transition-colors hover:text-foreground" to="/login">Ingresar</Link>}
           {!flow && (
             <Button asChild variant="outline" size="sm" className="h-9 rounded-[10px] bg-background px-4 font-medium shadow-none">
               <Link to="/onboarding">Empezar <ArrowRight className="h-3.5 w-3.5" /></Link>

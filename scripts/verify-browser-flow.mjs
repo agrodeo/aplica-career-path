@@ -30,6 +30,12 @@ try {
  await page.evaluate(()=>{localStorage.setItem('aplica-user-draft-v1',JSON.stringify({onboardingStep:5,name:'Ana',searchPreferences:{role:'Nurse',location:'Argentina',mode:'Presencial'}}));localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com',company:'Fixture',role:'Nurse',start:'2020-01-01',end:'2021-01-01'},selected:{roles:['Nurse'],skills:['Nursing'],mode:['Presencial'],employment:['Full-time'],seniority:[],industry:[]},consents:[true,true,false]}));});
  await page.goto(origin+'/onboarding');await page.getByRole('button',{name:'Guardar y seguir'}).click();await page.getByRole('heading',{name:'0 trabajos que encajan con tu perfil'}).waitFor();assert.equal(onboarding.profile.firstName,'Ana');assert.equal(onboarding.autoApplyAuthorized,false);assert.deepEqual(onboarding.roles,['Nurse']);assert.equal(onboarding.profile.isCurrent,false);
  // Complete a controlled application flow without sending applicant data to an employer.
+ const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,await page.url());
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+'/');
+ await page.getByRole('button',{name:/Analista de datos/}).click();
+ await page.getByText(/destacando tus conocimientos/).waitFor();
+ await fits();
  const fixtureJob = { id:'00000000-0000-0000-0000-000000000021', title:'Nurse', description:'Nursing role.', location:'Argentina', country:'ar', remote_type:'onsite', employment_type:'full-time', seniority:null, company_id:'company', is_active:true, auto_apply_eligible:true, application_schema_id:'schema', application_url:'https://example.com/apply', auto_apply_adapter:'greenhouse_public', discovered_at:new Date().toISOString(), published_at:null, companies:{name:'Beta Fixture',logo_url:null,last_scanned_at:new Date().toISOString()} };
  const prefs = { target_roles:['Nurse'], target_locations:['Argentina'], remote_allowed:false, hybrid_allowed:false, onsite_allowed:true, employment_types:['full_time'], seniority_levels:[], minimum_match_score:70 };
  let pilot=[],memory=[],choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
@@ -42,6 +48,7 @@ try {
    else if(table==='skills') body=[{name:'Nursing'}];
    else if(table==='application_answers') { if(req.method()==='POST'){const rows=req.postDataJSON();if(rows[0].canonical_key.startsWith('memory:')) memory=rows;else choiceAnswers=rows;body=null;}else body=[...choiceAnswers,...memory.filter(a=>a.user_confirmed)]; }
    else if(table==='aplica_autopilot') body=pilot;
+   else if(table==='aplica_auto_dispatch') body=[{attempt_id:'attempt-fixture'}];
    else if(table==='set_aplica_autopilot') {
      const args=req.postDataJSON();
      pilot=args.p_enabled?[{enabled:true,daily_limit:args.p_limit,prefs:args.p_prefs,valid_until:new Date(Date.now()+86400000).toISOString()}]:[];
@@ -73,6 +80,10 @@ try {
  await page.getByRole('button',{name:'Pausar envíos'}).click();
  await page.getByRole('button',{name:'Configurar envíos'}).waitFor();
  assert.equal(pilot.length,0);assert.equal(enqueued,false);
+ await fits();
+ await page.getByRole('button',{name:/Faltan respuestas/}).click();
+ await page.getByRole('button',{name:'Responder 3 preguntas',exact:true}).waitFor();
+ await page.getByRole('button',{name:/^Todas/}).click();
  const memoryToggle=page.getByRole('button',{name:/Respuestas para varias vacantes/});
  for (const level of ['B2','','B2']){
    await memoryToggle.click();
@@ -130,6 +141,14 @@ try {
  await page.getByText('Referencia: CONFIRMED-FIXTURE',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Necesitan atención',exact:true}).click();await page.getByText('No hay postulaciones con este estado.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Enviadas',exact:true}).click();await page.getByRole('heading',{name:'Nurse',exact:true}).waitFor();
+ await page.getByLabel('Buscar postulaciones').fill('Beta Fixture');
+ await page.getByLabel('Origen del envío').selectOption('automatic');
+ await page.getByRole('heading',{name:'Nurse',exact:true}).waitFor();
+ await page.getByText('Ver seguimiento',{exact:true}).click();
+ await page.getByText(/Recepción confirmada/).waitFor();
+ await fits();
+ await page.setViewportSize({width:375,height:812});await fits();
+ await page.setViewportSize({width:1280,height:850});
  await page.screenshot({path:'/tmp/aplica-applications-desktop.png',fullPage:true});
  failHistory=true;await page.reload();await page.getByRole('alert').filter({hasText:'No pudimos cargar tus postulaciones'}).waitFor();
  failHistory=false;enqueued=false;await page.reload();await page.getByText('Todavía no enviaste postulaciones con Aplica.',{exact:true}).waitFor();

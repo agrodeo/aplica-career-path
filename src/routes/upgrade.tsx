@@ -41,22 +41,24 @@ function Upgrade() {
    finally{setBusy(false)}
  };
  return <main className="min-h-screen bg-surface px-5 py-6">
- <div className="mx-auto max-w-4xl"><Wordmark compact/>
+ <div className="mx-auto max-w-4xl"><div className="flex items-center justify-between"><Wordmark compact/><Link to="/applications" className="text-sm font-medium text-primary">Mis postulaciones</Link></div>
  <section className="mx-auto mt-12 max-w-2xl text-center">
  <h1 className="text-3xl font-semibold tracking-tight md:text-5xl">{access.data?.plan?"Ya tenés acceso":"Elegí cómo postularte"}</h1>
- <p className="mt-4 text-muted-foreground">Aplica adapta tu CV a cada aviso compatible. Vos decidís a qué empresas se lo enviamos.</p>
+ <p className="mt-4 text-muted-foreground">Elegí vacantes a mano o activá el envío automático. Ambos usan el mismo cupo.</p>
  {access.error&&<p role="alert">No pudimos verificar tu cuenta. Confirmá tu email y volvé a intentar.</p>}
  {access.data?.plan?<Button className="mt-6" asChild><Link to="/jobs">Ver mis oportunidades</Link></Button>:<>
  {new URLSearchParams(location.search).get("estado")==="revision"&&<p className="mt-4">Esperando confirmación de Mercado Pago. No vuelvas a pagar.</p>}
  </>}</section>
- {!access.data?.plan&&<div className="mt-9 grid gap-5 md:grid-cols-2">
- <article className="rounded-2xl border border-primary bg-white p-7"><h2 className="text-lg">Pase de 7 días</h2>
+ {!access.data?.plan&&<div className="mt-9 grid items-start gap-5 md:grid-cols-2">
+ <article className="rounded-2xl border bg-white p-6 sm:p-8"><h2 className="text-lg">Pase de 7 días</h2>
  <strong className="my-4 block text-3xl">ARS 14.900</strong><p>Hasta 25 envíos en 7 días desde la aprobación. Pago único, sin renovación automática.</p>
  <Button className="mt-6 w-full" disabled={busy||checkout.data!==true||!access.data||new URLSearchParams(location.search).get("estado")==="revision"} onClick={pay}>{busy?"Conectando…":checkout.isFetching&&checkout.data===undefined?"Verificando cobros…":checkout.data?"Pagar con Mercado Pago":"Cobros en pausa"}</Button>{checkout.data!==true&&!checkout.isFetching&&<p className="mt-3 text-sm">Podés desbloquear el plan gratuito con cinco invitados. No necesitás una tarjeta.</p>}</article>
- <article className="rounded-2xl border bg-white p-7"><h2 className="text-lg">Plan gratuito</h2><strong className="my-4 block text-3xl">{Math.min(n,5)} de 5 invitados</strong>
+ <article className="rounded-2xl border border-primary/40 bg-white p-6 sm:p-8"><h2 className="text-lg">Plan gratuito</h2><strong className="my-4 block text-3xl">{Math.min(n,5)} de 5 invitados</strong>
+ <progress aria-label="Invitaciones confirmadas" max={5} value={Math.min(n,5)} className="mb-4 h-2 w-full accent-primary"/>
  <p>Cuando 5 personas nuevas se registren con tu enlace y confirmen su email, desbloqueás 5 envíos por semana.</p>
  {link&&<input aria-label="Tu enlace" readOnly onFocus={e=>e.target.select()} className="my-3 w-full rounded-lg border p-3" value={link}/>}
  <Button className="w-full" variant="outline" disabled={!link} onClick={async()=>{try{await navigator.clipboard.writeText(link);setMessage("Enlace copiado.")}catch{setMessage("Seleccioná el enlace y copialo manualmente.")}}}>Copiar invitación</Button></article></div>}
+ {access.data?.plan&&<div className="mt-6 text-center"><Link to="/applications" className="text-primary">Consultar mis envíos</Link></div>}
  <p role="status" className="my-4 text-center">{message}</p>
  <div className="flex flex-wrap justify-center gap-4"><Button variant="ghost" asChild><Link to="/"><ArrowLeft/>Volver al inicio</Link></Button><Button variant="outline" onClick={()=>void access.refetch()}>Actualizar acceso</Button></div>
  </div></main>
