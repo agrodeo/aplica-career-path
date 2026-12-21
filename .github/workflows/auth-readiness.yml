@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/auth-readiness.yml']
+    paths: ['.github/workflows/auth-readiness.yml', 'server-ai/**']
 permissions: {}
 jobs:
   auth:
@@ -91,6 +91,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.63.0-jammy
     steps:
       - uses: actions/checkout@v4
+      - run: node --test server-ai/worker.test.mjs
       - run: npm ci --prefix worker --ignore-scripts
       - name: Check the public domain without signing up or applying
         run: |
