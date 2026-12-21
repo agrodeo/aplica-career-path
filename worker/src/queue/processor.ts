@@ -1,3 +1,4 @@
+import { db } from "../supabase.js";
 import { loadConfig } from "../config.js";
 import { resolveAdapter } from "../adapters/registry.js";
 import { withIsolatedPage } from "../browser/context.js";
@@ -21,6 +22,13 @@ export async function processApplication(item: QueueItem): Promise<void> {
   const log = logger.child({ queueId: item.id, jobId: item.job_id });
 
   try {
+    const checkPermission = async () => {
+      const {data,error}=await db().rpc("aplica_dispatch_mode",{p_attempt:item.attempt_id});
+      if(error) throw new ApplicationError("NETWORK_ERROR","No se pudo verificar la autorización.");
+      if(data!=="manual" && data!=="auto") throw new ApplicationError("PROFILE_INCOMPLETE","Envío automático pausado o vencido.");
+      return data;
+    };
+    const automatic=(await checkPermission())==="auto";
     await reportStatus(item.id, "preparing");
     const job = await loadJob(item.job_id);
     const profile = await loadMasterProfile(item.user_id);
@@ -54,7 +62,11 @@ export async function processApplication(item: QueueItem): Promise<void> {
       void generatedInterest;
 
       await reportStatus(item.id, "submitting");
-      const submission = await adapter.submit({ job, profile, schema, answers, resumePath: resume.localPath, page, dryRun: config.DRY_RUN });
+      const beforeSubmit = automatic ? async () => {
+        if(await checkPermission()!=="auto") throw new ApplicationError("PROFILE_INCOMPLETE","Autorización vencida.");
+      } : undefined;
+      await beforeSubmit?.();
+      const submission = await adapter.submit({ beforeSubmit, job, profile, schema, answers, resumePath: resume.localPath, page, dryRun: config.DRY_RUN });
 
       if (submission.dryRun) {
         log.warn("dry run: stopped before final submit, no credit consumed");

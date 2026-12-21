@@ -133,6 +133,7 @@ export interface PreparedAnswer {
 }
 
 export interface SubmissionContext {
+  beforeSubmit?: () => Promise<void>;
   job: JobRecord;
   profile: MasterProfile;
   schema: ApplicationSchema;

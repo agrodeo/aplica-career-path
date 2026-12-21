@@ -302,6 +302,7 @@ export function createPublicFormAdapter(options: PublicFormAdapterOptions): Appl
 
       const priorPageText = await page.locator("body").innerText();
       const priorUrl = page.url();
+      await context.beforeSubmit?.();
       await page.locator(schema.submitSelector).first().click();
       await page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => undefined);
       if ((await inspectCaptchaState(page)).blocking) {

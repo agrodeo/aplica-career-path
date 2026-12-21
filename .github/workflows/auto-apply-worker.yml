@@ -29,6 +29,9 @@ jobs:
           if [ "$code" != 200 ]; then echo "::warning::Worker paused, inventory unavailable"; exit 0; fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
           count=$(curl -fsS --max-time 20 -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$url/application_queue?select=id&limit=1" | jq 'length')
+          if [ "$count" = 0 ]; then
+            count=$(curl -fsS --max-time 20 -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$url/aplica_autopilot?select=enabled&enabled=eq.true&valid_until=gt.now&limit=1" | jq 'length')
+          fi
           if [ "$count" = 1 ]; then echo "pending=true" >> "$GITHUB_OUTPUT"; fi
   applications:
     needs: readiness
@@ -62,6 +65,10 @@ jobs:
 
       - name: Build worker
         run: npm run build
+
+      - name: Match authorized profiles with new vacancies
+        continue-on-error: true
+        run: node --import tsx scripts/autopilot.mjs
 
       - name: Process pending applications
         run: npm start
