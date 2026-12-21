@@ -64,6 +64,10 @@ try {
   console.log("CV verified",width);
 
   await p.getByPlaceholder("Un resultado concreto").fill("Ejemplo de prueba para la vista previa");
+  for (let step=4;step<=7;step++) {
+    await p.getByRole("button",{name:"Continuar",exact:true}).click();
+    await p.getByText("Paso "+step+" de 10").waitFor();
+  }
   await p.getByRole("button",{name:"Ver mi CV"}).click();
   await p.getByText("Ejemplo de prueba para la vista previa",{exact:true}).waitFor();
   assert.equal(await p.getByRole("link",{name:/Abrir formulario de/}).getAttribute("href"),url);

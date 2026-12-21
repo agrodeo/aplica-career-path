@@ -27,7 +27,7 @@ async function setup(page,acceptLogin){await page.route('https://ctdpjiyxcoytshe
 try {
  let page=await browser.newPage();await setup(page,false);await page.goto(origin+'/login');await page.getByLabel('Email',{exact:true}).fill('ana@example.com');await page.getByLabel('Contraseña',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await page.getByRole('status').filter({hasText:'Invalid login credentials'}).waitFor();assert.ok(page.url().endsWith('/login'));await page.close();
  page=await browser.newPage();page.setDefaultTimeout(9000);page.on('pageerror',e=>console.error(e.message));await setup(page,true);await page.goto(origin+'/login');await page.getByLabel('Email',{exact:true}).fill('ana@example.com');await page.getByLabel('Contraseña',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Ingresar',exact:true}).click();await page.waitForURL('**/jobs');assert.equal(loginRequests,2);
- await page.evaluate(()=>{localStorage.setItem('aplica-user-draft-v1',JSON.stringify({onboardingStep:5,name:'Ana',searchPreferences:{role:'Nurse',location:'Argentina',mode:'Presencial'}}));localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com',company:'Fixture',role:'Nurse',start:'2020-01-01',end:'2021-01-01'},selected:{roles:['Nurse'],skills:['Nursing'],mode:['Presencial'],employment:['Full-time'],seniority:[],industry:[]},consents:[true,true,false]}));});
+ await page.evaluate(()=>{localStorage.setItem('aplica-user-draft-v1',JSON.stringify({onboardingStep:10,name:'Ana',searchPreferences:{role:'Nurse',location:'Argentina',mode:'Presencial'}}));localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com',company:'Fixture',role:'Nurse',start:'2020-01-01',end:'2021-01-01'},selected:{roles:['Nurse'],skills:['Nursing'],mode:['Presencial'],employment:['Full-time'],seniority:[],industry:[]},consents:[true,true,false]}));});
  await page.goto(origin+'/onboarding');await page.getByRole('button',{name:'Guardar y seguir'}).click();await page.getByRole('heading',{name:'0 trabajos que encajan con tu perfil'}).waitFor();assert.equal(onboarding.profile.firstName,'Ana');assert.equal(onboarding.autoApplyAuthorized,false);assert.deepEqual(onboarding.roles,['Nurse']);assert.equal(onboarding.profile.isCurrent,false);
  // Complete a controlled application flow without sending applicant data to an employer.
  const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,await page.url());
@@ -170,6 +170,30 @@ try {
  assert.equal(await page.getByText('Simular error de pago',{exact:true}).count(),0);
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/aplica-plans-mobile.png',fullPage:true});
  await page.close();
+ page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(10000);
+ await setup(page,true);
+ let registered=false;
+ await page.route('**/functions/v1/aplica-register',async route=>{
+   assert.equal(route.request().postDataJSON().email,user.email);registered=true;
+   await route.fulfill({status:201,json:{created:true}});
+ });
+ await page.route('**/rpc/aplica_access',route=>route.fulfill({json:{plan:null,confirmed:0,code:user.id}}));
+ await page.goto(origin+'/signup');
+ await page.evaluate(()=>localStorage.setItem('aplica-profile-draft-v1',JSON.stringify({
+   version:2,step:10,profile:{firstName:'Ana',lastName:'Perez',email:'ana@example.com'},
+   selected:{mode:['Remoto'],skills:['SQL'],employment:['Full-time']},searchPreferences:{role:'Analista',location:'Argentina'},consents:[true,true,false]
+ })));
+ await page.reload();
+ await page.locator('input[type=email]').evaluate(el=>el.blur());
+ await page.waitForFunction(()=>document.querySelector('input[type=email]')?.value==='ana@example.com');
+ await page.getByLabel('Contraseña',{exact:true}).fill('fixture-only-123');
+ await page.getByRole('button',{name:'Crear cuenta y seguir'}).click();
+ await page.waitForURL('**/upgrade');
+ await page.getByText('ARS 14.900').waitFor();
+ assert(registered);assert.deepEqual(onboarding.roles,['Analista']);assert.equal(onboarding.autoApplyAuthorized,false);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('aplica-profile-draft-v1')),null);
+ await page.close();
+ console.log('PASS: mobile signup with prefilled profile reached paywall without email challenge.');
  console.log('PASS: controlled matching → enqueue → batch confirmation → real history; verified-only filtering; database errors; empty history; paid pass and referral access and no simulated subscription.');
  console.log('PASS: rejected login stays on login; authenticated login reaches jobs; onboarding saves the confirmed profile and displays the real match count.');
 } finally{await browser.close();await new Promise(r=>server.close(r));}

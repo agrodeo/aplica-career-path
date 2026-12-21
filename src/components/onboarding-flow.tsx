@@ -15,8 +15,8 @@ import { saveOnboarding, loadOnboarding } from "@/lib/onboarding.supabase";
 import {Preview,usePaused,PauseNotice,selectedPost} from "./jobs-preview";
 import { profileDate } from "@/lib/onboarding.supabase";
 import { supabase } from "@/integrations/supabase/client";
-const TOTAL=5;
-const titles=["¿Qué puesto buscás?","Subí tu CV","Revisá lo que vamos a destacar","Vacantes para tu perfil","Guardá tu perfil"];
+const titles=["¿Qué puesto buscás?","Subí tu CV","¿Qué hiciste en tu último puesto?","¿Qué habilidades querés destacar?","¿Qué estudiaste?","¿En qué idioma podés trabajar?","¿Qué ofertas te interesan?","Vacantes para tu perfil","¿Dónde te pueden contactar?","Revisá tu búsqueda"];
+const TOTAL=titles.length;
 type Answers = Record<string, string[]>;
 
 type Profile = {
@@ -63,6 +63,9 @@ export function OnboardingFlow() {
       try {profileDate(profile.start);profileDate(profile.end)} catch {setError("Usá AAAA-MM o AAAA-MM-DD en las fechas. Si solo sabés el año dejá el campo vacío.");return}
       if(Boolean(profile.company.trim())!==Boolean(profile.role.trim())){setError("Completá empresa y puesto, o dejá ambos vacíos si buscás tu primer empleo.");return}
     }
+    if(step===6&&Boolean(profile.language)!==Boolean(profile.level)){setError("Elegí el idioma y tu nivel o dejá las dos opciones vacías.");return}
+    if(step===7&&!selected.employment?.length){setError("Elegí al menos un tipo de trabajo.");return}
+    if(step===9&&(!name.trim()||!profile.lastName.trim()||!/^\S+@\S+\.\S+$/.test(profile.email.trim()))){setError("Completá nombre, apellido y un email válido.");return}
     setError(null);setOnboardingStep(Math.min(TOTAL,step+1));
   };
   useEffect(()=>{window.scrollTo(0,0)},[step]);
@@ -72,7 +75,7 @@ export function OnboardingFlow() {
     }catch{}
   },[]);
   const back = () => {setError(null);setOnboardingStep(Math.max(1,step-1))};
-  const saveDraft = () => window.localStorage.setItem("aplica-profile-draft-v1", JSON.stringify({ profile:{...profile,firstName:name}, selected, consents,step,searchPreferences }));
+  const saveDraft = () => window.localStorage.setItem("aplica-profile-draft-v1", JSON.stringify({ version:2, profile:{...profile,firstName:name}, selected, consents,step,searchPreferences }));
   const finish = async () => {
     if (saving) return;
     if(!name.trim()||!profile.lastName.trim()||!/^\S+@\S+\.\S+$/.test(profile.email.trim())){setError("Completá tu nombre, apellido y un email válido.");return}
@@ -145,7 +148,7 @@ export function OnboardingFlow() {
       if (raw) {
         const draft = JSON.parse(raw);
         if (draft.profile){setProfile({...emptyProfile,...draft.profile});setName(draft.profile.firstName||"")}
-        if(draft.step&&!sessionStorage.getItem("aplica-post"))setOnboardingStep(Math.min(TOTAL,draft.step));
+        if(draft.step&&!sessionStorage.getItem("aplica-new-post"))setOnboardingStep(Math.min(TOTAL,draft.version===2?draft.step:draft.step===5?9:draft.step===4?8:draft.step));
         if (draft.searchPreferences&&!selectedPost()) setSearchPreferences(draft.searchPreferences);
         if (draft.selected) setSelected(draft.selected);
         if (Array.isArray(draft.consents)) setConsents(draft.consents);
@@ -171,19 +174,24 @@ export function OnboardingFlow() {
   return (
     <OnboardingShell flow className="onboarding-sheet-flow job-start">
         <div className="sheet-progress">
-          <span>Paso {step} de {TOTAL} · {["Búsqueda","CV","Experiencia","Vista previa","Cuenta"][step-1]}</span>
+          <span>Paso {step} de {TOTAL} · {["Búsqueda","CV","Experiencia","Habilidades","Estudios","Idioma","Preferencias","Vista previa","Contacto","Resumen"][step-1]}</span>
           <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => { saveDraft(); void navigate({ to: "/" }); }}>Guardar y salir</Button>
         </div>
         <div className="sheet-progress-track"><span style={{ width: `${(step / TOTAL) * 100}%` }} /></div>
 
         <div key={step} className="sheet-step">
-          <h2>{step===5&&paused?"Postulate en la web de la empresa":titles[step - 1]}</h2>
+          <h2>{step===TOTAL&&paused?"Postulate en la web de la empresa":titles[step - 1]}</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{[
             "Usamos estos datos para filtrar las vacantes. Escribí el puesto como aparece en los avisos.",
             "Leemos tu experiencia y tus estudios. En el próximo paso podés corregir los datos.",
-            "Revisá las fechas y agregá logros concretos. Solo usaremos lo que confirmes.",
-            "Esta es una vista previa. Todavía no enviamos nada a ninguna empresa.",
-            "Usá el correo donde querés recibir respuestas de las empresas."
+             "Sumá un resultado que puedas explicar en una entrevista. Si buscás tu primer empleo, podés seguir sin completar este paso.",
+            "Elegí herramientas y conocimientos que hayas usado. Aplica puede destacarlos cuando el aviso los pide.",
+            "Incluí una carrera en curso o un título que aporte a tu búsqueda. Podés dejarlo en blanco.",
+            "Si el puesto pide otro idioma, indicá cuál manejás y con qué nivel. Es opcional.",
+            "Marcá todos los tipos de contrato que aceptarías. Si dejás el nivel en blanco, tu búsqueda queda abierta a cualquier nivel.",
+            "Elegí un aviso y mirá cómo queda tu CV. Todavía no enviamos nada.",
+            "Las empresas van a responder a este email. Solo necesitamos tu nombre, apellido y correo para continuar.",
+            "Guardá el perfil gratis. Antes de enviar vas a poder elegir un pase o desbloquear envíos con invitaciones."
           ][step-1]}</p>
           <div className="sheet-step-body">
             {step===1&&part(1)}
@@ -193,9 +201,25 @@ export function OnboardingFlow() {
  const value=(document.getElementById("paste-cv") as HTMLTextAreaElement).value.trim();
  if(value)acceptFile(undefined,value);else setError("Pegá el contenido del CV para continuar.");
  }}>Leer texto</Button></details><p className="text-xs text-muted-foreground">La lectura se hace en tu dispositivo. Revisá los datos que se completan antes de guardar.</p></>}
-            {step===3&&<>{part(4)}<SectionLabel>Habilidades</SectionLabel>{part(6)}<details><summary>Estudios e idioma</summary>{part(5)}{part(7)}</details><details><summary>Tipo de trabajo y nivel</summary>{part(9)}{part(12)}</details></>}
-            {step===4&&<Preview place={searchPreferences.location} modes={selected.mode??[]} role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
-            {step===5&&paused&&<PauseNotice/>}{step===5&&!paused&&<>{part(3)}<p>Para enviar necesitás un plan. Podés desbloquearlo con 5 invitados que confirmen su correo.</p>{part(14)}</>}
+            {step===3&&part(4)}
+            {step===4&&part(6)}
+            {step===5&&part(5)}
+            {step===6&&part(7)}
+            {step===7&&<>{part(9)}<SectionLabel>Nivel del puesto</SectionLabel>{part(12)}</>}
+            {step===8&&<Preview place={searchPreferences.location} modes={selected.mode??[]} role={searchPreferences.role} skills={selected.skills??[]} experience={[profile.achievements,profile.description].join("\n")}/>}
+            {step===9&&part(3)}
+            {step===TOTAL&&paused&&<PauseNotice/>}
+            {step===TOTAL&&!paused&&<>
+              <div className="mb-5 space-y-2 rounded-2xl border bg-white p-5 text-sm break-words">
+                <strong className="block text-lg">{searchPreferences.role}</strong>
+                <p>{[searchPreferences.location,...(selected.mode??[])].join(" · ")}</p>
+                <p>{[...(selected.employment??[]),...(selected.seniority??[])].join(" · ")}</p>
+                {!!selected.skills?.length&&<p>{selected.skills.slice(0,6).join(" · ")}</p>}
+                <p className="border-t pt-3">{name} {profile.lastName} · {profile.email}</p>
+                <button type="button" className="font-medium text-primary" onClick={()=>setOnboardingStep(7)}>Editar preferencias</button>
+              </div>
+              {part(14)}
+            </>}
           </div>
         </div>
 
@@ -203,7 +227,7 @@ export function OnboardingFlow() {
         <div className="sheet-actions">
           <Button type="button" variant="ghost" onClick={back} disabled={step === 1}><ArrowLeft /> Atrás</Button>
           <Button type="button" className="home-primary min-w-36" onClick={step === TOTAL && paused ? ()=>location.assign(selectedPost()?.applicationUrl||import.meta.env.BASE_URL+"#vacantes") : step === TOTAL ? () => void finish() : next} disabled={reading || saving || (step === TOTAL && !paused && !consents.slice(0,2).every(Boolean))}>
-            {saving ? "Guardando…" : step===TOTAL&&paused?(selectedPost()?"Abrir formulario":"Ver vacantes"):step===TOTAL?"Guardar y seguir":step===3?"Ver mi CV":step===2?"Completar a mano":"Continuar"} <ArrowRight />
+            {saving ? "Guardando…" : step===TOTAL&&paused?(selectedPost()?"Abrir formulario":"Ver vacantes"):step===TOTAL?"Guardar y seguir":step===7?"Ver mi CV":step===8?"Usar este perfil":step===9?"Ver resumen":step===2?"Completar a mano":"Continuar"} <ArrowRight />
           </Button>
         </div>
     </OnboardingShell>
@@ -235,7 +259,7 @@ function renderStep(step: number, p: StepProps): ReactNode {
     case 6: return <><p className="sheet-copy">Elegí sólo habilidades que realmente puedas defender.</p><CvNote show={p.cvParsed} /><div className="relative mb-4"><Search className="sheet-field-icon" /><Input className="pl-11" placeholder="Agregar una habilidad y presionar Enter" onKeyDown={(event) => { if (event.key === "Enter" && event.currentTarget.value.trim()) { p.toggle("skills", event.currentTarget.value.trim()); event.currentTarget.value = ""; } }} /></div>{chips("skills", [...new Set([...(p.selected["skills"] ?? []), ...skills])])}</>;
     case 7: return <><div className="sheet-field-grid"><Field label="Idioma"><SelectLike options={["Español", "Inglés", "Portugués"]} value={p.profile.language} onChange={(value) => p.updateProfile("language", value)} /></Field><Field label="Nivel"><SelectLike options={["Básico", "Intermedio", "Avanzado", "Profesional", "Nativo"]} value={p.profile.level} onChange={(value) => p.updateProfile("level", value)} /></Field></div></>;
     case 8: return <><Input className="mb-4" placeholder="Agregar un puesto y presionar Enter" onKeyDown={(event) => { if (event.key === "Enter" && event.currentTarget.value.trim()) { p.toggle("roles", event.currentTarget.value.trim()); event.currentTarget.value = ""; } }} />{chips("roles", [...new Set([...(p.selected["roles"] ?? []), "Enfermería", "Administración", "Ventas", "Docencia", "Logística", "Ingeniería", "Atención al cliente", "Desarrollo de software"])])}<ToggleRow label="También mostrar puestos similares" /></>;
-    case 9: return <><SectionLabel>Modalidad</SectionLabel>{chips("mode", ["Remoto", "Híbrido", "Presencial"])}<SectionLabel>Tipo de trabajo</SectionLabel>{chips("employment", ["Full-time", "Part-time", "Contractor", "Freelance"])}</>;
+    case 9: return <><SectionLabel>Tipo de trabajo</SectionLabel>{chips("employment", ["Full-time", "Part-time", "Contractor", "Freelance"])}</>;
     case 10: return <><Field label="Ciudad o país"><Input value={p.searchPreferences.location} onChange={(event) => updateSearch("location", event.target.value)} /></Field><ToggleRow label="¿Trabajarías remoto para empresas de otros países?" /><SectionLabel>¿Te mudarías por una buena oportunidad?</SectionLabel>{chips("relocate", ["Sí", "No", "Depende"])}</>;
     case 11: return <><div className="sheet-field-grid sheet-field-grid-3"><Field label="Moneda"><SelectLike options={["USD", "ARS", "MXN", "BRL"]} /></Field><Field label="Mínimo esperado"><Input inputMode="numeric" defaultValue="3200" /></Field><Field label="Período"><SelectLike options={["Mensual", "Anual"]} /></Field></div><label className="mt-5 flex items-center gap-3 text-sm"><Checkbox /> No quiero filtrar por salario</label></>;
     case 12: return <>{chips("seniority", ["Entry level", "Junior", "Semi Senior", "Senior", "Lead", "Manager", "Director"])}<p className="sheet-help">Podés elegir niveles adyacentes.</p></>;
@@ -250,7 +274,7 @@ function SectionLabel({ children }: { children: ReactNode }) { return <h3 classN
 function AddButton({ children }: { children: ReactNode }) { return <Button type="button" variant="outline" size="sm" className="mt-4"><Plus />{children}</Button>; }
 function SelectLike({ options, value, onChange }: { options: string[]; value?: string; onChange?: (value: string) => void }) {
   const current = value ?? "";
-  return <select className="sheet-select" value={current} onChange={(event) => onChange?.(event.target.value)}>{!current && <option value="">Seleccioná una opción</option>}{options.map((option) => <option key={option}>{option}</option>)}</select>;
+  return <select className="sheet-select" value={current} onChange={(event) => onChange?.(event.target.value)}><option value="">Seleccioná una opción</option>{options.map((option) => <option key={option}>{option}</option>)}</select>;
 }
 function ToggleRow({ label }: { label: string }) { return <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border pt-5"><span className="min-w-0 text-sm">{label}</span><Switch className="shrink-0" defaultChecked /></div>; }
 function Question({ title }: { title: string }) { return <div className="mb-5"><p className="mb-3 text-sm font-medium">{title}</p><div className="grid grid-cols-2 gap-2"><Choice selected onClick={() => undefined}>Sí</Choice><Choice selected={false} onClick={() => undefined}>No</Choice></div></div>; }
