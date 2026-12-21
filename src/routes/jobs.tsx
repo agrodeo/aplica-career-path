@@ -1,3 +1,4 @@
+import { suggest, type Context } from "@/lib/auto-apply/drafts";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -77,6 +78,7 @@ function JobsPage() {
   const [min, setMin] = useState(70);
   const [sortMode, setSortMode] = useState<"match" | "recent">("match");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [partial,setPartial]=useState<{id:string;queued:number;skipped:number}|null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -119,8 +121,9 @@ function JobsPage() {
     .map((job) => job.id);
 
   const mutation = useMutation({
-    mutationFn: () => startAutoApplyBatch({ data: { jobIds: selectedIds } }),
-    onSuccess: async (result) => {
+    mutationFn: async () => ({result:await startAutoApplyBatch({ data: { jobIds: selectedIds } }),requested:selectedIds.length}),
+    onSuccess: async ({result,requested}) => {
+      setPartial(null);
       setActionError(null);
 
       if (result.status === "subscription_required") {
@@ -155,6 +158,12 @@ function JobsPage() {
         setActionError(
           `Tu plan tiene ${remaining} postulaciones disponibles en este período. Reducí la selección para continuar.`,
         );
+        return;
+      }
+      if (result.batchId && result.results.queued < requested) {
+        setPartial({id:result.batchId,queued:result.results.queued,skipped:requested-result.results.queued});
+        setSelected(new Set());
+        await jobsQuery.refetch();
         return;
       }
       if (result.batchId) {
@@ -278,6 +287,10 @@ function JobsPage() {
           </div>
         )}
 
+        {partial && <div role="status" className="my-4 rounded-xl border p-4 text-sm">
+          En cola: {partial.queued}. Sin procesar: {partial.skipped}. Actualizamos la lista para que puedas revisarla.
+          <Link className="ml-2 underline" to="/applying" search={{batch:partial.id}}>Ver progreso</Link>
+        </div>}
         {actionError && (
           <p className="mt-5 rounded-lg border border-destructive/20 p-4 text-sm text-destructive">
             {actionError}
@@ -377,6 +390,7 @@ function JobsPage() {
 }
 
 type MissingQuestion = {
+  context?: Context;
   answerKey: string;
   label: string;
   fieldType: string;
@@ -587,6 +601,18 @@ function QuestionEditor({
   onSaved: () => Promise<void>;
 }) {
   const saveAnswers = saveVerifiedApplicationAnswers;
+  const [writing,setWriting]=useState<string|null>(null);
+  const [origins,setOrigins]=useState<Record<string,string>>({});
+  async function draft(q:MissingQuestion){
+    if(!q.context||writing)return;
+    const key=q.answerKey;
+    setWriting(key);
+    try {
+      const result=await suggest(q.label,jobTitle,company,q.context);
+      setValues(old=>old[key]?old:{...old,[key]:result.value});
+      setOrigins(old=>({...old,[key]:result.ai?"Borrador con IA local. Revisá los datos antes de guardar.":"Base armada con tu perfil. Ajustala a la pregunta antes de guardar."}));
+    } finally {setWriting(null)}
+  }
   const [values, setValues] = useState<Record<string, string | boolean>>({});
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -647,14 +673,13 @@ function QuestionEditor({
         {company} necesita algunos datos para {jobTitle}
       </p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Estas respuestas salen directamente de vos. Las guardamos sólo después
-        de que las confirmás y nunca inventamos una respuesta.
+        Revisá las respuestas antes de guardarlas. Los borradores usan tu perfil y, cuando está disponible, la IA del dispositivo. Guardar no envía la postulación.
       </p>
 
       <div className="mt-5 space-y-5">
         {questions.map((question) => (
+          <div key={question.answerKey}>
           <QuestionInput
-            key={question.answerKey}
             question={question}
             value={values[question.answerKey]}
             onChange={(value) =>
@@ -664,6 +689,11 @@ function QuestionEditor({
               }))
             }
           />
+          {question.context && !values[question.answerKey] && <Button type="button" size="sm" variant="outline" className="mt-2" disabled={!!writing||mutation.isPending} onClick={()=>void draft(question)}>
+            {writing===question.answerKey?"Redactando…":"Preparar borrador con mi perfil"}
+          </Button>}
+          {origins[question.answerKey] && values[question.answerKey] && <p role="status" className="mt-2 text-xs text-muted-foreground">{origins[question.answerKey]}</p>}
+          </div>
         ))}
       </div>
 
@@ -674,7 +704,7 @@ function QuestionEditor({
       <div className="mt-5 flex justify-end">
         <Button
           size="sm"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || !!writing}
           onClick={() => mutation.mutate()}
         >
           {mutation.isPending ? "Guardando…" : "Guardar respuestas"}
@@ -745,7 +775,7 @@ function QuestionInput({
             </option>
           ))}
         </select>
-      ) : question.fieldType === "textarea" ? (
+      ) : question.fieldType === "textarea" || question.context ? (
         <Textarea
           className="mt-2 max-w-xl"
           value={typeof value === "string" ? value : ""}

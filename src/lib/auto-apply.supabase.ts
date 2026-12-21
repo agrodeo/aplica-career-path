@@ -1,3 +1,4 @@
+import { draftContext, type Context } from "./auto-apply/drafts";
 import { profileFact, declineLabel, demographicLabel } from "../../worker/src/application/profile-facts";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,7 @@ type StoredField = {
 };
 
 export type MissingApplicationQuestion = {
+  context?: Context;
   answerKey: string;
   label: string;
   fieldType: string;
@@ -56,6 +58,8 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
   const [{ data: profile }, { data: experiences }, {data:education}, {data:languages}, {data:skills}, { data: answers }] = profileResults;
   const facts = {identity:{city:profile?.city},education:education??[],languages:languages??[],skills:skills??[]};
 
+  const writingFacts={title:profile?.current_title,skills:(skills??[]).map(s=>s.name),
+    achievements:(experiences??[]).flatMap(e=>Array.isArray(e.achievements)?e.achievements.filter((v):v is string=>typeof v==="string"):[])};
   const schemas: Array<Pick<Database["public"]["Tables"]["application_schemas"]["Row"], "id" | "job_id" | "fields" | "valid">> = [];
   for (let offset = 0; offset < schemaIds.length; offset += 200) {
     const ids = schemaIds.slice(offset, offset + 200);
@@ -150,6 +154,8 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
       })).filter((option) => option.label && option.value);
 
       missing.push({
+        context: !field.demographic && !options.length && ["text","textarea"].includes(field.type??"") && !canonicalKey
+          ? draftContext(field.label??"",writingFacts) : undefined,
         answerKey,
         label: (field.label ?? answerKey).replace(/\s*\*\s*$/, "").trim(),
         fieldType: field.type ?? "text",

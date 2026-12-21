@@ -44,7 +44,7 @@ try {
    else if(table==='job_preferences') body=prefs;
    else if(table==='jobs') body=[fixtureJob];
    else if(table==='job_matches') { if(req.method()==='POST'){writtenMatches=req.postDataJSON();body=null;}else body=writtenMatches??[]; }
-   else if(table==='application_schemas') body=[{id:'schema',job_id:fixtureJob.id,valid:true,fields:[{canonicalKey:'email',answerKey:'email',type:'email',required:true},{canonicalKey:null,answerKey:'custom:source-fixture',label:'How did you hear about us?',type:'checkbox_group',required:true,options:[{label:'Website',value:'website'},{label:'Referral',value:'referral'}]}]}];
+   else if(table==='application_schemas') body=[{id:'schema',job_id:fixtureJob.id,valid:true,fields:[{canonicalKey:null,answerKey:'custom:background',label:'Tell us about your experience',type:'textarea',required:true},{canonicalKey:'email',answerKey:'email',type:'email',required:true},{canonicalKey:null,answerKey:'custom:source-fixture',label:'How did you hear about us?',type:'checkbox_group',required:true,options:[{label:'Website',value:'website'},{label:'Referral',value:'referral'}]}]}];
    else if(table==='subscriptions') body=activePlan?{plan_code:'beta',status:'active',plans:{name:'Beta',weekly_application_limit:25}}:null;
    else if(table==='auto_apply_consents') body={authorized:true,revoked_at:null};
    else if(table==='plans') body=[{code:'starter',name:'Starter real',price_amount:6.99,price_currency:'USD',billing_period:'weekly',weekly_application_limit:25,sort_order:0}];
@@ -57,7 +57,11 @@ try {
    await route.fulfill({json:{status:'queued',batchId:'batch-fixture',results:{queued:1}}});
  });
  await page.goto(origin+'/jobs');
- await page.getByRole('button',{name:'Responder 1 pregunta',exact:true}).click();
+ await page.getByRole('button',{name:'Responder 2 preguntas',exact:true}).click();
+ await page.getByRole('button',{name:'Preparar borrador con mi perfil'}).click();
+ await page.getByText(/Base armada con tu perfil|Borrador con IA local/).waitFor();
+ assert.equal(choiceAnswers.length,0);
+ await page.getByLabel('Tell us about your experience').fill('Reviewed answer');
  await page.getByRole('button',{name:'Guardar respuestas',exact:true}).click();
  await page.getByText('Seleccioná al menos una opción para: How did you hear about us?',{exact:true}).waitFor();
  assert.equal(choiceAnswers.length,0);
@@ -66,7 +70,8 @@ try {
  await page.getByRole('button',{name:'Guardar respuestas',exact:true}).click();
  await page.getByText('Lista para Auto Apply',{exact:true}).waitFor();
  assert.equal(choiceAnswers[0].user_confirmed,true);
- assert.deepEqual(JSON.parse(choiceAnswers[0].text_value),['website','referral']);
+ assert.equal(choiceAnswers[0].text_value,'Reviewed answer');
+ assert.deepEqual(JSON.parse(choiceAnswers[1].text_value),['website','referral']);
  await page.getByRole('button',{name:'Aplicar a 1',exact:true}).click();
  await page.waitForURL('**/applying?batch=batch-fixture');
  await page.getByText('En cola',{exact:true}).last().waitFor();

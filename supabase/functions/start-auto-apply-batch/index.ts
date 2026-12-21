@@ -33,10 +33,11 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Seleccioná al menos un trabajo." }, 400);
   }
 
-  const jobIds = [...new Set(body.jobIds.filter((id): id is string => typeof id === "string"))].slice(0, 500);
+  const requested = [...new Set(body.jobIds.filter((id): id is string => typeof id === "string"))];
+  if(requested.length>500 || !requested.length || requested.some(id=>!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))) return json({error:"invalid_selection"},400);
 
 
-  const [{ data: consent }, { data: subscription }, { data: selectedJobs }, { data: preference }] =
+  const [{ data: consent }, { data: subscription }, { data: selectedJobs, error: jobsError }, { data: preference, error: prefsError }] =
     await Promise.all([
       admin.from("auto_apply_consents")
         .select("authorized, revoked_at")
@@ -48,7 +49,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle(),
       admin.from("jobs")
         .select("id")
-        .in("id", jobIds)
+        .in("id", requested)
         .eq("auto_apply_eligible", true)
         .eq("is_active", true),
       admin.from("job_preferences")
@@ -64,9 +65,10 @@ Deno.serve(async (req: Request) => {
     return json({ status: "subscription_required", batchId: null, results: {} });
   }
 
+  if(jobsError || prefsError)return json({error:"inventory_unavailable"},503);
   const allowedIds = new Set((selectedJobs ?? []).map((job: { id: string }) => job.id));
-  const unavailable = jobIds.filter((id) => !allowedIds.has(id));
-  if (unavailable.length) {
+  const unavailable = requested.filter((id) => !allowedIds.has(id));
+  if (!allowedIds.size) {
     return json({
       status: "jobs_unavailable",
       batchId: null,
@@ -75,10 +77,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const minimum = Number(preference?.minimum_match_score ?? 70);
-  const { data: selectedMatches } = await admin.from("job_matches")
+  const { data: selectedMatches, error: matchError } = await admin.from("job_matches")
     .select("job_id,match_score,hard_requirements_met")
     .eq("user_id", userId)
-    .in("job_id", jobIds);
+    .in("job_id", [...allowedIds]);
+  if(matchError)return json({error:"matches_unavailable"},503);
 
   const qualifiedIds = new Set(
     (selectedMatches ?? [])
@@ -86,11 +89,13 @@ Deno.serve(async (req: Request) => {
         match.hard_requirements_met && Number(match.match_score) >= minimum)
       .map((match: { job_id: string }) => match.job_id),
   );
-  if (qualifiedIds.size !== jobIds.length) {
+  const jobIds = requested.filter(id=>allowedIds.has(id) && qualifiedIds.has(id));
+  const skipped = {unavailable:unavailable.length,below_match_threshold:allowedIds.size-jobIds.length};
+  if (!jobIds.length) {
     return json({
       status: "jobs_unavailable",
       batchId: null,
-      results: { below_match_threshold: jobIds.length - qualifiedIds.size },
+      results: skipped,
     });
   }
 
@@ -124,7 +129,7 @@ Deno.serve(async (req: Request) => {
     .single();
   if (batchError || !batch) return json({ error: batchError?.message ?? "batch_create_failed" }, 500);
 
-  const results: Record<string, number> = {};
+  const results: Record<string, number> = {...skipped};
   for (const jobId of jobIds) {
     const { data: outcome, error } = await admin.rpc("enqueue_application", {
       _user_id: userId,
