@@ -1,3 +1,4 @@
+import { ReusableAnswers } from "@/components/reusable-answers";
 import { cloudDraft, suggest, type Context } from "@/lib/auto-apply/drafts";
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -241,6 +242,7 @@ function JobsPage() {
           <MatchInfo />
         </div>
 
+        <ReusableAnswers userId={user.id} refresh={()=>jobsQuery.refetch()}/>
         <div className="mt-9 flex flex-col gap-3 border-y border-border py-4 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />

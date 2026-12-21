@@ -89,3 +89,11 @@ export function answerKeyFor(label: string, scope = "", useCanonical = true): st
   const slug = normalized.replace(/\s+/g, "-").slice(0, 120) || "question";
   return `custom:${slug}:${(hash >>> 0).toString(36)}`;
 }
+
+// Never carry a salary, right to work, or specific tenure across jobs.
+// Converting old canonical answers at read time also covers cached inspections.
+export function jobAnswerKey(label:string,canonical:string|null,url:string) {
+  if(!canonical||!url||!label)return null;
+  if(!["salary_expectation","work_authorization","sponsorship","relocation","notice_period","years_experience"].includes(canonical))return null;
+  return answerKeyFor(label,url,false);
+}

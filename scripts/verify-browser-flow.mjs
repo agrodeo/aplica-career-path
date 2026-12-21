@@ -32,7 +32,7 @@ try {
  // Complete a controlled application flow without sending applicant data to an employer.
  const fixtureJob = { id:'00000000-0000-0000-0000-000000000021', title:'Nurse', description:'Nursing role.', location:'Argentina', country:'ar', remote_type:'onsite', employment_type:'full-time', seniority:null, company_id:'company', is_active:true, auto_apply_eligible:true, application_schema_id:'schema', application_url:'https://example.com/apply', auto_apply_adapter:'greenhouse_public', discovered_at:new Date().toISOString(), published_at:null, companies:{name:'Beta Fixture',logo_url:null,last_scanned_at:new Date().toISOString()} };
  const prefs = { target_roles:['Nurse'], target_locations:['Argentina'], remote_allowed:false, hybrid_allowed:false, onsite_allowed:true, employment_types:['full_time'], seniority_levels:[], minimum_match_score:70 };
- let choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
+ let memory=[],choiceAnswers=[], attemptStatus='queued', enqueued=false, failHistory=false, activePlan=true, sentJobIds=null, writtenMatches=null;
  const application = () => ({id:'attempt-fixture',job_id:fixtureJob.id,status:attemptStatus,queued_at:new Date().toISOString(),verified_at:attemptStatus==='verified'?new Date().toISOString():null,adapter:'greenhouse_public',error_code:null,resume_variant_id:null,submission_reference:attemptStatus==='verified'?'CONFIRMED-FIXTURE':null,jobs:{title:fixtureJob.title,companies:{name:'Beta Fixture'},application_url:fixtureJob.application_url}});
  await page.route('https://ctdpjiyxcoytshegnpbc.supabase.co/rest/v1/**', async route => {
    const req=route.request(),url=new URL(req.url()),table=url.pathname.split('/').pop(); let body=[]; let status=200;
@@ -40,11 +40,11 @@ try {
    else if(table==='profiles') body={first_name:'Ana',last_name:'Perez',email:user.email,current_title:'Nurse',country:'Argentina'};
    else if(table==='experiences') body=[{title:'Nurse',company:'Fixture',achievements:[]}];
    else if(table==='skills') body=[{name:'Nursing'}];
-   else if(table==='application_answers') { if(req.method()==='POST'){choiceAnswers=req.postDataJSON();body=null;}else body=choiceAnswers; }
+   else if(table==='application_answers') { if(req.method()==='POST'){const rows=req.postDataJSON();if(rows[0].canonical_key.startsWith('memory:')) memory=rows;else choiceAnswers=rows;body=null;}else body=[...choiceAnswers,...memory.filter(a=>a.user_confirmed)]; }
    else if(table==='job_preferences') body=prefs;
    else if(table==='jobs') body=[fixtureJob];
    else if(table==='job_matches') { if(req.method()==='POST'){writtenMatches=req.postDataJSON();body=null;}else body=writtenMatches??[]; }
-   else if(table==='application_schemas') body=[{id:'schema',job_id:fixtureJob.id,valid:true,fields:[{canonicalKey:null,answerKey:'custom:background',label:'Tell us about your experience',type:'textarea',required:true},{canonicalKey:'email',answerKey:'email',type:'email',required:true},{canonicalKey:null,answerKey:'custom:source-fixture',label:'How did you hear about us?',type:'checkbox_group',required:true,options:[{label:'Website',value:'website'},{label:'Referral',value:'referral'}]}]}];
+   else if(table==='application_schemas') body=[{id:'schema',job_id:fixtureJob.id,valid:true,fields:[{canonicalKey:null,answerKey:'custom:english-test',label:'English Level*',type:'combobox',required:true,options:[{label:'B2 Upper intermediate',value:'code-b2'},{label:'C1 Advanced',value:'code-c1'}]},{canonicalKey:null,answerKey:'custom:background',label:'Tell us about your experience',type:'textarea',required:true},{canonicalKey:'email',answerKey:'email',type:'email',required:true},{canonicalKey:null,answerKey:'custom:source-fixture',label:'How did you hear about us?',type:'checkbox_group',required:true,options:[{label:'Website',value:'website'},{label:'Referral',value:'referral'}]}]}];
    else if(table==='subscriptions') body=activePlan?{plan_code:'beta',status:'active',plans:{name:'Beta',weekly_application_limit:25}}:null;
    else if(table==='auto_apply_consents') body={authorized:true,revoked_at:null};
    else if(table==='plans') body=[{code:'starter',name:'Starter real',price_amount:6.99,price_currency:'USD',billing_period:'weekly',weekly_application_limit:25,sort_order:0}];
@@ -57,6 +57,19 @@ try {
    await route.fulfill({json:{status:'queued',batchId:'batch-fixture',results:{queued:1}}});
  });
  await page.goto(origin+'/jobs');
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'Responder 3 preguntas',exact:true}).waitFor();
+ const memoryToggle=page.getByRole('button',{name:/Respuestas para varias vacantes/});
+ for (const level of ['B2','','B2']){
+   await memoryToggle.click();
+   await page.getByLabel(/Inglés según el MCER/).selectOption(level);
+   await page.getByRole('button',{name:'Guardar para próximas vacantes'}).click();
+   await page.getByText(/Preferencias guardadas/).waitFor();
+   assert.equal(memory[0].user_confirmed,!!level);
+   assert.equal(memory[0].text_value,level||null);
+   assert.equal(enqueued,false);
+   await page.getByRole('button',{name:level?'Responder 2 preguntas':'Responder 3 preguntas',exact:true}).waitFor();
+ }
  await page.getByRole('button',{name:'Responder 2 preguntas',exact:true}).click();
  let calls=0;
  await page.route('https://aplica-drafts.faustosicilia123.workers.dev/draft',async route=>{

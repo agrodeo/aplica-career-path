@@ -1,6 +1,6 @@
-import { profileFact, demographicLabel } from "./profile-facts.js";
+import { reusableAnswer, profileFact, demographicLabel } from "./profile-facts.js";
 import { resolveMultipleChoices } from "./multiple-choice.js";
-import { findDeclineOption } from "../adapters/field-map.js";
+import { jobAnswerKey, findDeclineOption } from "../adapters/field-map.js";
 import { SENSITIVE_KEYS, type ApplicationSchema, type InspectedField, type JobRecord, type MasterProfile, type PreparedAnswer } from "../adapters/types.js";
 import { ApplicationError } from "../utils/errors.js";
 
@@ -13,7 +13,9 @@ import { ApplicationError } from "../utils/errors.js";
 export function prepareAnswers(schema: ApplicationSchema, profile: MasterProfile, job: JobRecord): PreparedAnswer[] {
   const answers: PreparedAnswer[] = [];
 
-  for (const field of schema.fields) {
+  for (const original of schema.fields) {
+    const scoped=jobAnswerKey(original.label,original.canonicalKey,schema.url||job.applicationUrl);
+    const field=scoped?{...original,answerKey:scoped,canonicalKey:null}:original;
     if (field.type === "file") {
       if (field.canonicalKey === "resume") {
         answers.push({ field, value: "@resume", source: "profile" });
@@ -41,7 +43,15 @@ export function prepareAnswers(schema: ApplicationSchema, profile: MasterProfile
     }
 
     if (!field.canonicalKey && storedAnswer(profile, field.answerKey) === null) {
-      const fact = profileFact(field, profile);
+      const remembered=reusableAnswer(field,k=>{
+        const v=storedAnswer(profile,k);
+        return typeof v==="string"?v:null;
+      });
+      if(remembered!==null){
+        answers.push({field,value:remembered,source:"verified_answer"});
+        continue;
+      }
+      const fact = scoped?null:profileFact(field, profile);
       if (fact !== null) {
         answers.push({ field, value: fact, source: "profile" });
         continue;

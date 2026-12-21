@@ -1,5 +1,6 @@
+import { jobAnswerKey } from "../../worker/src/adapters/field-map";
 import { draftContext, type Context } from "./auto-apply/drafts";
-import { profileFact, declineLabel, demographicLabel } from "../../worker/src/application/profile-facts";
+import { reusableAnswer, profileFact, declineLabel, demographicLabel } from "../../worker/src/application/profile-facts";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -40,7 +41,7 @@ function isBooleanOptions(options?: StoredField["options"]) {
   return labels.some((x) => /^(yes|sí|si|true)$/.test(x)) && labels.some((x) => /^(no|false)$/.test(x));
 }
 
-async function applicationReadiness(userId: string, jobs: Array<{ id: string; application_schema_id: string | null }>) {
+async function applicationReadiness(userId: string, jobs: Array<{ id: string; application_schema_id: string | null; url:string|null }>) {
   const result = new Map<string, MissingApplicationQuestion[]>();
   for (const job of jobs) result.set(job.id, []);
   const schemaIds = jobs.map((job) => job.application_schema_id).filter((id): id is string => Boolean(id));
@@ -56,7 +57,7 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
   ]);
   for (const response of profileResults) if (response.error) throw new Error(response.error.message);
   const [{ data: profile }, { data: experiences }, {data:education}, {data:languages}, {data:skills}, { data: answers }] = profileResults;
-  const facts = {identity:{city:profile?.city},education:education??[],languages:languages??[],skills:skills??[]};
+  const facts = {identity:{city:profile?.city,country:profile?.country},education:education??[],languages:languages??[],skills:skills??[]};
 
   const writingFacts={title:profile?.current_title,skills:(skills??[]).map(s=>s.name),
     achievements:(experiences??[]).flatMap(e=>Array.isArray(e.achievements)?e.achievements.filter((v):v is string=>typeof v==="string"):[])};
@@ -132,10 +133,12 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
     for (const field of fields) {
       if (!field.required) continue;
       if ((field.demographic || demographicLabel(field.label??"")) && field.type !== "checkbox_group" && hasDeclineOption(field.options)) continue;
-      const canonicalKey = field.canonicalKey ?? null;
-      const answerKey = (field.answerKey ?? canonicalKey ?? "").trim();
+      const scoped=jobAnswerKey(field.label??"",field.canonicalKey??null,job.url??"");
+      const canonicalKey = scoped?null:field.canonicalKey ?? null;
+      const answerKey = (scoped ?? field.answerKey ?? canonicalKey ?? "").trim();
       if (!answerKey) continue;
-      if (!canonicalKey && !confirmed.has(answerKey) && profileFact(field,facts)!==null) continue;
+      if (!scoped && !canonicalKey && !confirmed.has(answerKey) &&
+          (reusableAnswer(field,k=>answerByKey.get(k)?.text_value) !== null || profileFact(field,facts)!==null)) continue;
 
       if (field.type === "checkbox_group") {
         const saved = answerByKey.get(answerKey);
@@ -154,7 +157,7 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
       })).filter((option) => option.label && option.value);
 
       missing.push({
-        context: !field.demographic && !options.length && ["text","textarea"].includes(field.type??"") && !canonicalKey
+        context: !scoped && !field.demographic && !options.length && ["text","textarea"].includes(field.type??"") && !canonicalKey
           ? draftContext(field.label??"",writingFacts) : undefined,
         answerKey,
         label: (field.label ?? answerKey).replace(/\s*\*\s*$/, "").trim(),
@@ -320,7 +323,7 @@ export async function listAutoApplyJobs() {
     };
   }).sort((a,b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
 
-  const readiness = await applicationReadiness(userId, matched.map((job) => ({id:job.id,application_schema_id:job.applicationSchemaId})));
+  const readiness = await applicationReadiness(userId, matched.map((job) => ({id:job.id,application_schema_id:job.applicationSchemaId,url:job.applicationUrl})));
   const ready = matched.map((job) => {
     const missingQuestions = readiness.get(job.id) ?? [];
     const actionable = missingQuestions.filter((q) => !q.answerKey.startsWith("system:"));
@@ -344,7 +347,7 @@ export async function getAutoApplyJob({ data }: { data: { jobId: string } }) {
     supabase.from("application_queue").select("status").eq("user_id", userId).eq("job_id", jobId).maybeSingle(),
   ]);
   if (!job) return null;
-  const readiness = await applicationReadiness(userId,[{id:job.id,application_schema_id:job.application_schema_id}]);
+  const readiness = await applicationReadiness(userId,[{id:job.id,application_schema_id:job.application_schema_id,url:job.application_url}]);
   const missingQuestions = readiness.get(job.id) ?? [];
   const latestAttempt = attempts?.[0] ?? null;
   return {
