@@ -168,7 +168,22 @@ try {
  await page.getByText('2 de 5 invitados',{exact:true}).waitFor();
  assert.ok((await page.getByLabel("Tu enlace").inputValue()).includes(user.id));
  assert.equal(await page.getByText('Simular error de pago',{exact:true}).count(),0);
- await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/aplica-plans-mobile.png',fullPage:true});
+ const invite=await page.getByLabel("Tu enlace").inputValue();
+ assert.ok(decodeURIComponent(await page.getByRole("link",{name:"Compartir por WhatsApp"}).getAttribute("href")).includes(invite));
+ let expected;
+ await page.route('**/functions/v1/aplica-checkout',async route=>{
+   const payload=route.request().postDataJSON();
+   if(payload.action==="status")return route.fulfill({json:{available:true,amount:11920,serverTime:new Date().toISOString(),deadline:new Date(Date.now()+3600000).toISOString()}});
+   expected=payload.expected;
+   return route.fulfill({json:{changed:true}});
+ });
+ await page.setViewportSize({width:390,height:844});await page.reload();
+ await page.getByText('ARS 11.920',{exact:true}).waitFor();
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.getByRole('button',{name:'Pagar con Mercado Pago'}).click();
+ await page.getByText(/La oferta venció/).waitFor();
+ assert.equal(expected,11920);
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'/tmp/aplica-plans-mobile.png' ,fullPage:true});
  await page.close();
  page=await browser.newPage({viewport:{width:375,height:812}});page.setDefaultTimeout(10000);
  await setup(page,true);

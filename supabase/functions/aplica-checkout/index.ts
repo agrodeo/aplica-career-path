@@ -20,7 +20,10 @@ Deno.serve(async req=>{
    if(!/^\d{1,24}$/.test(id)||data.type!=="payment")return send({ignored:true});
    // Re-fetch with the merchant credential. Never trust status, amount or owner from the notification.
    const p=await mp("/v1/payments/"+id);
-   if(String(p.id)!==id||!p.live_mode||p.currency_id!=="ARS"||Number(p.transaction_amount)!==14900||!/^aplica:[a-f0-9-]{36}$/.test(p.external_reference||""))return send({ignored:true});
+   if(String(p.id)!==id||!p.live_mode||p.currency_id!=="ARS"||!/^aplica:[a-f0-9-]{36}$/.test(p.external_reference||""))return send({ignored:true});
+   const {data:order,error:lookup}=await admin.from("aplica_orders").select("amount_ars").eq("id",p.external_reference.slice(7)).maybeSingle();
+   if(lookup)throw lookup;
+   if(!order||Number(p.transaction_amount)!==order.amount_ars)return send({ignored:true});
    const {error}=await admin.rpc("apply_aplica_payment",{order_ref:p.external_reference.slice(7),payment_ref:id,state:p.status,paid_at:p.date_approved??null});
    if(error)throw error;
    return send({ok:true});
@@ -31,20 +34,15 @@ Deno.serve(async req=>{
  if(!user?.email_confirmed_at)return send({},401);
  const configured=Boolean(Deno.env.get("MP_ACCESS_TOKEN")?.trim());
  const enabled=Deno.env.get("APLICA_SALES_ENABLED")==="true";
- if(data?.action==="status"){
-   const {data:ready,error:checkError}=await admin.rpc("aplica_ready");
-   return send({available:configured&&enabled&&!checkError&&ready===true});
- }
- const {data:existing,error}=await admin.from("subscriptions").select("status,current_period_end").eq("user_id",user.id).maybeSingle();
+ if(!configured||!enabled)return send({available:false,unavailable:true});
+ const status=data?.action==="status";
+ if(!status&&!Number.isInteger(data?.expected))return send({changed:true});
+ const {data:quote,error}=await admin.rpc("aplica_quote",{p_user:user.id,p_expected:status?null:data.expected});
  if(error)throw error;
- if(existing?.status==="active"&&(!existing.current_period_end||Date.parse(existing.current_period_end)>Date.now()))return send({active:true});
- const {count,error:jobsError}=await admin.from("jobs").select("id",{count:"exact",head:true}).eq("auto_apply_eligible",true).eq("is_active",true);
- if(jobsError||!count||!configured||!enabled)return send({unavailable:true});
- const {data:order,error:insertError}=await admin.from("aplica_orders").insert({user_id:user.id}).select("id").single();
- if(insertError)throw insertError;
+ if(status||!quote.orderId)return send(quote);
  const base=bases.includes(data.base)?data.base:bases[0];
- const pref=await mp("/checkout/preferences",{external_reference:"aplica:"+order.id,items:[{id:"pase_ar",title:"Aplica · 25 postulaciones en 7 días",quantity:1,currency_id:"ARS",unit_price:14900}],notification_url:url+"/functions/v1/aplica-checkout?notify=1",back_urls:{success:base+"upgrade?estado=revision",pending:base+"upgrade?estado=revision",failure:base+"upgrade?estado=fallo"},auto_return:"approved",expires:true,expiration_date_to:new Date(Date.now()+1800000).toISOString()});
- if(new URL(pref.init_point).protocol!=="https:")throw Error();
+ const pref=await mp("/checkout/preferences",{external_reference:"aplica:"+quote.orderId,items:[{id:"pase_ar",title:"Aplica · 25 postulaciones en 7 días",quantity:1,currency_id:"ARS",unit_price:quote.amount}],notification_url:url+"/functions/v1/aplica-checkout?notify=1",back_urls:{success:base+"upgrade?estado=revision",pending:base+"upgrade?estado=revision",failure:base+"upgrade?estado=fallo"},auto_return:"approved",expires:true,expiration_date_to:new Date(quote.expires).toISOString()});
+ if(new URL(pref.init_point).origin!=="https://www.mercadopago.com.ar"&&new URL(pref.init_point).origin!=="https://mercadopago.com.ar")throw Error();
  return send({url:pref.init_point})
  }catch{return send({error:"No pudimos verificar el pago."},503)}
 })
