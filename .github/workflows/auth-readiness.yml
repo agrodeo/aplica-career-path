@@ -43,6 +43,19 @@ jobs:
             const {access_token:jwt,user:logged}=await call("/auth/v1/token?grant_type=password",{email,password});
             if(!jwt||logged.id!==user.id)throw Error("Login failed");
             console.log("AUTH_LOGIN_OK");
+            const endpoint="https://aplica-drafts.faustosicilia123.workers.dev/draft";
+            const ask=(question,token,lang="es")=>fetch(endpoint,{method:"POST",redirect:"error",headers:{
+              "Content-Type":"application/json",Origin:"https://aplica.lat",...(token?{Authorization:"Bearer "+token}:{})
+            },body:JSON.stringify({question,job:"Data Analyst",company:"Fixture",facts:{title:"Analista",skills:["SQL","Excel"],achievements:["Preparé reportes semanales en SQL."],lang}}),signal:AbortSignal.timeout(24000)});
+            if((await ask("Describe your experience")).status!==401)throw Error("Check unauthenticated draft");
+            if((await ask("Describe your salary expectations",jwt)).status!==422)throw Error("Restricted question should not reach model");
+            for(const [lang,q] of [["es","Contanos tu experiencia con SQL"],["en","Describe your experience with SQL"]]){
+              const res=await ask(q,jwt,lang);
+              if(!res.ok||res.headers.get("access-control-allow-origin")!=="https://aplica.lat")throw Error("Draft HTTP "+res.status);
+              const {value}=await res.json();
+              if(!value?.includes("SQL"))throw Error("Missing source fact");
+              console.log("DRAFT_TEST",lang,JSON.stringify(value.slice(0,240)));
+            }
             const access=await call("/rest/v1/rpc/aplica_access",{},jwt);
             if(!access.code||access.plan||access.confirmed!==0)throw Error("Unexpected plan");
             console.log("REFERRAL_OK");
