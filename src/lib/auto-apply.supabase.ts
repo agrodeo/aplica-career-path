@@ -1,3 +1,4 @@
+import { profileFact, declineLabel, demographicLabel } from "../../worker/src/application/profile-facts";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,7 +30,7 @@ export type MissingApplicationQuestion = {
 };
 
 function hasDeclineOption(options?: StoredField["options"]) {
-  return (options ?? []).some((option) => /decline|prefer not|do not wish|no deseo|prefiero no/i.test(option.label ?? ""));
+  return (options ?? []).some((option) => declineLabel(option.label ?? ""));
 }
 
 function isBooleanOptions(options?: StoredField["options"]) {
@@ -46,10 +47,14 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
   const profileResults = await Promise.all([
     supabase.from("profiles").select("first_name,last_name,email,phone,city,country,linkedin_url,portfolio_url,current_title,professional_summary,base_resume_path").eq("user_id", userId).maybeSingle(),
     supabase.from("experiences").select("company,title,achievements").eq("user_id", userId).limit(5),
+    supabase.from("educations").select("institution,field").eq("user_id",userId).eq("verified_by_user",true),
+    supabase.from("languages").select("language,level").eq("user_id",userId),
+    supabase.from("skills").select("name").eq("user_id",userId).eq("verified_by_user",true),
     supabase.from("application_answers").select("canonical_key,answer_type,boolean_value,text_value,numeric_value,user_confirmed").eq("user_id", userId).eq("user_confirmed", true),
   ]);
   for (const response of profileResults) if (response.error) throw new Error(response.error.message);
-  const [{ data: profile }, { data: experiences }, { data: answers }] = profileResults;
+  const [{ data: profile }, { data: experiences }, {data:education}, {data:languages}, {data:skills}, { data: answers }] = profileResults;
+  const facts = {identity:{city:profile?.city},education:education??[],languages:languages??[],skills:skills??[]};
 
   const schemas: Array<Pick<Database["public"]["Tables"]["application_schemas"]["Row"], "id" | "job_id" | "fields" | "valid">> = [];
   for (let offset = 0; offset < schemaIds.length; offset += 200) {
@@ -122,10 +127,11 @@ async function applicationReadiness(userId: string, jobs: Array<{ id: string; ap
     const fields = Array.isArray(schema.fields) ? schema.fields as StoredField[] : [];
     for (const field of fields) {
       if (!field.required) continue;
-      if (field.demographic && field.type !== "checkbox_group" && hasDeclineOption(field.options)) continue;
+      if ((field.demographic || demographicLabel(field.label??"")) && field.type !== "checkbox_group" && hasDeclineOption(field.options)) continue;
       const canonicalKey = field.canonicalKey ?? null;
       const answerKey = (field.answerKey ?? canonicalKey ?? "").trim();
       if (!answerKey) continue;
+      if (!canonicalKey && !confirmed.has(answerKey) && profileFact(field,facts)!==null) continue;
 
       if (field.type === "checkbox_group") {
         const saved = answerByKey.get(answerKey);

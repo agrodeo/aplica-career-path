@@ -1,3 +1,4 @@
+import { profileFact, demographicLabel } from "./profile-facts.js";
 import { resolveMultipleChoices } from "./multiple-choice.js";
 import { findDeclineOption } from "../adapters/field-map.js";
 import { SENSITIVE_KEYS, type ApplicationSchema, type InspectedField, type JobRecord, type MasterProfile, type PreparedAnswer } from "../adapters/types.js";
@@ -27,7 +28,7 @@ export function prepareAnswers(schema: ApplicationSchema, profile: MasterProfile
       continue;
     }
 
-    if (field.demographic) {
+    if (field.demographic || demographicLabel(field.label)) {
       const decline = field.options ? findDeclineOption(field.options) : null;
       const stored = storedAnswer(profile, field.answerKey);
       const normalized = normalizeForField(field, stored, profile);
@@ -39,6 +40,13 @@ export function prepareAnswers(schema: ApplicationSchema, profile: MasterProfile
       continue;
     }
 
+    if (!field.canonicalKey && storedAnswer(profile, field.answerKey) === null) {
+      const fact = profileFact(field, profile);
+      if (fact !== null) {
+        answers.push({ field, value: fact, source: "profile" });
+        continue;
+      }
+    }
     const value = resolveValue(field, profile, job);
     if (field.type === "checkbox" && field.required && value !== true) {
       throw new ApplicationError("PROFILE_INCOMPLETE", `Required consent has not been confirmed: ${field.label}`);

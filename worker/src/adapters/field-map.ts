@@ -1,3 +1,4 @@
+import { declineLabel, demographicLabel } from "../application/profile-facts.js";
 import type { CanonicalKey } from "./types.js";
 
 /** Label patterns mapped to canonical keys. Order matters: first match wins. */
@@ -53,12 +54,12 @@ export function canonicalKeyFor(label: string): CanonicalKey | null {
 }
 
 export function isDemographicQuestion(label: string): boolean {
-  return DEMOGRAPHIC_PATTERNS.some((pattern) => pattern.test(label));
+  return demographicLabel(label) || DEMOGRAPHIC_PATTERNS.some((pattern) => pattern.test(label));
 }
 
 /** Finds an explicit decline option for optional demographic questions. */
 export function findDeclineOption(options: { label: string; value: string }[]) {
-  return options.find((option) => /decline|prefer not|do not wish|no deseo|prefiero no/i.test(option.label)) ?? null;
+  return options.find((option) => declineLabel(option.label)) ?? null;
 }
 
 /**
@@ -88,4 +89,3 @@ export function answerKeyFor(label: string, scope = "", useCanonical = true): st
   const slug = normalized.replace(/\s+/g, "-").slice(0, 120) || "question";
   return `custom:${slug}:${(hash >>> 0).toString(36)}`;
 }
-
